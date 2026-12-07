@@ -81,7 +81,7 @@ The `fsxadmin` list has no command that changes the ONTAP cluster time reference
 ### Correlation window
 The window is set by the following formula.
 `window = max(|time of source A − time of source B|) + (resolution of A + resolution of B)`
-The sign is "time of B − time of A". The maximum is the maximum of the n observations measured in this environment, and it is not an upper bound. For a pair with fewer than 20 observations, and for a pair that was not measured, write the formula only and no value. The table below gives the values from the measurement results. Unit: seconds. Dates: 2026-11-26 to 11-29 (UTC). The values are for one verification file system and one client.
+The sign is "time of B − time of A". The maximum is the maximum of the n observations measured in this environment, and it is not an upper bound. For a pair with fewer than 20 observations, and for a pair that was not measured, write the formula only and no value. The table below gives the values from the measurement results. Unit: seconds. Dates: 2026-11-25 to 11-29 (UTC). The values are for one verification file system and one client.
 | Pair of sources | n | Maximum absolute difference (s) | Sum of resolutions (s) | Window (s) |
 |---|---|---|---|---|
 | S3 Access Points operations: CloudTrail and the ONTAP file-access audit log | 64 | 1.66 | 1.00 | 2.66 |
