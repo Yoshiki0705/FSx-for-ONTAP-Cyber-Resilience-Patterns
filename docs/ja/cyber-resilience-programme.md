@@ -1,10 +1,10 @@
 # サイバーレジリエンス プログラム
 
-> **概要**: ソフトウェアサプライチェーンの可視化と対応、RTO/RPO と SLA/SLO/SLI、フォレンジックの 3 本の柱を 1 か所にまとめ、着手の順序、PDCA での役割分担、説明責任の観点を示す。各柱の現在の状態は[現在の状態](#現在の状態)の節にある。
+> **概要**: ソフトウェアサプライチェーンの可視化と対応、RTO/RPO と SLA/SLO/SLI、フォレンジックの 3 本の柱を 1 か所にまとめ、着手の順序、PDCA での各柱の位置づけ、説明責任の観点を示す。各柱の現在の状態は[現在の状態](#現在の状態)の節にある。
 
 ## この文書の目的
 
-3 本の柱の全体方針を 1 か所に置き、各柱の位置づけと順序を取り違えないようにする。柱ごとの手順は、各柱の公開文書が持つ。第 1 の柱の導入手順は導入ガイド（`supply-chain-adoption-guide.md`。[ja](supply-chain-adoption-guide.md)）にある。第 2 の柱の手順は[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)に、第 3 の柱の手順は[証跡と証拠保全のガイド](forensics-evidence-guide.md)にある。
+3 本の柱の全体方針を 1 か所に置き、各柱の位置づけと順序を取り違えないようにする。柱ごとの手順は、各柱の公開文書が持つ。第 1 の柱の導入手順は[導入ガイド](supply-chain-adoption-guide.md)（`supply-chain-adoption-guide.md`）にある。第 2 の柱の手順は[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)に、第 3 の柱の手順は[証跡と証拠保全のガイド](forensics-evidence-guide.md)にある。
 
 この文書が引く指針は、すべてガバナンス上の指針である。法務、コンプライアンス、規制上の判断ではない。サービスレベルの契約上の約束はサービス提供者自身が決めることで、このプロジェクトは法務・契約上の判断を示さない。
 
@@ -30,19 +30,19 @@
 - DR: 災害復旧（Disaster Recovery）
 - `[E-nnn]`: [evidence-ledger.json](../agent/evidence-ledger.json) に登録した「できない」型の主張の番号
 
-根拠の種別は 4 語で示す。`documented` は出典の該当箇所を読んだもの、`verified` は 1 回以上実測したもの、`hypothesis` はこのプロジェクトの解釈、`open` は確認できていないものである。「できない」型の主張の登録は [evidence-ledger.json](../agent/evidence-ledger.json) にある。ここでの `open` は根拠の種別で、Issue の状態の「open（開いている）」とは別である。
+根拠の種別は 4 語で示す。`documented` は出典の該当箇所を読んだもの、`verified` は 1 回以上実測したもの（「検証済み」「保証」の意味ではない）、`hypothesis` はこのプロジェクトの解釈、`open` は確認できていないものである。「できない」型の主張の登録は [evidence-ledger.json](../agent/evidence-ledger.json) にある。ここでの `open` は根拠の種別で、Issue の状態の「open（開いている）」とは別である。
 
 ## 現在の状態
 
-状態は次のとおり（第 1 の柱は 2026-11-17 時点、第 2 と第 3 の柱は 2026-12-05 時点）。
+状態は次のとおり（第 1 の柱は 2026-12-08 時点、第 2 と第 3 の柱は 2026-12-05 時点）。実行回数や PR 番号のような日々変わる値は、この文書に固定せず、各ガイドの状態の節と Actions の実行履歴を見る。
 
-- 第 1 の柱: 導入ガイドと検証ゲートがある。Hub の集約ジョブは、2026-11-13 以降の 22 回の実行のうち 17 回が成功し、直近 5 回（2026-11-16 18:15Z〜2026-11-17 09:11Z）は成功した。Renovate の共有プリセットは Hub のタグとして公開済みである。Spoke への採用は済んでいない。詳細は[導入ガイドの「現在の状態」](supply-chain-adoption-guide.md#現在の状態)にある。spec は `cyber-resilience-phase4-supply-chain` で、完了している
-- 第 2 の柱: 着手済み。[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)と[復旧の測定結果](recovery-measurement-results.md)を、このリポジトリの文書として公開している。測定は検証用ファイルシステム 1 台の sample run で、測定の日付と条件は測定結果の文書にある。spec は `cyber-resilience-phase5-recovery-objectives`
-- 第 3 の柱: 着手済み。[証跡と証拠保全のガイド](forensics-evidence-guide.md)と[フォレンジックの測定結果](forensics-measurement-results.md)を、このリポジトリの文書として公開している。測定は検証用ファイルシステム 1 台（ONTAP 9.19.1P4）の sample run で、日付と条件は測定結果の文書にある。spec は `cyber-resilience-phase6-forensics`
+- 第 1 の柱: 導入ガイドと検証ゲートがある。Hub の集約ジョブと Renovate の共有プリセットは、Hub で動いている。パイロットの観察を延長中（観察の期間は [`docs/agent/supply-chain-observation.json`](../agent/supply-chain-observation.json) の `window_start` から `window_end`）で、Spoke への採用は済んでおらず、パイロットの結果を見てから始める。実行の結果と詳細は[導入ガイドの「現在の状態」](supply-chain-adoption-guide.md#現在の状態)にある。導入ガイドの「現在の状態」の節は、個々の実行結果を 2026-11-17 時点で記録している。パイロットを延長中であることは、同節の冒頭の段落（2026-12-08 時点）に書いてあるが、延長の期間は書いていない
+- 第 2 の柱: 着手済み。[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)と[復旧の測定結果](recovery-measurement-results.md)を、このリポジトリの文書として公開している。測定は検証用ファイルシステム 1 台の sample run で、測定の日付と条件は測定結果の文書にある
+- 第 3 の柱: 着手済み。[証跡と証拠保全のガイド](forensics-evidence-guide.md)と[フォレンジックの測定結果](forensics-measurement-results.md)を、このリポジトリの文書として公開している。測定は検証用ファイルシステム 1 台（ONTAP 9.19.1P4）の sample run で、日付と条件は測定結果の文書にある
 
 ## 背景となる傾向
 
-次の 2 つの傾向を、読んだ資料が自ら述べている範囲で書く。どちらの傾向も、資料が件数や変化の速さを数値で示さず、この文書の読みなので、根拠の種別は `hypothesis` とする。脅威の類型は [framework mapping の「想定する脅威の類型」](cyber-resilience-framework-mapping.md#想定する脅威の類型2026-10-時点)にある。事件名、企業名、事業者名は書かない。NIST CSF 2.0 との対応は framework mapping にあり、この文書には写さない（[NIST CSF 2.0 機能カバレッジ](cyber-resilience-framework-mapping.md#nist-csf-20-機能カバレッジ)）。
+次の 2 つの傾向を、読んだ資料が自ら述べている範囲で書く。どちらの傾向も、資料が件数や変化の速さを数値で示さず、この文書の読みなので、根拠の種別は `hypothesis` とする。脅威の類型は [framework mapping の「想定する脅威の類型」](cyber-resilience-framework-mapping.md#想定する脅威の類型2026-10-時点)にある。この文書は、個別の事件や企業の名前を挙げず、傾向だけを書く。NIST CSF 2.0 との対応は framework mapping にあり、この文書には写さない（[NIST CSF 2.0 機能カバレッジ](cyber-resilience-framework-mapping.md#nist-csf-20-機能カバレッジ)）。
 
 | 傾向 | 資料の書き方 | 出典 | 根拠の種別 |
 |---|---|---|---|
@@ -51,11 +51,11 @@
 
 ## 3 本の柱
 
-| 柱 | 目的 | 範囲 | 導入手順 | 状態（第 1 の柱は 2026-11-17、第 2 と第 3 の柱は 2026-12-05 時点） |
+| 柱 | 目的 | 範囲 | 導入手順 | 状態（日付は上の「現在の状態」の節） |
 |---|---|---|---|---|
-| 第 1: ソフトウェアサプライチェーンの可視化と対応 | 使っている構成要素を把握し、脆弱性と悪意のあるパッケージへの対応を、目標時間つきで回す | 対象リポジトリの SBOM、集約ジョブによる Issue 化、Renovate による更新、VEX、来歴証明、ONTAP の[アップグレード手順](../ontap-native/ontap-upgrade-for-security-advisories.md)。SBOM の最小要素は [1]、[2] を、保管と脆弱性管理の手順は [3] の 6.2 と第 7 章を参照する | [導入ガイド](supply-chain-adoption-guide.md) | 着手済み（spec `cyber-resilience-phase4-supply-chain` は完了） |
-| 第 2: RTO/RPO と SLA/SLO/SLI | サービス提供者が復旧時間と復旧点の目標を定め、満たせているかを測る | 目標の設定方法、参照構成（Snapshot、SnapMirror、AWS Backup などの組み合わせ）、リストア訓練 | [復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)、[復旧の測定結果](recovery-measurement-results.md) | 着手済み（spec `cyber-resilience-phase5-recovery-objectives`） |
-| 第 3: フォレンジック | 侵害のあとに、何が起きたかを再構成できる証跡を残す | 証跡の取得手順、インシデント後のレビュー | [証跡と証拠保全のガイド](forensics-evidence-guide.md)、[フォレンジックの測定結果](forensics-measurement-results.md) | 着手済み（spec `cyber-resilience-phase6-forensics`） |
+| 第 1: ソフトウェアサプライチェーンの可視化と対応 | 使っている構成要素を把握し、脆弱性と悪意のあるパッケージへの対応を、目標時間つきで回す | 対象リポジトリの SBOM、集約ジョブによる Issue 化、Renovate による更新、VEX、来歴証明、ONTAP の[アップグレード手順](../ontap-native/ontap-upgrade-for-security-advisories.md)。SBOM の最小要素は [1]、[2] を、保管と脆弱性管理の手順は [3] の 6.2 と第 7 章を参照する | [導入ガイド](supply-chain-adoption-guide.md) | 着手済み（パイロットの観察を延長中） |
+| 第 2: RTO/RPO と SLA/SLO/SLI | サービス提供者が復旧時間と復旧点の目標を定め、満たせているかを測る | 目標の設定方法、参照構成（Snapshot、SnapMirror、AWS Backup などの組み合わせ）、リストア訓練 | [復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)、[復旧の測定結果](recovery-measurement-results.md) | 着手済み |
+| 第 3: フォレンジック | 侵害のあとに、何が起きたかを再構成できる証跡を残す | 証跡の取得手順。インシデント後のレビューの手順は未作成（[Runbook](../runbooks/ransomware-recovery.md) の Phase 5 は項目の列挙にとどまる） | [証跡と証拠保全のガイド](forensics-evidence-guide.md)、[フォレンジックの測定結果](forensics-measurement-results.md) | 着手済み |
 
 第 1 の柱が参照する資料は次のとおり。
 
@@ -63,6 +63,43 @@
 - 悪意のあるパッケージは、OpenSSF の Malicious Packages（OSV 形式、`MAL-` の識別子）を参照する [15]
 - AI エージェントのツール定義は、使用中の MCP サーバーの棚卸しと、版の固定および定義変更の検知を勧める研究ノート [11] を参照する。この研究ノートは、AI の支援で作られ、CSA の正式なレビューを経ていないと自ら書いている。
 - AWS の実践として、SBOM、版の固定、悪意のあるパッケージの扱いを述べたブログ [14] を参照する。仕様ではなくガイダンスである
+
+## インシデント対応の段階と使う文書
+
+どの段階でどの文書を開くかを 1 か所にまとめる。各段階で誰が判断するかは、組織が決める。小さな組織では 1 人が複数の役割を兼ねてよい。ただし、判断した人と実行した人を別の人が確認する項目は、兼ねないほうがよい（ガバナンス上の指針）。
+
+| 段階 | 使う文書 | 手順の状態 |
+|---|---|---|
+| 準備 | [証跡を有効にする手順と副作用](forensics-evidence-guide.md#証跡を有効にする手順と副作用)、[リストア訓練とリストア試験の実施](recovery-objectives-guide.md#リストア訓練とリストア試験の実施)、[導入ガイド](supply-chain-adoption-guide.md) | 手順あり |
+| 検知と報告 | [ARP アラートの一次対応](../runbooks/arp-alert-triage.md)、[ランサムウェア復旧 Runbook の Phase 1](../runbooks/ransomware-recovery.md)、[持ち出し対応 Runbook の Phase 1](../runbooks/data-exfiltration-response.md) | 手順あり |
+| 評価（何が起きたか、どの経路か） | [ランサムウェア復旧 Runbook の Phase 3](../runbooks/ransomware-recovery.md)、[持ち出し対応 Runbook の Phase 3](../runbooks/data-exfiltration-response.md) | 手順あり |
+| 封じ込めと保全 | [ランサムウェア復旧 Runbook の Phase 2](../runbooks/ransomware-recovery.md)、[持ち出し対応 Runbook の Phase 2 と Phase 4](../runbooks/data-exfiltration-response.md)、[データ側の証拠保全の手順](forensics-evidence-guide.md#データ側の証拠保全の手順) | 手順あり |
+| 復旧 | [ランサムウェア復旧 Runbook の Phase 4](../runbooks/ransomware-recovery.md)、[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md) | 手順あり |
+| 教訓（事後のレビューと再発防止） | 両 Runbook の Phase 5 | 項目の列挙のみ。手順は未作成 |
+
+## 決めるパラメーター
+
+自分の環境に合わせて決める項目の入口である。各柱の表と、隔離パイプラインの表を先に開く。
+
+- 第 1 の柱（サプライチェーン）: [導入ガイドの「決めるパラメーター」](supply-chain-adoption-guide.md#決めるパラメーター)
+- 第 2 の柱（復旧目標）: [復旧時間と復旧点の目標のガイドの「決めるパラメーター」](recovery-objectives-guide.md#決めるパラメーター)
+- 第 3 の柱（フォレンジック）: [証跡と証拠保全のガイドの「決めるパラメーター」](forensics-evidence-guide.md#決めるパラメーター)
+- 隔離パイプライン（Event-Driven スタック）: [クイックスタートの「決めるパラメーター」](../quickstart-deployment.md#決めるパラメーター)
+
+次の表は、複数の柱と運用の組織にまたがる項目である。決める人の役割は、組織が当てる。
+
+| パラメーター | このリポジトリでの値 | 決め方 | 設定する場所 | 本番に入れる前の確認 |
+|---|---|---|---|---|
+| 対応時間の目標 | `docs/agent/supply-chain-policy.json` の `response_target`。値は[参照値の扱い](#参照値の扱い)の節にある | 対応時間の目標 ≧ 当番が Issue の起票を知ってから対応を終えるまでの最長の時間。最長の時間は、自組織の過去の対応の記録から最大値を読む。記録がなければ仮の値を置き、記録がたまってから見直す。[公的な基準の修正期限](#公的な基準の修正期限)は、置いた値との比較に使う | ポリシーファイルと、ガイドの policy マーカー（HTML コメント）の直後の数字を、同じコミットで直す | 当番と連絡経路がある。起点が Issue の起票で、リリースではないことを承知している |
+| ワークロードごとの RTO と RPO | 値を持たない。[framework mapping の運用上の考慮事項](cyber-resilience-framework-mapping.md#運用上の考慮事項)は「環境固有」と書く。この文書の値は置き換える参照値 | 業務の影響（停止 1 時間あたりの損失、許容するデータ損失）から先に決める。入力の手順は[復旧時間と復旧点の目標のガイドの「決めるパラメーター」](recovery-objectives-guide.md#決めるパラメーター)の RTO と RPO の行にある（REL13-BP01） | 組織のサービス定義 | 復旧の測定結果と目標の差。リストア訓練で目標を満たせたか |
+| 復旧点の隔離の方式 | [保持を固定する手段の選び方](#保持を固定する手段の選び方)の表。順位は付けていない | 守るデータの置き場所と、保持を管理者の権限でも解除させたくないかで決める | AWS Backup、ONTAP | ファイルシステムの暗号化キーが AWS マネージドキーでないこと [E-009] |
+| ロックの保持期間 | 数値を持たない。検知と対応にかかる時間より長くする、という実務者向けの記事の指針がある [18] | ロックの保持期間 ＞ 侵害から検知までの最長の時間 ＋ 復旧点を選ぶ調査の時間。最長の時間は、自組織のインシデントの記録から最大値を読む。記録がなければ仮の値を置き、記録がたまってから見直す（[Tamperproof Snapshot の「決め方」](../ontap-native/tamperproof-snapshot.md#決め方--how-to-choose)） | SnapLock、Tamperproof Snapshot、ボールト | 保持期間を短縮できない設定か。誤って長く設定したときに元へ戻せないことを承知している |
+| 承認待ちのしきい値と通知の宛先 | `ApprovalWaitingAlarmThresholdSeconds` は 3600 秒、`NotificationEmail` と `FallbackNotificationEmail` は空（`templates/event-driven.yaml`） | しきい値は、承認の当番が通知を受けてから応答するまでに通常かかる最長の時間より長く、承認の期限（24 時間）より短くする（上限は 82800 秒）。宛先は、メールシステムの違う 2 つの経路にする | CloudFormation のパラメーターの上書き | 承認キューに古いメッセージを置いてアラームを鳴らし、通知が宛先へ着いた。SNS の購読確認を承認した |
+| fsxadmin のシークレット | シークレット名は `<ProjectName>-fsxadmin` に固定。管理エンドポイントを渡すパラメーターはない（下の注意） | 守るファイルシステムごとに、シークレットのタグか説明の `FileSystemId` で対象を確かめて選ぶ | AWS Secrets Manager | 隔離を起動するテストイベントで、制限が実際に適用される |
+| 通知の判断者 | このプロジェクトは示さない。法務の担当が判断する | 通知の要否を判断する権限を持つ人を、役職でインシデント対応の手順に書く | 組織のインシデント対応の手順 | 判断者の連絡先が手順にある |
+| 規制との関係 | この文書は、ガバナンス上の指針で、法務、コンプライアンス、規制上の判断ではない | 自分の法域に適用される規則を、法務の担当が特定する | 組織の手順 | 適用される規則ごとに、このリポジトリが材料を示す領域と示さない領域を分ける |
+
+パラメーターで決められない項目は、[クイックスタートの「パラメーターではない項目」](../quickstart-deployment.md#パラメーターではない項目テンプレートまたはコードの変更が要る)にある。自動隔離の有効・無効（`RuleQuarantine` の `State`）、ONTAP の管理エンドポイント（渡す場所がなく、コードの修正が要る）、ONTAP への TLS 検証（既定は検証しない）、守るボリュームの範囲、Lambda の予約同時実行数である。
 
 ## FSx for ONTAP を全体システムの実装パターンに置く理由
 
@@ -85,17 +122,17 @@
 
 ### 根拠の区分
 
-根拠の種別は、この文書の冒頭の 4 語で示す。AWS Well-Architected の 4 件は、2026-11-17 に各ページを開いて、引用した記述を確かめた。
+根拠の種別は、この文書の冒頭の 4 語で示す。AWS Well-Architected の 4 件は、2026-12-08 に現行のフレームワークのページで、引用した記述を確かめ直した。
 
 | 主張 | 種別 | 内容と出典 |
 |---|---|---|
 | コンピュートを入れ替えても、データはボリュームに残る | verified | ECS on EC2 でタスクとインスタンスを入れ替えたあとも、書いたマーカーが一致した。EKS on Fargate では、Pod を作り直したあとも先に書いたオブジェクトが一致して読めた。2026-11-10、ap-northeast-1、既存の Single-AZ のファイルシステム上の使い捨ての SVM、1 GiB のボリューム、各項目 1 回。性能、Multi-AZ、データベース、大きなデータは範囲外。[Container-Datastore の検証](https://github.com/Yoshiki0705/FSx-for-ONTAP-Container-Datastore-Patterns/blob/main/docs/ja/atx-containerization-fsxn-storage-verification.md)の 3.3 と 5.4 |
 | バックアップを別リージョンへコピーし、コピーから復元できる | verified | 東京から大阪、2026-08-28、第 1 世代の SINGLE_AZ_1、ボリューム内のデータ 9.4 MiB。復元は 13 分 21 秒（`CREATED` まで）で 1 回。データ量との関係は測っていない。[Hub のノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/notes/backup-copies-across-regions-and-accounts.md)（日本語のみ） |
 | 共有した論理エアギャップボールトの復旧ポイントから、別アカウントの既存ファイルシステムへ復元できる | verified | 2026-10-12、同一 Organization の 2 アカウント、AWS RAM の招待経路で共有、ap-northeast-1 と ap-northeast-3、各 1 回。組織単位の共有、MPA、別リージョンの復旧ポイントからの復元は試していない。[論理エアギャップボールトのガイド](../data-protection/aws-backup-logically-air-gapped-vault.md) |
-| 状態を計算資源の外へ出すと、サーバーを入れ替えても可用性に影響しない | documented | [REL05-BP06](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_stateless.html)。ページの例はセッションデータで、FSx for ONTAP には触れない。ファイルデータへの当てはめはこのプロジェクトの読み（hypothesis） |
-| 稼働中の環境を更新せず、新しい環境を作って切り替える | documented | [REL08-BP04](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_tracking_change_management_immutable_infrastructure.html)。ページは FSx for ONTAP に触れない |
-| バックアップと復元の自動化には、本番のデータと同じアクセス権を与えない | documented | [REL09-BP02](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_secured_backups_data.html)。同じアクセス権と、本番とバックアップで同じセキュリティドメインを使うことを、アンチパターンに挙げている |
-| 元の環境の外に、変更できないコピーを保管する | documented | [SEC08-BP03](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_protect_data_rest_automate_protection.html)。望ましい結果の記述 |
+| 状態を計算資源の外へ出すと、サーバーを入れ替えても可用性に影響しない | documented | [REL05-BP06](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp06.html)。ページの例はセッションデータで、FSx for ONTAP には触れない。ファイルデータへの当てはめはこのプロジェクトの読み（hypothesis） |
+| 稼働中の環境を更新せず、新しい環境を作って切り替える | documented | [REL08-BP04](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel08-bp04.html)。ページは FSx for ONTAP に触れない |
+| バックアップと復元の自動化には、本番のデータと同じアクセス権を与えない | documented | [REL09-BP02](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp02.html)。同じアクセス権を与えることと、本番とバックアップで 1 組の認証情報を共有することを、アンチパターンに挙げている |
+| 元の環境の外に、変更できないコピーを保管する | documented | [SEC08-BP03](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec08-bp03.html)。望ましい結果の記述 |
 | 固定した版でコンピュートを作り直し、同じボリュームを接続して復旧できる | verified（範囲は次の条件に限る） | 通しで測った先行記録は、Hub と Spoke を含む 13 リポジトリに見つからなかった（2026-11-17 に `clean rebuild` と「クリーンな作り直し」で検索し、どちらも一致なし）。この表の 1 行目の Container-Datastore の検証は、計算資源を入れ替えたあとにデータが一致して読めたことまでを示し、固定した版からの作り直しの時間は測っていない。第 2 の柱の M4 が測った範囲は、検証用ファイルシステム 1 台（第 1 世代、SINGLE_AZ_1、ONTAP 9.19.1P4）、大きなファイルで 1 GiB、10 GiB、50 GiB、各 4 回以上である。作り直しは、CloudFormation でクライアントのスタックを新規に作り、同じ ONTAP のボリュームを再接続する操作で、アプリの応答と簡易確認の一致を終了の条件にした。50 GiB を超えるデータ、Multi-AZ、第 2 世代、ビルドの来歴証明の検証は測っていない。条件と数値は[復旧の測定結果の M4](recovery-measurement-results.md#m4-クリーンな作り直し) |
 | データを分けると、層ごとに見える、版を上げられる、守れる | hypothesis | ボリューム単位の Snapshot、バックアップ、SnapMirror、FlexClone は文書にある。層ごとの一覧性や更新のしやすさを測った記録はない。VMware 移行の調査も、OS 起動とデータ層の分離を[確かめる仮説の 1 つ](https://github.com/Yoshiki0705/VMware-Migration-EC2-ONTAP/blob/main/docs/ja/research.md)と書く。ソフトウェアの一覧は第 1 の柱の SBOM の仕事で、データの置き場が直接与えるものではない。第 2 の柱の M4 が与えた範囲は、1 台、50 GiB までの条件で、コンピュートを作り直して同じボリュームを読めるまでの時間にデータ量による差を読み取れなかったことだけである（[復旧の測定結果の M4](recovery-measurement-results.md#m4-クリーンな作り直し)）。層ごとの一覧性、版の上げやすさ、守りやすさは、M4 では測っていない |
 
@@ -112,7 +149,7 @@
 | Fargate での到達形態 | Fargate のタスクと Pod は、ボリュームのマウントではなく、S3 Access Points 経由のオブジェクト API でデータを読み書きする。アプリを S3 の SDK に合わせる改修が要る。EC2 系はファイルのマウント（NFS、iSCSI）で使える | [Container-Datastore の検証](https://github.com/Yoshiki0705/FSx-for-ONTAP-Container-Datastore-Patterns/blob/main/docs/ja/atx-containerization-fsxn-storage-verification.md)の 1 |
 | 障害ドメイン | Snapshot は同じボリューム、SnapMirror の宛先は別のファイルシステム、論理エアギャップボールトは AWS Backup のサービス所有アカウントにある。分離の強さは、選んだ層で変わる | [論理エアギャップボールトのガイド](../data-protection/aws-backup-logically-air-gapped-vault.md)の比較表 |
 | ONTAP 機能への依存 | SnapMirror、FlexClone、SnapLock は ONTAP どうしの機能である。別の構成で同等の分離を作れる場合は、そちらが合うことがある | 比較は [Hub のデータ保護方式の比較](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/reference/comparison/data-protection-methods.md) |
-| 整合した復旧点 | データベースのように書き込み中の整合が要るデータは、静止やデータベースの機能で整合した復旧点を別に作る必要がある | 推論（hypothesis） |
+| 整合した復旧点 | データベースのように書き込み中の整合が要るデータは、静止やデータベースの機能で整合した復旧点を別に作る必要がある | このリポジトリは、データベースの整合した復旧点を作る手順を測っていない（範囲外）。静止やデータベース自身の機能が要るかは、使うデータベースと ONTAP の文書で確かめる |
 
 ### 合う場面と他の選択肢を見る場面
 
@@ -141,13 +178,13 @@ CISA の KEV のカタログには、エントリーごとに `forensicTriage` �
 
 ## サービスレベルの考え方
 
-SLA/SLO/SLI と RTO/RPO は、サービス提供者がエンドユーザーに向けて設定する値である。ベンダーの SLAではない。SLA/SLO/SLI の定義は、Resilience lifecycle framework の Stage 1 の節にある [13]。
+SLA/SLO/SLI と RTO/RPO は、サービス提供者がエンドユーザーに向けて設定する値である。これらは、AWS や NetApp が公開するベンダーの SLA ではない。SLA/SLO/SLI の定義は、Resilience lifecycle framework の Stage 1 の節にある [13]。
 
 ベンダーの SLA は、サービス提供者の SLO を決める入力の 1 つである。SLO は、ベンダーの SLA の対象外であるアプリケーション、運用、復旧手順も含めて考える。ベンダーの SLA の数値はこの文書に書かない。使うときは、ベンダーが公開する SLA のページから、参照日を添えて引く。
 
-金融庁と日本銀行の要請の脚注は、SLA を金融機関等とベンダーの間のサービス品質保証の契約の意味で使い、SLO を SLA を達成するための組織内部の目標と書く [24]。この SLA の用法は、この文書のベンダーの SLA に当たる。同じ脚注の SLO は、サービス提供者の SLO に近い（解釈）。
+金融庁と日本銀行の要請の脚注は、SLA を金融機関等とベンダーの間のサービス品質保証の契約の意味で使い、SLO を SLA を達成するための組織内部の目標と書く [24]。この SLA の用法は、この文書のベンダーの SLA に当たる。同じ脚注は、SLO を組織内部の目標と書く。サービス提供者が自分で設定する SLO も組織内部の目標なので、この文書は 2 つを近い用法と読む（金融庁と日本銀行の定義ではない）。
 
-サイバーリカバリと DR の区別は、この文書では定義しない。第 2 の柱の計画で定義する。この区別とリストア訓練を扱う実務者向けの資料として [26]、[27] がある。
+サイバーリカバリと DR の区別は、[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md#サイバーリカバリと-dr-の区別)で定義する。この区別とリストア訓練を扱う実務者向けの資料として [26]、[27] がある。
 
 ## PDCA サイクル
 
@@ -172,13 +209,13 @@ PDCA の 4 段階と説明責任の観点の NIST CSF 2.0 への対応は、fram
 
 「説明責任」と訳される Accountability は、RACI の A（最終責任者）の意味でも使われる。この文書では上の意味に限る。説明の内容は、次の 3 点に分けて考える。(a) 誰が責任を持つか。サービス提供者の組織が決める。(b) 何を根拠に説明するか。記録の完全性と来歴である。(c) 誰に伝えるか。通知の要否は法務の担当が判断し、このプロジェクトは判断を示さない。
 
-説明責任は第 3 の柱だけに属さない。第 1 の柱の記録（SBOM、Issue、VEX、実行結果）と、第 2 の柱の復旧（復旧点の判断の記録）にまたがる。柱の数と順序（1→2→3）は変えない。説明責任は、柱の順序とは別の観点として、PDCA の説明の後にこの節で扱う。開催報告 [17] は、防御、復旧、説明責任の 3 つの軸で対策を整理しており、この文書はその整理を参考にして、説明責任を柱を横断する観点として足した。
+説明責任は第 3 の柱だけに属さない。第 1 の柱の記録（SBOM、Issue、VEX、実行結果）と、第 2 の柱の復旧（復旧点の判断の記録）にまたがる。柱の数と順序は 1→2→3 である。説明責任は、柱の順序とは別の観点として、PDCA の説明の後にこの節で扱う。開催報告 [17] は、防御、復旧、説明責任の 3 つの軸で対策を整理しており、この文書は、その整理を参考に説明責任を柱を横断する観点として扱う。
 
 | 柱 | 説明責任に提供する記録 | 説明の中での使い道 |
 |---|---|---|
 | 第 1 | 集約ジョブの実行結果（起票、更新、クローズ、VEX による除外とその理由、対応時間の目標の実績）、VEX の判断と承認の記録（OpenVEX [6]）、SBOM、来歴証明 | その時点で何が入っていて、いつ気づき、いつ直したか。作り直した構成が元と同じであることの根拠 |
 | 第 2 | 復旧点の選定の理由と承認、復元の試験の結果と所要時間、RTO/RPO の目標と実績、受け入れたデータの損失の範囲 | どの時点に、なぜ戻したか。目標に対する実績はどうだったか |
-| 第 3 | アクセスの経路ごとと管理面ごとの証跡、時系列の再構成、監査の記録が欠けた期間の記録、事後のレビュー | 何が起きたか、入口はどこか、再発をどう防ぐか |
+| 第 3 | アクセスの経路ごとと管理面ごとの証跡、時系列の再構成、監査の記録が欠けた期間の記録。事後のレビューの手順は未作成 | 何が起きたか、入口はどこか。再発の防止は、手順が作られるまで、組織が別に決める |
 
 第 2 の柱の記録の形は[第 3 の柱への受け渡しの形式](recovery-objectives-guide.md#第-3-の柱への受け渡しの形式)に、第 3 の柱の記録の形は[判断の記録の書き方](forensics-evidence-guide.md#判断の記録の書き方)と[取り扱い記録と改ざんの検出](forensics-evidence-guide.md#取り扱い記録と改ざんの検出)にある。ストレージの種類ごとに残る記録の違いは、[ストレージの種類ごとのデータ保護](#ストレージの種類ごとのデータ保護)の節に挙げた Hub の文書を参照する。
 
@@ -197,20 +234,21 @@ PDCA の 4 段階を、AWS Prescriptive Guidance の Resilience lifecycle framew
 
 ## Well-Architected のベストプラクティス
 
-このプロジェクトが扱う対象と AWS Well-Architected Framework のベストプラクティス ID の対応は、framework mapping の[ベストプラクティス ID との対応](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応)にある。表はそこにだけ置く。この文書は、柱ごとに実装する ID を 1 行に 1 つずつ挙げる。フレームワークの版は v13（2024-11-06）、参照日は 2026-11-13 である。各 ID の 2 つ目のリンクは、版つきのパス `2025-02-25` の同じページである。`2025-02-25` が何の版かは、文書から読み取れていない（`open`）[12]。
+このプロジェクトが扱う対象と AWS Well-Architected Framework のベストプラクティス ID の対応は、framework mapping の[ベストプラクティス ID との対応](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応)にある。表はそこにだけ置く。この文書は、柱ごとに実装する ID を 1 行に 1 つずつ挙げる。参照日は 2026-12-08 である。AWS は 2026-11-16 のフレームワーク更新で、柱別の白書を 1 つのフレームワーク文書にまとめ、柱別の白書のページは「historical reference only」と表示されるようになった。リンクは現行のページ（`latest/framework/`）で、番号が変わった ID は旧版の番号を括弧で添える。SEC10-BP03 と OPS09-BP01、OPS09-BP03 は、現行のフレームワークで同じ表題の ID を確かめられなかったので、旧版のページ（歴史的参照版）と、現行で近い項目を挙げる [12]。
+- 第 1 の柱: [SEC11-BP03](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec11-bp03.html)（旧版は SEC11-BP02）
+- 第 1 の柱: [SEC11-BP06](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec11-bp06.html)（旧版は SEC11-BP05）
+- 第 1 の柱: [SEC11-BP07](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec11-bp07.html)（旧版は SEC11-BP06）
+- 第 1 の柱: [SEC11-BP08](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec11-bp08.html)（旧版は SEC11-BP07）
+- 第 2 の柱: [REL13-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html)
+- 第 2 の柱: [REL13-BP02](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html)
+- 第 2 の柱: [REL09-BP04](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html)
+- 第 2 の柱: [REL09-BP05](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp05.html)
+- 第 3 の柱: SEC10-BP03（旧版のみ。[歴史的参照版のページ](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_prepare_forensic.html)。現行の [SEC10](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec10.html) は、フォレンジックの環境をインシデント対応の土台として述べる）
+- PDCA の Check: OPS09-BP01（旧版のみ。現行で近いのは [OPS02-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops02-bp01.html)）
+- PDCA の Check と Act: OPS09-BP03（旧版のみ。現行で近いのは [OPS02-BP03](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops02-bp03.html)）
+- PDCA の Act: [OPS07-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops07-bp01.html)（旧版は OPS11-BP02）
 
-- 第 1 の柱: [SEC11-BP02](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_automate_testing_throughout_lifecycle.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_automate_testing_throughout_lifecycle.html)）
-- 第 1 の柱: [SEC11-BP05](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_centralize_services_for_packages_and_dependencies.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_centralize_services_for_packages_and_dependencies.html)）
-- 第 1 の柱: [SEC11-BP06](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_deploy_software_programmatically.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_deploy_software_programmatically.html)）
-- 第 1 の柱: [SEC11-BP07](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_regularly_assess_security_properties_of_pipelines.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_regularly_assess_security_properties_of_pipelines.html)）
-- 第 2 の柱: [REL13-BP01](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_planning_for_recovery_objective_defined_recovery.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_planning_for_recovery_objective_defined_recovery.html)）
-- 第 2 の柱: [REL13-BP02](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_planning_for_recovery_disaster_recovery.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_planning_for_recovery_disaster_recovery.html)）
-- 第 3 の柱: [SEC10-BP03](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_incident_response_prepare_forensic.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_incident_response_prepare_forensic.html)）
-- PDCA の Check: [OPS09-BP01](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_operations_health_measure_ops_goals_kpis.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_operations_health_measure_ops_goals_kpis.html)）
-- PDCA の Check と Act: [OPS09-BP03](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_operations_health_review_ops_metrics_prioritize_improvement.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_operations_health_review_ops_metrics_prioritize_improvement.html)）
-- PDCA の Act: [OPS11-BP02](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_evolve_ops_perform_rca_process.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_evolve_ops_perform_rca_process.html)）
-
-第 2 の柱が追加で扱うベストプラクティスは、その柱の計画が範囲を決めたときに足す。10 件とも、2026-11-13 に全文を読み、framework mapping の表の記述と照合した。
+第 2 の柱のガイドが引く REL09-BP04 と REL09-BP05 は、framework mapping の表にある。現行のページの記述は 2026-12-08 に読み、framework mapping の表の記述と照合した。
 
 NIST SP 800-218 の SSDF との対応は、framework mapping の[SSDF との対応](cyber-resilience-framework-mapping.md#ssdf-との対応)にだけ置く。SSDF の確定版 Version 1.1 の本文を 2026-11-15 に読んだ。Rev. 1 は 2026-11-15 時点で草案で、この文書は草案に依拠しない。
 
@@ -232,13 +270,13 @@ Hub の[データ保護方式の比較](https://github.com/Yoshiki0705/FSx-for-O
 
 ## 参照値の扱い
 
-このプロジェクトが公開する値（対応時間の目標と、第 2 の柱の計画で公開する予定の参照用の SLO/RTO/RPO）は、サービス提供者が自身の値に置き換えるための参照値である。どのエンドユーザーへの約束でもない。
+このプロジェクトが公開する値（対応時間の目標と、[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)の参照用の SLO/RTO/RPO）は、サービス提供者が自身の値に置き換えるための参照値である。どのエンドユーザーへの約束でもない。
 
 対応時間の目標は目標で、運用で実測するまで SLO と呼ばない。値はポリシーファイルの `response_target` にあり、この文書は同じ値を示す。検出の目標は <!-- policy:response_target.detect_hours -->24 時間（検出の起点から Issue の起票まで）である。修正の目標は、Issue の起票からクローズまでの時間に適用する。KEV 掲載 [7] の脆弱性と悪意のあるパッケージは <!-- policy:response_target.fix_days_kev_or_malicious -->7 日、それ以外で CVSS の重大度が High 以上のものは <!-- policy:response_target.fix_days_high -->14 日である。14 日は参照値で、パイロットの実績を見て、14 日のまま使うか 30 日に延ばすかを決める。EPSS [8] のスコアは Issue に添える参考の値で、区分には使わない。
 
 対応時間の目標は、集約ジョブが扱うリポジトリの依存関係の所見に適用する。ONTAP のセキュリティアドバイザリは対象外で、[ONTAP のバージョンアップ手順](../ontap-native/ontap-upgrade-for-security-advisories.md)の段階 1 に従う。
 
-KEV だけで起票の条件を満たす場合、検出の起点は下限と上限の 2 つの日時で記録し、月 1 回の確認は上限に対しても 24 時間を超えたものだけを確実な超過として数える。規則は採用ガイドの[対応時間の目標](supply-chain-adoption-guide.md#対応時間の目標)と[月 1 回の確認手順](supply-chain-adoption-guide.md#月-1-回の確認手順)にあり、ここには写さない。
+KEV だけで起票の条件を満たす場合、検出の起点は下限と上限の 2 つの日時で記録し、月 1 回の確認は上限に対しても 24 時間を超えたものだけを確実な超過として数える。規則は導入ガイドの[対応時間の目標](supply-chain-adoption-guide.md#対応時間の目標)と[月 1 回の確認手順](supply-chain-adoption-guide.md#月-1-回の確認手順)にあり、ここには写さない。
 
 検出の目標の 24 時間は、当局への報告の期限ではない。EU の製品規則は、製造者が悪用中の脆弱性に気づいてから遅くとも 24 時間以内の早期警告を求める [4]、[25]。この報告義務は 2026-09-11 に始まっている [4]。長さは同じでも、起点（気づいた時点か、アドバイザリや KEV の公開か）、行為（当局への報告か、Issue の起票か）、宛先が違う。集約ジョブや Issue がその報告を満たすかは、この文書では判断しない。
 
@@ -270,7 +308,7 @@ KEV だけで起票の条件を満たす場合、検出の起点は下限と上�
 - [第三者バックアップ製品は Amazon FSx for NetApp ONTAP にどの経路で届くか？](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/notes/third-party-backup-reaches-it-by-another-route.md)
 - [EBS が安くなくなる境目は台数か？](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/block-storage/notes/when-ebs-stops-being-the-cheaper-answer.md)
 
-比較の内容が足りない場合は、この文書に書かず、Hub への依頼か、第 2 または第 3 の柱の計画に送る。
+比較の内容が足りない場合は、この文書に書かず、Hub への依頼か、第 2 または第 3 の柱のガイドの改訂として扱う。
 
 ## 参考文献
 
@@ -289,7 +327,7 @@ KEV だけで起票の条件を満たす場合、検出の起点は下限と上�
 | 9 | Using artifact attestations、gh attestation verify | GitHub | 日付の表示なし | [docs.github.com](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)、[cli.github.com](https://cli.github.com/manual/gh_attestation_verify) | 2026-11-10 | documented |
 | 10 | Build: Track Basics、Build: Requirements for producing artifacts | OpenSSF SLSA | v1.2 | [Track Basics](https://slsa.dev/spec/v1.2/build-track-basics)、[Requirements](https://slsa.dev/spec/v1.2/build-requirements) | 2026-11-12 | documented（読んだ節）。Isolation strength の詳細は open |
 | 11 | MCP Security Crisis: Systemic Design Flaws in AI Agent Infrastructure | Cloud Security Alliance（CSAI Foundation） | 2026-05-04（研究ノート） | [PDF](https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/05/CSA_research_note_MCP_security_crisis_20260504-csa-styled.pdf) | 2026-11-10 | documented |
-| 12 | AWS Well-Architected Framework（信頼性、運用上の優秀性、セキュリティの各柱のベストプラクティスのページ） | AWS | 2024-11-06（v13） | [welcome.html](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/welcome.html) と、ベストプラクティスの節に挙げた各ページ | 2026-11-13 | documented。版つきパス 2025-02-25 の意味は open |
+| 12 | AWS Well-Architected Framework（信頼性、運用上の優秀性、セキュリティの各柱のベストプラクティスのページ） | AWS | 2026-11-16 更新 | [welcome.html](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) と、ベストプラクティスの節に挙げた各ページ | 2026-12-08 | documented。柱別の白書のページは historical reference only。一部の ID は現行で同じ表題を確かめられていない（framework mapping の表） |
 | 13 | Resilience lifecycle framework: A continuous approach to resilience improvement | AWS Prescriptive Guidance | 2023-10-06（初版） | [docs.aws.amazon.com](https://docs.aws.amazon.com/prescriptive-guidance/latest/resilience-lifecycle-framework/introduction.html) | 2026-11-12 | documented |
 | 14 | Well-architected best practices for software supply chain security | AWS Security Blog | 公開日の表示を取得できなかった | [aws.amazon.com](https://aws.amazon.com/blogs/security/well-architected-best-practices-for-software-supply-chain-security/) | 2026-11-10 | documented（ブログの記述）。公開日は open |
 | 15 | OpenSSF Malicious Packages | OpenSSF（Securing Critical Projects Working Group） | 参照日時点の README | [GitHub](https://github.com/ossf/malicious-packages) | 2026-11-10 | documented |

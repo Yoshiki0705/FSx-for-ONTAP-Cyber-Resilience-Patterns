@@ -6,7 +6,7 @@
 
 🌐 **Language**: [English](../../README.md) | 日本語
 
-> NAS 上のファイルがランサムウェアで暗号化され始めたら？ コンパニオンの Observability リポジトリと組み合わせると、ARP の検知から 2 分以内にストレージ層で攻撃者のアクセスを遮断します（実測、ONTAP 9.17.1P7D1）。本リポジトリは Step Functions による承認つきの隔離を加えます。ARP が検知するまでの時間は、負荷とモデルの世代によって変わります。すべて CloudFormation でデプロイできます。
+> NAS 上のファイルがランサムウェアで暗号化され始めたら？ コンパニオンの Observability リポジトリ（関連リポジトリ。一覧は下の「関連プロジェクト・記事」）の Lambda は、ARP の検知から 2 分未満でストレージ層でアクセスを遮断した（実測、ONTAP 9.17.1P7D1。実行回数はコンパニオンリポジトリの記録にあり、ここには書いていない）。本リポジトリは Step Functions による承認つきの隔離を加える。承認つきの隔離のワークフローは実機で通しを済ませておらず、所要時間も測っていない。コードを読むと、先に直す点がある（下の制約の表）。ARP が検知するまでの時間は、負荷とモデルの世代によって変わる。CloudFormation のテンプレートで、ネットワーク、Event-Driven、Storage の各スタックをデプロイできる。
 
 Amazon FSx for NetApp ONTAP 向けの多層サイバーレジリエンスパターン — ストレージネイティブセキュリティ、AI 脅威防御、イベント駆動型自動応答を組み合わせたリファレンスアーキテクチャです。
 
@@ -14,17 +14,20 @@ Amazon FSx for NetApp ONTAP 向けの多層サイバーレジリエンスパタ�
 
 ## はじめ方 / Get Started
 
-| やりたいこと | ガイド | 所要時間 |
+| やりたいこと | ガイド | 読む時間・実行する時間 |
 |-------------|--------|---------|
 | アーキテクチャを理解する | [Architecture Overview](../architecture/overview.md) | 10 min |
-| 新規環境にデプロイする | [デプロイガイド](deployment-guide.md) | 45 min |
+| 新規環境にデプロイする | [クイックスタート](../quickstart-deployment.md) | 45 min |
+| スタックごとのデプロイガイドを読む | [デプロイガイド](deployment-guide.md) | 未測定 |
+| Event-Driven スタックのパラメーターを決める | [クイックスタート: 決めるパラメーター](../quickstart-deployment.md#決めるパラメーター) | 未測定 |
+| 自環境のパラメーターを 3 本の柱をまたいで決める | [サイバーレジリエンス プログラム: 決めるパラメーター](cyber-resilience-programme.md#決めるパラメーター) | 未測定 |
 | デプロイ後に通知経路を確認する | [通知経路の確認](alert-path-verification.md) | 未測定 |
 | 既存 FSx for ONTAP に追加する | [既存環境ガイド](../deployment-guide-existing-fsxn.md) | 30 min |
 | ARP アラートに対応する | [ARP Alert Triage Runbook](../runbooks/arp-alert-triage.md) | 5 min |
 | ランサムウェア復旧を実行する | [Recovery Runbook](../runbooks/ransomware-recovery.md) | 15 min |
 | セキュリティ層を比較する | [Security Layer Comparison](../comparison-security-layers.md) | 10 min |
 | どの管理面で操作できるか調べる | [Management Planes for Cyber Resilience](../management-planes-cyber-resilience.md) | 10 min |
-| NIST CSF 2.0 で全体像と限界を把握する | [Framework Mapping](cyber-resilience-framework-mapping.md) | 15 min |
+| NIST CSF 2.0 で全体像と限界を把握する | [フレームワークマッピング](cyber-resilience-framework-mapping.md) | 15 min |
 | ソフトウェアサプライチェーンの可視化と対応を導入する | [サプライチェーン導入ガイド](supply-chain-adoption-guide.md)（3 本の柱の位置づけは [3 本の柱の全体方針](cyber-resilience-programme.md)） | 未測定 |
 | 復旧時間と復旧点の目標（RTO/RPO、SLO）を実測から決める | [復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)（測定は[復旧の測定結果](recovery-measurement-results.md)） | 未測定 |
 | 侵害の調査で残る証跡と、データ側の証拠保全を確認する | [証跡と証拠保全のガイド](forensics-evidence-guide.md)（測定は[フォレンジックの測定結果](forensics-measurement-results.md)） | 未測定 |
@@ -32,14 +35,16 @@ Amazon FSx for NetApp ONTAP 向けの多層サイバーレジリエンスパタ�
 | 情報漏洩（持ち出し）を疑ったときに対応する | [Data Exfiltration Response Runbook](../runbooks/data-exfiltration-response.md) | 10 min |
 | 管理面の侵害に備えて隔離バックアップを設計する | [Logically Air-Gapped Vault Guide](../data-protection/aws-backup-logically-air-gapped-vault.md) | 15 min |
 
+各時間は、1 回読む、または 1 回実行する時間の作者の見積りで、時計で測っていない。「未測定」は、手順を通しで時計を見て測っていない、という意味である。
+
 ## 役割別の読む順序
 
 | 役割 | 読む順序 |
 |------|---------|
-| 意思決定者 | [framework mapping](cyber-resilience-framework-mapping.md)（要約、ガバナンス報告ガイダンス）→ [層比較の選び方](../comparison-security-layers.md#選び方--how-to-choose) → [Adoption Playbook のデータ保護モジュール](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/README.md) |
-| 設計者 | [Architecture Overview](../architecture/overview.md) → [framework mapping](cyber-resilience-framework-mapping.md) → [論理エアギャップボールト](../data-protection/aws-backup-logically-air-gapped-vault.md) → `docs/ontap-native/`（[SnapLock](../ontap-native/snaplock-configuration.md)、[Tamperproof Snapshot](../ontap-native/tamperproof-snapshot.md)、[MAV](../ontap-native/mav-configuration.md)） |
+| 意思決定者 | [フレームワークマッピング](cyber-resilience-framework-mapping.md)（要約、ガバナンス報告ガイダンス）→ [層比較の選び方](../comparison-security-layers.md#選び方--how-to-choose) → [Adoption Playbook のデータ保護モジュール](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/README.md) |
+| 設計者 | [Architecture Overview](../architecture/overview.md) → [フレームワークマッピング](cyber-resilience-framework-mapping.md) → [論理エアギャップボールト](../data-protection/aws-backup-logically-air-gapped-vault.md) → `docs/ontap-native/`（[SnapLock](../ontap-native/snaplock-configuration.md)、[Tamperproof Snapshot](../ontap-native/tamperproof-snapshot.md)、[MAV](../ontap-native/mav-configuration.md)） |
 | 運用者 | [ARP Alert Triage](../runbooks/arp-alert-triage.md) → [管理面マップ](../management-planes-cyber-resilience.md) → [Ransomware Recovery](../runbooks/ransomware-recovery.md) → [Data Exfiltration Response](../runbooks/data-exfiltration-response.md) → [運用上の注意事項](operational-considerations.md) |
-| AI エージェント | [`llms.txt`](../../llms.txt) → [`AGENTS.md`](../../AGENTS.md)（Start here）→ [framework mapping](cyber-resilience-framework-mapping.md) → [`docs/agent/evidence-ledger.json`](../agent/evidence-ledger.json) → [`docs/agent/supply-chain-policy.json`](../agent/supply-chain-policy.json) |
+| AI エージェント | [`llms.txt`](../../llms.txt) → [`AGENTS.md`](../../AGENTS.md)（Start here）→ [フレームワークマッピング](cyber-resilience-framework-mapping.md) → [`docs/agent/evidence-ledger.json`](../agent/evidence-ledger.json) → [`docs/agent/supply-chain-policy.json`](../agent/supply-chain-policy.json) |
 
 ## アーキテクチャ
 
@@ -85,7 +90,7 @@ flowchart TB
 |---------|-------------|------|
 | ストレージネイティブ | ARP, FPolicy, SnapLock, Tamperproof Snapshot, MAV（FSx for ONTAP 9.18.1P6 では `fsxadmin` からの有効化が拒否された（1 回の観測）[E-025]） | 検知 & 不変性 |
 | ファイルスキャン | TrendAI Vision One File Security | リアルタイムマルウェア検知 (Vscan/ICAP) |
-| AI 防御 | Deep Instinct for NetApp ONTAP | ゼロデイ脅威防御 |
+| AI 脅威防御 | Deep Instinct for NetApp ONTAP | ゼロデイ脅威防御 |
 | イベント駆動 | FPolicy → EventBridge → Step Functions | 自動隔離 & 応答 |
 | データ保護 | Snapshot, SnapMirror, FlexClone, AWS Backup logically air-gapped vault（文書のみ。テンプレートは作らない） | 復旧 & 証拠保全 |
 
@@ -100,7 +105,7 @@ flowchart TB
 | イベント駆動応答 | `solutions/event-driven-response/` | FPolicy → EventBridge → Step Functions |
 | 可観測性 | `solutions/observability/` | セキュリティメトリクス & CloudWatch ダッシュボード |
 | SIEM 統合 | `solutions/siem/` | Security Hub, Splunk/QRadar/CEF コネクター |
-| コンプライアンス | `solutions/compliance/` | SOC2/ISO27001 証跡収集 |
+| 統制の確認とエクスポート | `solutions/compliance/` | ARP、FPolicy、暗号化、Snapshot ポリシーの 4 項目の状態を日次に記録してエクスポートする。コードは各項目に SOC 2 と ISO 27001 の統制番号を付けているが、番号は暫定なので、自分の使う規格の版で確かめてから使う。エクスポートの結果は、監査の報告書でも、どちらの規格への適合の表明でもない |
 | ONTAP カタログのスナップショット | `solutions/ontap-catalog-snapshot/` | ONTAP の版ごとに、管理者が使える CLI コマンドと REST API を記録し、差分を残す Lambda（[エージェント向けプロンプト](../agent-prompts/ontap-catalog-snapshot.md)）|
 | 共有ライブラリ | `solutions/shared/` | ONTAP REST API クライアント |
 
@@ -112,13 +117,15 @@ flowchart TB
 | 制約 | 影響 | 緩和策 |
 |-----|------|--------|
 | SMB 遮断は SVM 全体に影響 | 対象ボリュームだけでなく全共有が影響 | 高リスクワークロードを専用 SVM に分離 |
-| NTFS ボリューム: name-mapping deny 無効 | AD アカウント無効化 or NACL が必要 | [運用上の注意事項](operational-considerations.md) 参照 |
-| Domain Admins は遮断をバイパス | `FileSystemAdministratorsGroup` メンバーは影響を受けない | 非管理者ユーザーでテスト |
-| 同一サブネット NACL 無効 | export-policy deny のみが有効 | クライアントと FSx for ONTAP の ENI を別サブネットに配置 |
-| NFS クライアントキャッシュ（最大 60 秒） | マウント済みのクライアントが短時間 I/O を続けうる | サブネットをまたぐ即時遮断には NACL を使う |
-| 読み取りだけの持ち出しを ARP の検知に頼らない | ARP の入力として文書にあるのは書き込み系の挙動で、暗号化を伴わない読み取りは検知の前提にない（推論）[E-012] | ファイルアクセス監査と SIEM で見る。[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md) |
+| NFS の隔離は SVM の `default` export policy に作用する | `restrict_export_policy` は SVM の `default` policy のルールをすべて削除して拒否ルール 1 本を足し、元のルールを保存しない。その policy を使うすべてのボリュームが影響を受ける。復旧は全ルールを削除して、`0.0.0.0/0` に `ro`、`rw`、`superuser` をすべて `sys` で許可する 1 本を作るので、元より広く開くことがある（`solutions/shared/ontap_client.py` と `quarantine_action.py` を読んだ結果。実機では実行していない） | テストやインシデントの前に policy のルールを記録し、復旧のあとに手で作り直す。[復旧のランブック](../runbooks/ransomware-recovery.md)も、復旧（承認）は元のルールには戻らないと書く |
+| 隔離の Lambda に ONTAP の管理エンドポイントを渡す場所がない | Lambda は環境変数 `FSX_MANAGEMENT_ENDPOINT` か、イベントの `managementEndpoint` を読む。`templates/event-driven.yaml` はどちらも設定しないので、ワークフローの最初の状態が失敗して通知に進む見込み（コードを読んだ結果。実機では実行していない） | ワークフローは未検証として扱う。本番の前にコードの修正が要る |
+| NTFS スタイルのボリュームでは、SMB の name-mapping による遮断が適用されない | AD アカウントの無効化か NACL が必要 | [運用上の注意事項](operational-considerations.md) 参照 |
+| Domain Admins は遮断を回避できる | `FileSystemAdministratorsGroup` のメンバーは遮断の影響を受けない | 非管理者ユーザーでテスト |
+| クライアントと FSx for ONTAP が同じサブネットにあると、NACL による遮断が適用されない | export-policy の拒否だけが有効 | クライアントと FSx for ONTAP の ENI を別サブネットに配置 |
+| NFS クライアントが、アクセス判定を最大 60 秒キャッシュする（`actimeo` の設定による） | マウント済みのクライアントが短時間 I/O を続けうる | サブネットをまたぐ即時遮断には NACL を使う |
+| 読み取りだけの持ち出しを ARP の検知に頼らない | ARP の入力として文書にあるのは書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。読み取りだけのワークロードで ARP が発火するかは確かめていない | ファイルアクセス監査と SIEM で見る。[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md) |
 
-詳細: [運用上の注意事項](operational-considerations.md) | [NIST CSF 2.0 フレームワークマッピング](cyber-resilience-framework-mapping.md)
+詳細: [運用上の注意事項](operational-considerations.md) | [フレームワークマッピング](cyber-resilience-framework-mapping.md)
 
 </details>
 
@@ -129,7 +136,7 @@ flowchart TB
 
 | リポジトリ | 関係 |
 |-----------|------|
-| [FSx for ONTAP Adoption Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook) | **本リポジトリのパターンの上に載る設計判断。** どの制御を選ぶか、何が不可逆か、承認をどう取るか。**手順はこちら、可否と理由は Playbook** |
+| [FSx for ONTAP Adoption Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook) | このリポジトリのパターンの設計判断（どの制御を選ぶか、何が不可逆か、承認をどう取るか）を持つ。手順は本リポジトリ、可否と理由は Playbook にある |
 | [FSx for ONTAP Observability Integrations](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations) | 検知 & 応答プリミティブ（自動遮断、EMS パイプライン、検証済み復旧） |
 | [FSx for ONTAP S3 Access Points Serverless Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns) | 監査 & 復旧ワークフローで使用する S3 AP ライフサイクルパターン |
 | [FSx for ONTAP Agentic Access-Aware RAG](https://github.com/Yoshiki0705/FSx-for-ONTAP-Agentic-Access-Aware-RAG) | 本リポジトリが保護する同じデータ上でのパーミッション認識 AI/RAG |
@@ -158,13 +165,13 @@ flowchart TB
 ```bash
 make setup && source .venv/bin/activate   # セットアップ
 make lint                                  # CloudFormation lint
-make test                                  # テスト実行 (285 tests)
+make test                                  # テスト実行
 ./scripts/validate-all.sh                  # プッシュ前検証
 ```
 
 ### デプロイ
 
-詳細は [デプロイガイド](deployment-guide.md) を参照。
+詳細は [クイックスタート](../quickstart-deployment.md) を参照。
 
 ### セキュリティ
 

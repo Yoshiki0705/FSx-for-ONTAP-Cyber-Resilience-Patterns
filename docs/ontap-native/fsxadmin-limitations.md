@@ -91,7 +91,7 @@ https://<file-system-dns-name>/api/...
 
 # Authentication
 # Basic Auth with fsxadmin:<password>
-# Or certificate-based (recommended for automation)
+# Certificate-based authentication: not tried on FSx for ONTAP in this repository
 
 # Example: List volumes
 curl -X GET "https://management.<fs-id>.fsx.<region>.amazonaws.com/api/storage/volumes" \
@@ -103,11 +103,12 @@ curl -X GET "https://management.<fs-id>.fsx.<region>.amazonaws.com/api/storage/v
 
 Lambda-backed CloudFormation Custom Resource から ONTAP REST API を呼ぶ場合の注意:
 
-1. **認証情報**: Secrets Manager に格納（`FsxAdminPassword` パラメータを Secrets Manager に移行推奨）
+1. **認証情報**: Secrets Manager に格納する。実際の `fsxadmin` のパスワードは、パラメーターファイルや Git に書かない。シークレット名は `<ProjectName>-fsxadmin` にする（隔離の Lambda のポリシーが `${ProjectName}-fsxadmin-*` に固定されている）
 2. **ネットワーク**: Lambda を VPC 内に配置し、FSx management ENI に到達可能にする
 3. **タイムアウト**: Lambda タイムアウトを 300秒に設定（ONTAP API 応答が遅い場合あり）
-4. **TLS**: FSx の自己署名証明書のため `verify=False` または CA 証明書取得が必要
-5. **冪等性**: Create/Update ハンドラは冪等に実装（リトライ対応）
+4. **TLS**: 検証を無効にする（`verify=False`）か、ONTAP の CA 証明書を取得して検証する。このリポジトリのクライアント（`solutions/shared/ontap_client.py`）は、既定で検証しない（`verify_ssl=False`、`CERT_NONE`）。管理エンドポイントの証明書の種類と、検証を有効にして使えるかは、このリポジトリでは確かめていない（出典なし、未測定）。検証しないあいだは、接続先が本物の管理エンドポイントかを TLS では確かめられないので、Lambda のセキュリティグループから管理エンドポイントへの経路を限定する
+5. **権限**: `fsxadmin` は全権限を持つ。隔離の Lambda が必要とする操作は、export policy のルール、Snapshot、FlexClone の 3 種類である。操作を限った専用の管理ロールとユーザーに替えられるかは、このリポジトリでは試していない（未確認）。替えるまでは、シークレットの読み取りを許す IAM を、隔離の Lambda のロールだけに限る
+6. **冪等性**: Create/Update ハンドラは冪等に実装（リトライ対応）
 
 ```python
 # Example: Custom Resource Lambda (conceptual)
@@ -124,7 +125,7 @@ def handler(event, context):
     mgmt_ip = event['ResourceProperties']['ManagementEndpoint']
     session = requests.Session()
     session.auth = ('fsxadmin', creds['password'])
-    session.verify = False  # FSx self-signed cert
+    session.verify = False  # verification disabled; see item 4 above
     
     # Perform ONTAP API call based on event type
     if event['RequestType'] == 'Create':

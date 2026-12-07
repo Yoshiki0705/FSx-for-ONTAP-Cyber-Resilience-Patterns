@@ -6,31 +6,37 @@
 
 🌐 **Language**: English | [日本語](docs/ja/README.md)
 
-> Ransomware encrypting files on your NAS? Paired with the companion observability repository, the storage-layer block lands in under 2 minutes from ARP detection (measured on ONTAP 9.17.1P7D1). This repository adds approval-based quarantine with Step Functions. How long ARP itself takes to detect depends on load and model generation. Everything deploys as CloudFormation on AWS.
+> Ransomware encrypting files on your NAS? The companion observability repository's Lambda blocked access at the storage layer in under 2 minutes from ARP detection (measured on ONTAP 9.17.1P7D1; the number of runs is recorded in the companion repository, not here). This repository adds approval-based quarantine with Step Functions. The quarantine workflow has not been run on a real file system, so its duration is not measured; reading the code shows items that need fixing first (see the constraints table below). How long ARP itself takes to detect depends on load and model generation. The CloudFormation templates for the Network, Event-Driven and Storage stacks can be deployed, but the quarantine workflow has not been run end to end.
 
 Multi-layered cyber resilience patterns for Amazon FSx for NetApp ONTAP — combining storage-native security, AI-powered threat prevention, and event-driven automated response.
 
 Why FSx for ONTAP appears in a whole-system security pattern, and how the three pillars (supply chain, RTO/RPO with SLA/SLO/SLI, forensics) fit together: [Cyber Resilience Programme](docs/en/cyber-resilience-programme.md#why-fsx-for-ontap-appears-in-a-whole-system-implementation-pattern).
 システム全体を安全に実装するパターンに FSx for ONTAP が現れる理由と 3 本の柱の関係: [サイバーレジリエンス プログラム](docs/ja/cyber-resilience-programme.md#fsx-for-ontap-を全体システムの実装パターンに置く理由)。
 
-## はじめ方 / Get Started
+## Get Started
 
-| やりたいこと | ガイド | 所要時間 |
-|-------------|--------|---------|
-| アーキテクチャを理解する | [Architecture Overview](docs/architecture/overview.md) | 10 min |
-| 新規環境にデプロイする | [Quickstart Deployment](docs/quickstart-deployment.md) | 45 min |
-| 既存 FSx for ONTAP に追加する | [Existing Environment Guide](docs/deployment-guide-existing-fsxn.md) | 30 min |
-| ARP アラートに対応する | [ARP Alert Triage Runbook](docs/runbooks/arp-alert-triage.md) | 5 min |
-| ランサムウェア復旧を実行する | [Recovery Runbook](docs/runbooks/ransomware-recovery.md) | 15 min |
-| セキュリティ層を比較する | [Security Layer Comparison](docs/comparison-security-layers.md) | 10 min |
-| どの管理面で操作できるか調べる | [Management Planes for Cyber Resilience](docs/management-planes-cyber-resilience.md) | 10 min |
-| NIST CSF 2.0 で全体像と限界を把握する | [Framework Mapping](docs/en/cyber-resilience-framework-mapping.md) | 15 min |
-| ソフトウェアサプライチェーンの可視化と対応を導入する | [Supply-Chain Adoption Guide](docs/en/supply-chain-adoption-guide.md)（3 本の柱の位置づけは [Cyber Resilience Programme](docs/en/cyber-resilience-programme.md)） | 未測定 |
-| 復旧時間と復旧点の目標（RTO/RPO、SLO）を実測から決める | [Recovery Objectives Guide](docs/en/recovery-objectives-guide.md)（測定は [Recovery Measurement Results](docs/en/recovery-measurement-results.md)） | 未測定 |
-| 侵害の調査で残る証跡と、データ側の証拠保全を確認する | [Forensics Evidence Guide](docs/en/forensics-evidence-guide.md)（測定は [Forensics Measurement Results](docs/en/forensics-measurement-results.md)） | 未測定 |
-| セルフマネージドの ONTAP をセキュリティアドバイザリに合わせてバージョンアップする | [ONTAP Upgrade Procedure](docs/ontap-native/ontap-upgrade-for-security-advisories.md) | 未測定 |
-| 情報漏洩（持ち出し）を疑ったときに対応する | [Data Exfiltration Response Runbook](docs/runbooks/data-exfiltration-response.md) | 10 min |
-| 管理面の侵害に備えて隔離バックアップを設計する | [Logically Air-Gapped Vault Guide](docs/data-protection/aws-backup-logically-air-gapped-vault.md) | 15 min |
+| Goal | Guide | Time to read or run |
+|------|-------|------------------------|
+| Understand the architecture | [Architecture Overview](docs/architecture/overview.md) | 10 min |
+| Deploy to a new environment | [Quickstart Deployment](docs/quickstart-deployment.md) | 45 min |
+| Read the stack-by-stack deployment guide | [Deployment Guide](docs/en/deployment-guide.md) | not timed |
+| Decide the parameters of the Event-Driven stack | [Quickstart: Parameters to decide](docs/quickstart-deployment.md#決めるパラメーター) | not timed |
+| Check the notification path after deployment | [Alert Path Verification](docs/en/alert-path-verification.md) | not timed |
+| Add to an existing FSx for ONTAP | [Existing Environment Guide](docs/deployment-guide-existing-fsxn.md) | 30 min |
+| Decide the parameters for your environment (all three pillars) | [Cyber Resilience Programme: Parameters to decide](docs/en/cyber-resilience-programme.md#parameters-to-decide) | not timed |
+| Respond to an ARP alert | [ARP Alert Triage Runbook](docs/runbooks/arp-alert-triage.md) | 5 min |
+| Run a ransomware recovery | [Recovery Runbook](docs/runbooks/ransomware-recovery.md) | 15 min |
+| Compare security layers | [Security Layer Comparison](docs/comparison-security-layers.md) | 10 min |
+| Find which management plane can do what | [Management Planes for Cyber Resilience](docs/management-planes-cyber-resilience.md) | 10 min |
+| See the whole picture and limits against NIST CSF 2.0 | [Framework Mapping](docs/en/cyber-resilience-framework-mapping.md) | 15 min |
+| Adopt software supply-chain visibility and response | [Supply-Chain Adoption Guide](docs/en/supply-chain-adoption-guide.md) (the three pillars are in the [Cyber Resilience Programme](docs/en/cyber-resilience-programme.md)) | not timed |
+| Set recovery time and recovery point objectives (RTO/RPO, SLO) from measurements | [Recovery Objectives Guide](docs/en/recovery-objectives-guide.md) (measurements: [Recovery Measurement Results](docs/en/recovery-measurement-results.md)) | not timed |
+| Check which evidence survives an investigation and how to preserve data-side evidence | [Forensics Evidence Guide](docs/en/forensics-evidence-guide.md) (measurements: [Forensics Measurement Results](docs/en/forensics-measurement-results.md)) | not timed |
+| Upgrade self-managed ONTAP against security advisories | [ONTAP Upgrade Procedure](docs/ontap-native/ontap-upgrade-for-security-advisories.md) | not timed |
+| Respond to suspected data exfiltration | [Data Exfiltration Response Runbook](docs/runbooks/data-exfiltration-response.md) | 10 min |
+| Design isolated backups against management-plane compromise | [Logically Air-Gapped Vault Guide](docs/data-protection/aws-backup-logically-air-gapped-vault.md) | 15 min |
+
+Each time is the author's estimate of one reading or one run; nobody timed them with a clock. "Not timed" means nobody ran the procedure end to end with a clock.
 
 ## 役割別の読む順序 / Reading Order by Role
 
@@ -100,7 +106,7 @@ flowchart TB
 | Event-Driven Response | `solutions/event-driven-response/` | FPolicy → EventBridge → Step Functions |
 | Observability | `solutions/observability/` | Security metrics & CloudWatch dashboard |
 | SIEM Integration | `solutions/siem/` | Security Hub, Splunk/QRadar/CEF connectors |
-| Compliance Evidence | `solutions/compliance/` | SOC2/ISO27001 evidence collection |
+| Control-check export | `solutions/compliance/` | Records the state of four checks (ARP, FPolicy, encryption, Snapshot policy) daily and exports them. The code tags each check with SOC 2 and ISO 27001 control numbers; treat the numbers as candidates to confirm against your own edition, because the exported result is neither an audit report nor a statement of compliance with either standard |
 | ONTAP Catalog Snapshot | `solutions/ontap-catalog-snapshot/` | Lambda that records, per ONTAP version, the CLI commands and REST APIs the administrator can use, with a diff ([agent prompts](docs/agent-prompts/ontap-catalog-snapshot.md)) |
 | Shared Library | `solutions/shared/` | ONTAP REST API client library |
 
@@ -114,15 +120,17 @@ flowchart TB
 | Constraint | Impact | Mitigation |
 |-----------|--------|-----------|
 | SMB block is SVM-wide | All shares affected, not just target volume | Isolate high-risk workloads in dedicated SVMs |
+| NFS quarantine acts on the SVM's `default` export policy | `restrict_export_policy` deletes every rule of the SVM's `default` policy and adds one deny rule, without saving the old rules. Every volume that uses that policy is affected. Restore deletes all rules and adds one rule that allows `0.0.0.0/0` with `ro`, `rw` and `superuser` all `sys`, which can be wider than before (read from `solutions/shared/ontap_client.py` and `quarantine_action.py`; not run on a real file system) | Record the policy's rules before a test or an incident, and re-create them by hand after a restore. The [recovery runbook](docs/runbooks/ransomware-recovery.md) also states that the recovery (approval) does not return to the original rules |
+| The quarantine Lambda has no ONTAP management endpoint | It reads `FSX_MANAGEMENT_ENDPOINT` or an event field `managementEndpoint`. `templates/event-driven.yaml` sets neither, so the first state of the workflow is expected to fail and notify (read from the code; not run on a real file system) | Treat the workflow as not yet verified. The code needs a fix before production use |
 | NTFS volumes: name-mapping deny ineffective | Must use AD account disable or NACL | See [operational considerations](docs/en/operational-considerations.md) |
 | Domain Admins bypass blocking | Members of `FileSystemAdministratorsGroup` are unaffected | Test with non-admin users |
 | Same-subnet NACL has no effect | Only export-policy deny works for same-subnet | Place clients and FSx for ONTAP ENIs in separate subnets |
-| NFS client-side caching (up to 60s) | Already-mounted clients may perform I/O briefly | Use NACL for cross-subnet immediate block |
-| ARP is not relied on for read-only exfiltration | Its documented inputs are write-side behaviour, so reads without encryption are not among its detection premises (inference) [E-012] | Use file access auditing and a SIEM; see the [Data Exfiltration Response Runbook](docs/runbooks/data-exfiltration-response.md) |
+| NFS client-side caching (up to 60s, depending on the `actimeo` setting) | Already-mounted clients may perform I/O briefly | Use NACL for cross-subnet immediate block |
+| ARP is not relied on for read-only exfiltration | Its documented inputs are write-side behaviour, so no documented condition fires on reads alone [E-012]; whether a read-only workload triggers ARP has not been tested | Use file access auditing and a SIEM; see the [Data Exfiltration Response Runbook](docs/runbooks/data-exfiltration-response.md) |
 
 Full details: [Operational Considerations (EN)](docs/en/operational-considerations.md) | [運用上の注意事項 (JA)](docs/ja/operational-considerations.md)
 
-Framework mapping: [NIST CSF 2.0 / SP 800-61 / IR 8374 (EN)](docs/en/cyber-resilience-framework-mapping.md) | [JA](docs/ja/cyber-resilience-framework-mapping.md)
+Framework mapping: [NIST CSF 2.0 / SP 800-61r3 / IR 8374r1 (EN)](docs/en/cyber-resilience-framework-mapping.md) | [JA](docs/ja/cyber-resilience-framework-mapping.md)
 
 </details>
 
@@ -162,7 +170,7 @@ Full article list: [EN](docs/en/related-articles.md) | [JA](docs/ja/related-arti
 ```bash
 make setup && source .venv/bin/activate   # Setup
 make lint                                  # CloudFormation lint
-make test                                  # Run tests (285 tests)
+make test                                  # Run tests
 ./scripts/validate-all.sh                  # Full pre-push validation
 ```
 

@@ -101,9 +101,14 @@ cp parameters/existing-fsxn.json parameters/my-environment.json
 | `ExistingManagementEndpoint` | `management.fs-0abc....fsx.ap-northeast-1.amazonaws.com` |
 | `ExistingSvmId` | `svm-0abc1234def567890` |
 | `ExistingVolumeId` | `fsvol-0abc1234def567890` |
-| `FsxAdminPassword` | 実際のパスワード（Secrets Manager 推奨） |
+
+`FsxAdminPassword` の行は、実際のパスワードに置き換えない。`templates/storage.yaml` はこのパラメーターに既定値を持たず、8〜50 文字の値を必須にしている。一方、値を使うのは新規のファイルシステムを作るリソース（`CreateNewFileSystem` の条件）だけで、`UseExistingFileSystem=true` ではそのリソースが作られない（テンプレートの記述から確認。実機では未確認）。ファイルのプレースホルダーのまま使い、実際のパスワードはパラメーターファイルにも Git にも書かない。実際のパスワードは Step 3 の Secrets Manager にだけ置く（[`parameters/README.md`](../parameters/README.md) の注意事項と同じ扱い）。
 
 ## Step 3: fsxadmin 認証情報を Secrets Manager に格納
+
+シークレットの名前は `<ProjectName>-fsxadmin` にする。隔離の Lambda が読むシークレットは、`templates/event-driven.yaml` の IAM ポリシーと環境変数で `${ProjectName}-fsxadmin-*` に固定されている。`ProjectName` を既定の `fsxn-cyber-resilience` から変えたときは、シークレットの名前も合わせる。合わないと、Lambda は `AccessDenied` で止まる見込みである（テンプレートの記述から確認。実機では未確認）。
+
+複数のファイルシステムが同じアカウントにあるときは、どのファイルシステム用のシークレットかを、シークレットのタグか説明に書く。どのファイルシステムでも管理ユーザーは `fsxadmin` で、名前だけでは取り違える。
 
 ```bash
 aws secretsmanager create-secret \
@@ -112,9 +117,11 @@ aws secretsmanager create-secret \
   --region ap-northeast-1
 ```
 
-## Step 4: Network Stack デプロイ（既存 VPC を使う場合はスキップ）
+## Step 4: Network Stack のデプロイ
+既存 VPC を使う場合は Option A、新規 VPC を作る場合は Option B を実行する。どちらも、Step 5 の前に Network Stack を作る。
 
-### Option A: 既存 VPC + 既存リソースを活用（推奨）
+### Option A: 既存 VPC と既存リソースを使う
+FSx for ONTAP と同じ VPC に Lambda を置きたいときに選ぶ。Network Stack を作ったあと、Step 5 で Event-Driven Stack を作る。
 
 ```bash
 # .env に既存リソース情報を記入後:
@@ -122,12 +129,12 @@ source .env
 make deploy-existing
 ```
 
-これにより:
-1. Network Stack: 既存 VPC/Subnet/SG の ID をそのまま Export（新規リソース作成なし）
-2. Event-Driven Stack: SQS, EventBridge, Step Functions, Lambda を新規作成
-3. 既存 VPC 内の Lambda が既存 FSx for ONTAP の ONTAP REST API に到達可能
+`make deploy-existing` が作るのは、1 つ目の Network Stack（既存 VPC/Subnet/SG の ID をそのまま Export。新規リソースは作らない）である。2 つ目の Event-Driven Stack の呼び出しは、`ProjectName`、`Environment`、`NotificationEmail` の 3 つしか渡さない。`LambdaArtifactBucket`、`EventTransformerS3Key`、`QuarantineActionS3Key` は `templates/event-driven.yaml` で既定値のない必須パラメーターなので、この呼び出しは「Parameters ... must have values」で失敗する見込みである（Makefile とテンプレートの記述から確認。実機では未確認）。Network Stack は作られたあとなので、Event-Driven Stack は次の Step 5 の手順で作る。
 
-### Option B: 新規 VPC を作成
+Event-Driven Stack を作ると、SQS、EventBridge、Step Functions、Lambda が新しくできる。既存 VPC 内の Lambda が、既存 FSx for ONTAP の ONTAP REST API へ到達できる状態になる。
+
+### Option B: 新規 VPC を作る
+既存の VPC から完全に分離した環境が要るときに選ぶ。
 
 既存 VPC を持たない場合や、完全に分離された環境が必要な場合:
 
@@ -137,16 +144,27 @@ make deploy ENV=dev
 
 ## Step 5: Event-Driven Response Stack デプロイ
 
+Option A で `make deploy-existing` を使った場合も、この手順で Event-Driven Stack を作る。スタック名は `<ProjectName>-events-<Environment>` の 1 つにそろえる。`templates/event-driven.yaml` のキュー名や IAM ロール名は `${ProjectName}-...-${Environment}` で固定されているので、同じ `ProjectName` と `Environment` で 2 つ目のスタックを別名で作ると、リソース名が重なって `AlreadyExists` になる見込みである。
+
 ```bash
 aws cloudformation deploy \
   --template-file templates/event-driven.yaml \
-  --stack-name fsxn-cyber-resilience-events-existing \
+  --stack-name fsxn-cyber-resilience-events-dev \
   --parameter-overrides \
     ProjectName=fsxn-cyber-resilience \
     Environment=dev \
+    NotificationEmail=<alert-email> \
+    LambdaArtifactBucket=$LAMBDA_ARTIFACT_BUCKET \
+    LambdaArtifactPrefix=lambda-packages \
+    EventTransformerS3Key=<lambda-packages/manifest.json の event-transformer の値> \
+    QuarantineActionS3Key=<lambda-packages/manifest.json の quarantine-action の値> \
   --capabilities CAPABILITY_NAMED_IAM \
   --region ap-northeast-1
 ```
+
+`./scripts/deploy.sh dev events` は、マニフェストの 2 つのキーを同じスタック名で渡す（`NotificationEmail` は渡さない）。このスタックのほかのパラメーター（`FallbackNotificationEmail`、承認待ちアラームのしきい値など）は、[クイックスタートの「決めるパラメーター」](quickstart-deployment.md#決めるパラメーター)にある。
+
+> **未解決の点**: 隔離の Lambda は ONTAP の管理エンドポイントを、イベントの `managementEndpoint` か環境変数 `FSX_MANAGEMENT_ENDPOINT` から読む。`templates/event-driven.yaml` はこの環境変数を設定せず、ステートマシンも `managementEndpoint` を渡さない（`grep` で確認）ので、このスタックをそのままデプロイした状態では、承認つきの隔離は管理エンドポイントを得られず失敗する見込みである。実機では未確認で、コードの修正が要る。修正されるまでは、隔離の動作確認を本番に頼らない。
 
 ## Step 6: Storage Stack のデプロイと ONTAP セキュリティ設定
 
@@ -182,7 +200,7 @@ security anti-ransomware volume enable -vserver <svm-name> -volume <volume-name>
 security anti-ransomware volume show
 ```
 
-ARP の世代ごとの手順は [ARP 設定ガイド](ontap-native/arp-configuration.md)、FPolicy の詳細設定は [docs/ontap-native/fpolicy-configuration.md](ontap-native/fpolicy-configuration.md) を参照。
+ARP の世代ごとの手順は [ARP 設定ガイド](ontap-native/arp-configuration.md)、FPolicy の詳細設定は [FPolicy 設定ガイド](ontap-native/fpolicy-configuration.md) を参照。
 
 ### 監査ログの保存先
 
@@ -206,7 +224,7 @@ and path.
 # SQS にテストメッセージを送信
 aws sqs send-message \
   --queue-url $(aws cloudformation describe-stacks \
-    --stack-name fsxn-cyber-resilience-events-existing \
+    --stack-name fsxn-cyber-resilience-events-dev \
     --query 'Stacks[0].Outputs[?OutputKey==`SecurityEventQueueUrl`].OutputValue' \
     --output text) \
   --message-body '{
@@ -243,10 +261,10 @@ aws sqs send-message \
   }'
 ```
 
-## Step 8: ARP 学習確認（旧世代 ARP のみ、30日後）
+## Step 8: ARP 学習確認（旧世代 ARP のみ、30 日後）
 
 この手順が要るのは旧世代 ARP（NAS FlexVol で 9.10.1〜9.15.1、FlexGroup で 9.17.1 まで）に限る。
-旧世代では ARP 有効化から30日経過後にアクティブモードへ移行:
+旧世代では ARP 有効化から 30 日経過後にアクティブモードへ移行:
 
 ```bash
 ssh fsxadmin@<management-endpoint>
@@ -259,21 +277,23 @@ security anti-ransomware volume enable -vserver <svm-name> -volume <volume-name>
 ```
 
 ARP/AI（FlexVol は 9.16.1 以降、FlexGroup は 9.18.1 以降）は学習期間がなく、有効化直後から
-能動的に保護する。この世代では `dry_run` を要求しても無言で `enabled` になるため、この手順は
+能動的に保護する。この世代では `dry_run` を要求しても、エラーも警告も出さずに `enabled` になるため、この手順は
 不要になる。世代の判別と実測の根拠は [ARP 設定ガイド](ontap-native/arp-configuration.md) を参照。
 
 ## クリーンアップ / Cleanup
 
 ```bash
 # Event-Driven Stack 削除
-aws cloudformation delete-stack --stack-name fsxn-cyber-resilience-events-existing
+aws cloudformation delete-stack --stack-name fsxn-cyber-resilience-events-dev
 
-# Storage Stack 削除（既存 FSx には影響なし — Condition により新規リソース未作成）
+# Storage Stack 削除（既存の FSx for ONTAP には影響しない（Condition により新規リソースを作らない））
 aws cloudformation delete-stack --stack-name fsxn-cyber-resilience-storage-existing
 
-# Secrets Manager シークレット削除
+# Secrets Manager シークレット削除（検証環境専用。復旧期間なしで即時に削除する）
 aws secretsmanager delete-secret --secret-id fsxn-cyber-resilience-fsxadmin --force-delete-without-recovery
 ```
+
+> **Note**: 即時削除は検証環境の後始末の手順である。同じ `ProjectName` のシークレットを本番で使っているときに実行すると、復元できない。本番では `--recovery-window-in-days`（7〜30）を指定する。シークレット名に `Environment` が入らないので、環境ごとに名前を分けるときは `ProjectName` を変える。
 
 > **Note**: ARP は Step 6 の CLI / REST で設定したもので、Stack を削除しても FSx for ONTAP 上に残る。
 > 手動で無効化する場合: `security anti-ransomware volume disable -vserver <svm> -volume <vol>`
@@ -283,6 +303,6 @@ aws secretsmanager delete-secret --secret-id fsxn-cyber-resilience-fsxadmin --fo
 | Issue | Cause | Resolution |
 |-------|-------|------------|
 | Lambda が ONTAP API に接続できない | Lambda SG → FSx SG の HTTPS(443) が開いていない | Security Group ルール確認 |
-| ARP enable 失敗 | ボリュームが FlexGroup または特殊タイプ | ARP は FlexVol のみ対応。FlexGroup は ONTAP 9.13.1+ |
+| ARP enable 失敗 | ボリュームが FlexGroup または特殊タイプ | ARP の対象は FlexVol と FlexGroup。世代ごとの版は [ARP 設定ガイド](ontap-native/arp-configuration.md) を参照 |
 | FPolicy engine 作成失敗 | scanner サーバーが到達不能 | ネットワーク疎通確認 (telnet <ip> 1344) |
 | Secrets Manager アクセスエラー | VPC Endpoint がない | Secrets Manager Interface Endpoint を確認 |
