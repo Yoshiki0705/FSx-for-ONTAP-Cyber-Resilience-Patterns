@@ -61,3 +61,4 @@ docs/agent/notifications/
 
 # Output of `make probe-config` (holds volume and SVM names of a real file system)
 config-probe*.json
+.venv-probe/

@@ -534,12 +534,45 @@ class StubFsx:
         }
 
 
+ROOT_ONLY_POLICY = {
+    "Statement": [
+        {
+            "Sid": "EnableRootAccountAccess",
+            "Effect": "Allow",
+            "Principal": {"AWS": "arn:aws:iam::123456789012:root"},
+            "Action": "kms:*",
+            "Resource": "*",
+        }
+    ]
+}
+GUARDED_POLICY = {
+    "Statement": [
+        *ROOT_ONLY_POLICY["Statement"],
+        {
+            "Sid": "DenyKeyDestruction",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": ["kms:ScheduleKeyDeletion", "kms:DisableKey"],
+            "Resource": "*",
+            "Condition": {"ArnNotEquals": {"aws:PrincipalArn": "arn:aws:iam::123456789012:role/break-glass"}},
+        },
+    ]
+}
+
+
 class StubKms:
-    def __init__(self, manager: str) -> None:
+    def __init__(self, manager: str, policy: dict[str, Any] | None = None) -> None:
         self.manager = manager
+        self.policy = GUARDED_POLICY if policy is None else policy
+        self.policy_calls = 0
 
     def describe_key(self, KeyId: str) -> dict[str, Any]:
         return {"KeyMetadata": {"KeyManager": self.manager, "Origin": "AWS_KMS"}}
+
+    def get_key_policy(self, KeyId: str, PolicyName: str) -> dict[str, Any]:
+        assert PolicyName == "default"
+        self.policy_calls += 1
+        return {"Policy": json.dumps(self.policy)}
 
 
 class StubS3Control:
@@ -857,3 +890,38 @@ def test_snapshot_dir_read_path_is_reported_until_denied() -> None:
     findings, _ = aws_side.collect_aws(StubFsx(), StubKms("CUSTOMER"), Denying(), FS_ID)
     assert all(f["status"] == "pass" for f in by_id(findings, "S3AP-003"))
     assert not aws_side._denies_snapshot_dir(json.dumps({"Statement": [{**deny["Statement"][0], "Effect": "Allow"}]}))
+
+
+def test_key_policy_that_leaves_destruction_to_iam_is_reported() -> None:
+    findings, _ = aws_side.collect_aws(StubFsx(), StubKms("CUSTOMER", ROOT_ONLY_POLICY), StubS3Control(), FS_ID)
+    (f,) = by_id(findings, "KMS-002")
+    assert f["status"] == "finding" and f["severity"] == "high"
+    assert "EnableRootAccountAccess" in f["observed"]
+
+
+def test_key_policy_with_a_deny_on_destruction_passes() -> None:
+    findings, _ = aws_side.collect_aws(StubFsx(), StubKms("CUSTOMER", GUARDED_POLICY), StubS3Control(), FS_ID)
+    assert by_id(findings, "KMS-002")[0]["status"] == "pass"
+
+
+def test_aws_managed_key_policy_is_not_read() -> None:
+    kms = StubKms("AWS")
+    findings, _ = aws_side.collect_aws(StubFsx(), kms, StubS3Control(), FS_ID)
+    assert by_id(findings, "KMS-002") == [] and kms.policy_calls == 0
+
+
+@pytest.mark.parametrize(
+    ("statement", "expected"),
+    [
+        ({"Effect": "Allow", "Principal": "*", "Action": "kms:Schedule*"}, "finding"),
+        (
+            {"Effect": "Allow", "Principal": {"AWS": ["arn:aws:iam::123456789012:root"]}, "Action": ["kms:DisableKey"]},
+            "finding",
+        ),
+        ({"Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::123456789012:role/app"}, "Action": "kms:*"}, "pass"),
+        ({"Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::123456789012:root"}, "Action": "kms:Decrypt"}, "pass"),
+    ],
+)
+def test_key_policy_destruction_judgement(statement: dict[str, Any], expected: str) -> None:
+    assert aws_side.key_policy_destruction(json.dumps({"Statement": [statement]}))[0] == expected
+    assert aws_side.key_policy_destruction("not json")[0] == "unknown"

@@ -116,7 +116,8 @@ OUT ?= config-probe.json
 probe-config: ## Run the read-only configuration probe (network; BASE_URL FINGERPRINT FS_ID SECRET_ID OUT)
 	@test -n "$(FINGERPRINT)" && test -n "$(FS_ID)" && test -n "$(SECRET_ID)" || \
 		{ echo "set FINGERPRINT, FS_ID and SECRET_ID (BASE_URL defaults to $(BASE_URL))"; exit 64; }
-	$(PYTHON) solutions/config-probe/probe.py --base-url "$(BASE_URL)" --fingerprint "$(FINGERPRINT)" \
+	@test -x .venv-probe/bin/python || { python3.12 -m venv .venv-probe && .venv-probe/bin/pip install -q -r solutions/config-probe/requirements.txt; }
+	.venv-probe/bin/python solutions/config-probe/probe.py --base-url "$(BASE_URL)" --fingerprint "$(FINGERPRINT)" \
 		--file-system-id "$(FS_ID)" --secret-id "$(SECRET_ID)" --fail-on "$(FAIL_ON)" --out "$(OUT)"
 # -------------------------------------------------------------------
 # Security

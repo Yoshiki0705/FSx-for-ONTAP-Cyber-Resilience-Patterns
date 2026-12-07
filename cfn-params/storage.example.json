@@ -28,6 +28,22 @@
     "ParameterValue": ""
   },
   {
+    "ParameterKey": "AdDomainName",
+    "ParameterValue": ""
+  },
+  {
+    "ParameterKey": "AdDnsIps",
+    "ParameterValue": ""
+  },
+  {
+    "ParameterKey": "AdJoinSecretArn",
+    "ParameterValue": ""
+  },
+  {
+    "ParameterKey": "AdOrganizationalUnit",
+    "ParameterValue": ""
+  },
+  {
     "ParameterKey": "ProductionVolumeSize",
     "ParameterValue": "100"
   }

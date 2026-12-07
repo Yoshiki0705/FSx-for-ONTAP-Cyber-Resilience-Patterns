@@ -60,6 +60,7 @@ Every REST path below is a GET endpoint of ONTAP 9.18.1P6 on FSx for ONTAP in th
 | ENC-001 | ONTAP ボリューム暗号化 / ONTAP volume encryption | `/api/storage/volumes` | ストレージの保存時暗号化（AWS KMS）とは別の層の状態。NVE はデータ SVM の外部鍵管理（KMIP か AWS KMS）で使え、AWS KMS の場合は SVM ごとに 1 つのキーを使う [E-062] / A layer separate from storage encryption at rest with AWS KMS; NVE works with an external key manager on a data SVM (KMIP or AWS KMS, one AWS KMS key per SVM) | 情報 / Information | info |
 | KM-001 | ONTAP のキーマネージャー / ONTAP key managers | `/api/security/key-managers` | ボリュームキーの管理場所 / Where volume keys are managed | 情報 / Information | info |
 | KMS-001 | ファイルシステムの KMS キーが AWS マネージドキー / File system KMS key is AWS managed | `fsx:DescribeFileSystems`, `kms:DescribeKey` | バックアップが論理エアギャップボールトへコピーされない [E-009] [E-060]。同じアカウントでバックアップを消されると、隔離されたコピーが残らない / Backups are not copied to a logically air-gapped vault; deleting them in the account leaves no isolated copy | 管理者の認証情報（AWS）/ Administrator credentials (AWS) | high |
+| KMS-002 | 鍵の破壊を IAM だけに任せる KMS の鍵ポリシー / Key policy that leaves key destruction to IAM alone | `kms:GetKeyPolicy` | アカウントのルートか `*` に `kms:ScheduleKeyDeletion`・`kms:DisableKey`・`kms:PutKeyPolicy` を許し、それを拒否する文がない。IAM で権限を得た者がキーを消すと、ファイルシステムとバックアップが読めなくなる。カスタマー管理キーのときだけ読む / The account root or `*` is allowed `kms:ScheduleKeyDeletion`, `kms:DisableKey` or `kms:PutKeyPolicy` and no statement denies them; whoever gets the IAM permission can destroy the key, leaving the file system and its backups unreadable. Read only for a customer managed key | 管理者の認証情報（AWS）/ Administrator credentials (AWS) | high |
 | S3AP-001 | インターネットを起点にできる S3 Access Points / S3 Access Points with Internet network origin | `s3:GetAccessPoint` | VPC の外から S3 要求を送れる / S3 requests can come from outside the VPC | 到達だけ / Network reach only | high |
 | S3AP-002 | 条件なしで `Principal: "*"` を許すアクセスポイントポリシー / Access point policy allowing `Principal: "*"` without a condition | `s3:GetAccessPointPolicy` | ポリシーだけで任意の AWS プリンシパルを許す。ポリシーがないときは info / The policy alone allows any AWS principal; info when there is no policy | 到達だけ / Network reach only | high |
 | S3AP-003 | `.snapshot/*` への `s3:GetObject` を拒否しないアクセスポイントポリシー / Access point policy with no Deny on `s3:GetObject` for `.snapshot/*` | `s3:GetAccessPointPolicy` | ボリュームから削除したファイルを、Snapshot が残る間 `.snapshot/<名前>/<パス>` で読める [E-061]。ボリューム側で `snapshot_directory_access_enabled=false` にしていれば同じ経路は閉じるが、このプローブはその値を読まない / Files deleted from the volume stay readable at `.snapshot/<name>/<path>` while a Snapshot copy holds them; `snapshot_directory_access_enabled=false` on the volume closes the same path, and the probe does not read that value | アクセスポイントへの `s3:GetObject` を持つ IAM 認証情報 / IAM credentials with `s3:GetObject` on the access point | medium |
@@ -151,7 +152,7 @@ The management endpoint is reachable from inside the VPC only, so use an SSM por
 | `ssm:StartSession` | ポートフォワード / Port forward |
 | `secretsmanager:DescribeSecret`, `secretsmanager:GetSecretValue`（対象の 1 件だけ / one secret） | タグの確認と認証情報 / Tag check and credentials |
 | `fsx:DescribeFileSystems`, `fsx:DescribeBackups`, `fsx:DescribeS3AccessPointAttachments` | ファイルシステム、バックアップ、アクセスポイントの接続 / File system, backups, access point attachments |
-| `kms:DescribeKey` | キーの管理者（AWS / CUSTOMER）と Origin / Key manager and origin |
+| `kms:DescribeKey`, `kms:GetKeyPolicy` | キーの管理者（AWS / CUSTOMER）と Origin、鍵ポリシー / Key manager, origin and key policy |
 | `s3:GetAccessPoint`, `s3:GetAccessPointPolicy` | ネットワークの起点とポリシー / Network origin and policy |
 
 `--skip-aws` で AWS 側を、`--skip-ontap` で ONTAP 側を読まずに実行できます。
@@ -259,7 +260,7 @@ Every string in the output has cluster names (`FsxId...`), IPv4 addresses and 12
 - FlexCache のキャッシュボリュームは Snapshot 一覧を HTTP 400（9437613）で拒否した。検査の対象から外した。
 - `IPC$` 共有は ACL を返さなかった。検査の対象から外した。
 - SnapMirror 関係の一覧に 20.6 秒かかり、1 回は 30 秒の読み取りタイムアウトを超えた。既定を 90 秒にし、`--read-timeout` で変えられるようにした。
-- このリポジトリが固定している botocore 1.35.99 には `DescribeS3AccessPointAttachments` がなかった。その場合は S3AP-001 を `not_assessable` にする。実機の実行には boto3 1.44.10（botocore 1.44.10）を使った。
+- このリポジトリが固定している botocore 1.35.99 には `DescribeS3AccessPointAttachments` がなかった。その場合は S3AP-001 を `not_assessable` にする。実機の実行には boto3 1.44.10（botocore 1.44.10）を使った。その後、プローブ専用の依存を [`solutions/config-probe/requirements.txt`](../../solutions/config-probe/requirements.txt)（boto3 1.44.18 に固定）に分け、`make probe-config` が `.venv-probe` に入れて使うようにした。リポジトリ全体の `requirements.txt` は checkov の制約で boto3 1.35.49 のまま。2026-12-07 にこの固定版で AWS 側だけを実行し（`--skip-ontap`）、S3AP-001〜003 が判定され `not_assessable` にならないことを確かめた。同じ日に、既存のカスタマー管理キー 1 つの鍵ポリシーを KMS-002 で読み、アカウントのルートへの `kms:*` を所見として返した（1 回）。
 
 On 2026-11-24 (UTC) the probe ran from a Mac through an SSM port forward against a verification file system in the Tokyo Region (ap-northeast-1): first-generation SINGLE_AZ_1, ONTAP 9.19.1P4, six SVMs and nine S3 Access Points. The counts reflect settings made for testing and say nothing about production trends.
 
@@ -270,7 +271,7 @@ The first run led to these code changes; after them the third run had no `unknow
 - FlexCache cache volumes rejected the Snapshot list with HTTP 400 (9437613); they are left out.
 - The `IPC$` share returned no ACL; it is left out.
 - The SnapMirror relationship list took 20.6 seconds and once exceeded the 30-second read timeout; the default is now 90 seconds and `--read-timeout` changes it.
-- botocore 1.35.99, pinned in this repository, has no `DescribeS3AccessPointAttachments`; S3AP-001 then becomes `not_assessable`. The live run used boto3 1.44.10 (botocore 1.44.10).
+- botocore 1.35.99, pinned in this repository, has no `DescribeS3AccessPointAttachments`; S3AP-001 then becomes `not_assessable`. The live run used boto3 1.44.10 (botocore 1.44.10). The probe's own dependencies were then moved to [`solutions/config-probe/requirements.txt`](../../solutions/config-probe/requirements.txt) (boto3 pinned at 1.44.18), which `make probe-config` installs into `.venv-probe`; the repository-wide `requirements.txt` stays at boto3 1.35.49 because of checkov. On 2026-12-07 an AWS-side run with that pin (`--skip-ontap`) judged S3AP-001 to S3AP-003 instead of returning `not_assessable`, and KMS-002 read the policy of one existing customer managed key and reported its `kms:*` grant to the account root (once).
 
 ---
 

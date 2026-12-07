@@ -1,6 +1,7 @@
 """AWS-side reads for one FSx for ONTAP file system (read-only boto3 calls).
 
-Calls made, all read only: ``fsx:DescribeFileSystems``, ``kms:DescribeKey``, ``fsx:DescribeBackups``,
+Calls made, all read only: ``fsx:DescribeFileSystems``, ``kms:DescribeKey``, ``kms:GetKeyPolicy``,
+``fsx:DescribeBackups``,
 ``fsx:DescribeS3AccessPointAttachments``, ``s3:GetAccessPoint`` and ``s3:GetAccessPointPolicy``
 (through the S3 Control endpoint). The clients are passed in, so tests use stubs.
 """
@@ -113,6 +114,77 @@ SNAPDIR_CAP = (
 )
 
 
+KEY_DESTRUCTION = frozenset({"kms:ScheduleKeyDeletion", "kms:DisableKey", "kms:PutKeyPolicy"})
+
+KMS2_CAP = (
+    "schedule deletion of, or disable, the customer managed key with IAM permissions alone, which makes the "
+    "file system and its backups unreadable once the key is gone"
+)
+
+
+def _as_list(value: Any) -> list[Any]:
+    return [value] if isinstance(value, (str, dict)) else list(value or [])
+
+
+def _covers(actions: list[Any], wanted: frozenset[str]) -> bool:
+    for a in actions:
+        a = str(a)
+        if a in ("*", "kms:*") or a in wanted:
+            return True
+        if a.endswith("*") and any(w.startswith(a[:-1]) for w in wanted):
+            return True
+    return False
+
+
+def key_policy_destruction(policy_text: str) -> tuple[str, str]:
+    """Judge whether a key policy leaves key destruction to IAM alone.
+
+    Returns:
+        ``(status, observed)``: ``pass`` when a Deny statement covers a destructive action
+        (``kms:ScheduleKeyDeletion``, ``kms:DisableKey``, ``kms:PutKeyPolicy``), ``finding`` when an
+        Allow statement grants one of them to the account root or to ``*`` with no Deny, otherwise
+        ``pass``; ``unknown`` for a policy that does not parse.
+    """
+    try:
+        doc = json.loads(policy_text)
+    except ValueError:
+        return "unknown", "key policy is not JSON"
+    statements = [s for s in _as_list(doc.get("Statement")) if isinstance(s, dict)]
+    if any(s.get("Effect") == "Deny" and _covers(_as_list(s.get("Action")), KEY_DESTRUCTION) for s in statements):
+        return "pass", "a Deny statement covers key destruction"
+    for s in statements:
+        if s.get("Effect") != "Allow" or not _covers(_as_list(s.get("Action")), KEY_DESTRUCTION):
+            continue
+        principal = s.get("Principal")
+        aws = principal.get("AWS") if isinstance(principal, dict) else principal
+        targets = [str(p) for p in _as_list(aws)]
+        if any(p == "*" or p.endswith(":root") for p in targets):
+            return "finding", f"Allow of key destruction to the account root or * in {s.get('Sid') or 'a statement'}"
+    return "pass", "no Allow of key destruction to the account root or *"
+
+
+def _key_policy_finding(kms: Any, key_id: str) -> dict[str, Any]:
+    """KMS-002 for a customer managed key."""
+    try:
+        policy = kms.get_key_policy(KeyId=key_id, PolicyName="default").get("Policy") or ""
+    except Exception as exc:  # noqa: BLE001
+        code = _error_code(exc)
+        status = "not_assessable" if code in ("AccessDeniedException", "AccessDenied") else "unknown"
+        return _f(
+            "KMS-002",
+            "kms_key_policy",
+            "file-system",
+            status,
+            "high",
+            ADMIN,
+            KMS2_CAP,
+            f"GetKeyPolicy failed ({code})",
+            "kms:GetKeyPolicy",
+        )
+    status, observed = key_policy_destruction(policy)
+    return _f("KMS-002", "kms_key_policy", "file-system", status, "high", ADMIN, KMS2_CAP, observed, "kms:GetKeyPolicy")
+
+
 KMS_CAP = (
     "an attacker who can delete the file system's backups in this account leaves no copy in a logically "
     "air-gapped vault, because backups encrypted with the AWS managed key are not copied there"
@@ -178,6 +250,8 @@ def collect_aws(
                     ["E-009", "E-060"],
                 )
             )
+            if manager == "CUSTOMER":
+                findings.append(_key_policy_finding(kms, str(meta.get("Arn") or key_id)))
         except Exception as exc:  # noqa: BLE001
             findings.append(
                 _f(
