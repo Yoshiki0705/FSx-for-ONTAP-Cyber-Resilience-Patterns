@@ -26,7 +26,7 @@
 | ONTAP の管理面 | 管理面の監査ログ（`security audit log` に当たる REST） | REST の変更（`PATCH`、Snapshot の作成）と CLI パススルーの `show`。欄は `user`、`location`、`state`、`application` など | REST の `GET` は記録なし（4<!-- p6:fm3-mgmt-audit-read-get-rest:n --> 回）。テスト用の管理アカウントの成功ログインは 8 回のうち 0 回 | `+09:00` つき、1 秒 | 変更と `show` と `GET` は測定 4 回、全回一致（条件つきで確認、2026-11-26）。ログインは仮説（EMS の増減が回により割れた） |
 | ONTAP の管理面 | EMS | イベントのログ。4 ラウンドのすべてでイベントが増え、ラウンドにより 4 種から 11 種 | どの操作がどのイベントを出したかの対応は、測っていない | `+09:00` つき、1 秒 | 測定 4 ラウンド。対応は測っていない |
 | ONTAP の管理面 | 管理面の監査ログの CloudWatch Logs への転送 | 時刻、ノード、接続元、ユーザー、メソッドと URL、要求の本文、状態。20 回のうち 20 回が到着（呼び出しの戻りから到着まで 3.0〜8.1 秒） | 測っていない | 到着までの秒は左の欄 | 仮説（1 回の実行、サーバー検証なしの構成。再現は未確認）。Observability の記録は検証中と明記している |
-| AWS の制御面 | CloudTrail の管理イベント | FSx API の呼び出し（タグの変更）。`eventTime`、`requestParameters`、`sourceIPAddress`、`userAgent`、`userIdentity` | ONTAP の REST で行った変更が現れるかは、対照を取っていない（測っていない） | `eventTime` は 1 秒。呼び出しの中央との差は −0.33 から 0.69 秒 | 測定 4 回、全回一致（条件つきで確認）。時刻の差は 20 操作の 1 回の実行 |
+| AWS の制御面 | CloudTrail の管理イベント | FSx API の呼び出し（タグの変更）。`eventTime`、`requestParameters`、`sourceIPAddress`、`userAgent`、`userIdentity` | ONTAP の REST で行った変更が現れるかは、対照を取っていない（測っていない。計画は「FSx API と ONTAP の REST による Snapshot 作成の対照測定計画」） | `eventTime` は 1 秒。呼び出しの中央との差は −0.33 から 0.69 秒 | 測定 4 回、全回一致（条件つきで確認）。時刻の差は 20 操作の 1 回の実行 |
 ### 「誰が」を答える源の分担
 - NFS: ONTAP のファイルアクセス監査が、UID と接続元 IP を答える。UID から人への対応は、サービス提供者の ID 基盤で決める。
 - SMB: ONTAP のファイルアクセス監査が、ユーザー名と接続元を答える。ただし、オブジェクトごとに最初の読み取りと書き込みだけである [E-019]。
@@ -41,7 +41,13 @@
 | CLI パススルーの `show` | 管理面の監査ログ | `user` の欄 | 4 回とも記録あり。他のコマンドは測っていない |
 | ONTAP の REST の `GET` | 管理面の監査ログに記録なし（4 回） | なし | 参照の記録そのもの |
 | 管理ログイン | 管理面の監査ログ（失敗は 3 回のうち 3 回）、EMS | 失敗のログインの `user` | 成功のログインは 8 回のうち 0 回。EMS との対応は仮説 |
-| FSx API の変更（タグ） | CloudTrail の管理イベント | `userIdentity`、`sourceIPAddress` | ONTAP の REST の変更との対応は測っていない |
+| FSx API の変更（タグ） | CloudTrail の管理イベント | `userIdentity`、`sourceIPAddress` | ONTAP の REST の変更との対応は測っていない（計画は次の小節） |
+### FSx API と ONTAP の REST による Snapshot 作成の対照測定計画
+この計画は未実行で、ここに結果はない。上の 2 つの「測っていない」を、対照を取って埋めるための手順である。
+1. 使い捨てのボリュームで、Amazon FSx API（`CreateSnapshot`）による Snapshot と、ONTAP の REST（`POST /api/storage/volumes/{volume.uuid}/snapshots`）による Snapshot を 1 つずつ作る。Snapshot の名前は別にし、ロックは付けない。各呼び出しの時刻を記録する。
+2. 各呼び出しの前後の時間幅で CloudTrail の管理イベントを検索（`lookup-events`）し、2 つの呼び出しのどちらが現れるか、現れる場合の `userIdentity`、`sourceIPAddress`、`requestParameters` を記録する。
+3. 同じ時間幅の ONTAP の管理の監査ログを読み、2 つの呼び出しのどちらが現れるか、現れる場合の `user` と `location` を記録する。
+4. 結果を 2 × 2 の表（呼び出しの経路 × 記録の源）に書く。検索の出力から読めたセルだけを測定値とし、検索を実行していないセルは「測っていない」のままにする。
 ### 経路の表に入らない穴
 - SMB は、オブジェクトごとに最初の読み取りと書き込みだけを監査する [E-019]。連続した読み取りの回数は、監査ログから数えられない。
 - 監査ログの保存先ボリュームが満杯になると、クライアントのアクセスが止まる（Hub の記録、ONTAP 9.18.1P3D1、2 回）。有効にする側の副作用で、次の節に書く。
@@ -112,6 +118,7 @@ ONTAP のクラスタ時刻の参照先を変更する手段は、`fsxadmin` の
 | S8 | 最後にもう一度ローテーションする | 後 | S1 のあとから最後までの監査ログを複写する |
 ロックなしの Snapshot と FlexClone は、管理者権限を持つ主体の削除を防がない。クローンを先に削除してから Snapshot を削除できる（この操作は試していない）。防ぐにはロック付きの Snapshot が要り、この測定は実行していない。ランブックの未実行の部分（ロック付き Snapshot、SnapLock への複写）は、ONTAP の文書の記述であって、この環境での実行の記録ではない。
 - ロックなしの Snapshot は、スナップショットポリシーの世代交代や削除で失われうる（推論）。ポリシーの対象外の名前にし、S3 でクローンを作る。クローンが残るあいだの Snapshot の削除は、測定で ONTAP が 10 回のうち 10 回拒否した（エラーコード 1638555、対照のクローンのない Snapshot の削除は成功、再現は未確認）。
+- 保全用の Snapshot は、Amazon FSx API（`CreateSnapshot`）でも取れる。AWS の文書は、CloudTrail が Amazon FSx の API 呼び出しをすべてイベントとして記録し、イベントに呼び出し元の識別情報が入ると書く（[Logging Amazon FSx API calls using AWS CloudTrail](https://docs.aws.amazon.com/fsx/latest/WindowsGuide/logging-using-cloudtrail.html)。FSx for Windows File Server のガイドのページで、例に挙がる操作は `CreateFileSystem`、`CreateBackup`、`TagResource` であり、`CreateSnapshot` ではない）。Snapshot の作成の AWS CLI の例は [Creating a snapshot](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/creating-snapshots.html) にある。この文書に従えば、呼び出しは CloudTrail に記録される（documented）。ONTAP の REST で取った Snapshot の記録は、ONTAP の管理の監査ログにある（上の「ONTAP REST の変更」の行）。この測定は Snapshot を ONTAP の REST で取り、`CreateSnapshot` は呼んでいないので、その呼び出しの CloudTrail の記録と、ONTAP の監査にも現れるかは測っていない。2 つの経路は認証も違う。FSx API は IAM で認可され、ONTAP の REST は ONTAP の認証情報と管理エンドポイントへの到達性が要る。ロックの指定は [Tamperproof Snapshot Configuration](../ontap-native/tamperproof-snapshot.md) にある。
 - 調査担当者のアクセス（保全したコピーの NFS 読み取り）が監査ログに記録されるかは、ランブックが手順を書くが、この測定の群にない。測っていない。
 - 一覧を作る処理は、攻撃者が選べる名前（ファイル名、監査ログのパス）を敵対的な入力として扱う。シンボリックリンクをたどらず、種別とリンク先の文字列を記録し、UTF-8 として読めない名前は base64 の別項目に持つ。`sha256sum` 互換のテキストは、名前に `\` や改行を含むときのエスケープ規則を守り、`sha256sum -c` で検証できるようにする。
 ### パッチの前に必要な部分の所要時間
