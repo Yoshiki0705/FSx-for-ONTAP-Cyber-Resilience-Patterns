@@ -161,6 +161,8 @@ ONTAP への呼び出しの所要は、どの行も 1 秒前後である。`s_re
 
 バックアップの作成は、FSx API の `create-backup` の呼び出しから `AVAILABLE` までである。1 回ごとに別のボリュームを作ってバックアップした（増分にならない）。復元は `create-volume-from-backup` で、1 回ずつ直列に行った。データ量は 1 GiB、10 GiB、50 GiB の大きなファイルと、10 GiB の小さなファイル。各群 4 回。単位は秒。ONTAP は 9.19.1P4、測定日は 2026-11-20 から 11-21。誤差は約 12 秒。
 
+AWS のユーザーガイドは、バックアップと復元をバックグラウンド処理とし、ファイルシステムの未使用のスループット容量だけを使って、数分から数時間かかると書く [8]。この測定は、ほかのワークロードがない 128 MBps のファイルシステムで行った。稼働中のファイルシステムでは長くなりうるが、その長さは測っていない。AWS が書く復元速度の目安（複数の同時復元で 250 MBps と 100 MBps）は、この測定の単独の復元の速度とは条件が違う。
+
 次の表は、バックアップの作成時間（`backup_create_seconds`）である。大きなファイル 1 GiB、10 GiB、50 GiB と小さなファイル 10 GiB、各群 4 回、単位は秒。
 
 | データ量と形 | 試行 | 成功 | 最小（秒） | 中央値（秒） | 最大（秒） | 根拠 |
@@ -190,7 +192,7 @@ ONTAP への呼び出しの所要は、どの行も 1 秒前後である。`s_re
 | 10 GiB 小さなファイル | 859.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@restore_created_seconds:median --> | 16.95<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@client_start_seconds:median --> | 162.0<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@mount_to_t5_seconds:median --> | 131.79<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@full_check_seconds:median --> |
 | 50 GiB 大きなファイル | 548.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api@restore_created_seconds:median --> | 16.9<!-- p5:m2-backup-restore-50gib-large-file-fsx-api@client_start_seconds:median --> | 3.0<!-- p5:m2-backup-restore-50gib-large-file-fsx-api@mount_to_t5_seconds:median --> | 173.06<!-- p5:m2-backup-restore-50gib-large-file-fsx-api@full_check_seconds:median --> |
 
-復元の時間は、どの群でも `CREATED` までが大半を占めた。1 GiB と 10 GiB の大きなファイルは、範囲の隙間（353.5<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:max --> 秒と 353.9<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:min --> 秒）が誤差の約 12 秒より小さいので、差を主張しない。50 GiB は両者より長く、範囲が重ならない。10 GiB の小さなファイルは、同じ 10 GiB の大きなファイルより長く（小さなファイルの最小 1004.0<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:min --> 秒は、大きなファイルの最大 373.7<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:max --> 秒より長い）、さらにマウントから T5 までが 162.0<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@mount_to_t5_seconds:median --> 秒かかった。小さなファイルで長くなる原因は確かめていない。
+復元の時間は、どの群でも `CREATED` までが大半を占めた。1 GiB と 10 GiB の大きなファイルは、範囲の隙間（353.5<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:max --> 秒と 353.9<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:min --> 秒）が誤差の約 12 秒より小さいので、差を主張しない。50 GiB は両者より長く、範囲が重ならない。10 GiB の小さなファイルは、同じ 10 GiB の大きなファイルより長く（小さなファイルの最小 1004.0<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:min --> 秒は、大きなファイルの最大 373.7<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:max --> 秒より長い）、さらにマウントから T5 までが 162.0<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@mount_to_t5_seconds:median --> 秒かかった。AWS のユーザーガイドは、読み取れるようになるまでの時間がバックアップ内のファイルのメタデータ量に比例し、小さなファイルが多いデータほどメタデータが多いと書く [8]。この測定の差が、その比例で説明できる大きさかは、確かめていない。
 
 第 1 世代では、バックアップからの復元中はボリュームを読み取れない[8]。ここでの T5 は、`CREATED` を受けてからクライアントを起動し直し、新しくマウントした後の値で、復元の途中でクライアントが待っていた場合の値ではない。
 
@@ -418,7 +420,7 @@ M5 の最初の実行である。同一 SVM（関係を 1 つの SVM の中で�
 
 #### 別のファイルシステムの宛先
 
-別のファイルシステムの宛先への初期化の値を、次の表にまとめた。宛先のファイルシステムの転送性能と負荷を制御していないため、どの行も仮説で、同一 SVM と 2 つの SVM の群とは比べない。1 回目の 8 回（1 GiB と 10 GiB を各 4 回）は、これまで値を載せていなかったが、集計に別枠の群として入ったため、同じ注記つきで載せる。
+別のファイルシステムの宛先への初期化の値を、次の表にまとめた。宛先のファイルシステムの転送性能と負荷を制御していないため、どの行も仮説で、同一 SVM と 2 つの SVM の群とは比べない。復旧時間や復旧点の目標の入力にも使わない。1 回目の 8 回（1 GiB と 10 GiB を各 4 回）は、これまで値を載せていなかったが、集計に別枠の群として入ったため、同じ注記つきで載せる。
 
 | 実行 | データ量 | 成功 | 最小（秒） | 中央値（秒） | 最大（秒） |
 |---|---|---|---|---|---|
@@ -504,6 +506,8 @@ CloudWatch Logs に残る AWS Backup のイベントのログ（保持 7 日）�
 | クリーンな作り直し、大きなファイル 500 GiB | 50 GiB の中央値 | 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> 秒 | データ量に依存しない（1、10、50 GiB で範囲が重なった）。ファイル数が増えたときの簡易確認と、全確認は含めない | 199 秒 |
 | リストア試験の復元ジョブ、大きなファイル 200 GiB | 50 GiB の中央値 + （50 GiB の中央値 − 10 GiB の中央値）÷ 40 × 150 | 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> 秒、496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> 秒 | 10 GiB から 50 GiB の傾きが続く（1 GiB と 10 GiB は同じ値で、傾きの根拠は 2 点）。開始待ちと自動削除までは含めない | 2780 秒（約 46 分） |
 
+この節の値は、RTO の根拠にしない。バックアップの復元とリストア試験の外挿は、2 点を結ぶ直線の傾きを使うが、測定結果の別の節は、1 GiB と 10 GiB の復元の差を主張していない。結果の欄は仮説の中心の値で、幅を持たない。200 GiB の復元時間は、自環境で測る。
+
 4 つのうち、作り直しは、測った 3 点の範囲が重なっており、データ量に依存しないという仮定が、測った範囲の観測と合っている。バックアップの復元とリストア試験の見積りは、50 GiB を超える領域の挙動を測っていないため、仮説の度合いが高い。
 
 ## 測っていないこと
@@ -515,6 +519,7 @@ CloudWatch Logs に残る AWS Backup のイベントのログ（保持 7 日）�
 | SSD 容量の拡張を伴う条件 | 検証用ファイルシステムの容量の変更を、測定の承認の範囲に含めなかった。50 GiB を超えるデータ量は、この文書にない |
 | Multi-Admin Verification | `fsxadmin` で有効にしようとして拒否された（ONTAP 9.18.1P6、1 回の観測）[E-025]。復旧の承認フローとしては測っていない |
 | SnapLock とロックした Snapshot | ロックした Snapshot は期限まで消せないため、測定後に撤去できる前提と合わない。SnapLock ボリュームの作成は範囲外とした |
+| ロックを有効にしたボリュームでの FlexClone の作成とコピーバック | 上の行と同じ理由で測っていない。ロック付き Snapshot を使う構成では `volume snapshot restore` が失敗しうるので、この経路が基本の経路になるが、所要時間は不明である。使い捨てのファイルシステムで 1 回測るには、費用の承認が要る |
 | Multi-AZ のフェイルオーバー | 検証用ファイルシステムは SINGLE_AZ_1 で、測るには別のファイルシステムが要り、費用の区分が上がる。Hub の 1 回の記録を引用するのみ |
 | 第 2 世代のファイルシステム | 検証用に用意していない。第 2 世代で復元中も読める点は、AWS の文書の記述 [8] だけで、測っていない |
 | クロスリージョンの SnapMirror とバックアップのコピー | 同一リージョンに限って承認した。クロスリージョンは先行記録の引用のみ |

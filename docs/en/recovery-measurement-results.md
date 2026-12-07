@@ -161,7 +161,8 @@ In the tables so far, the first and second runs are on different ONTAP versions.
 
 Backup creation runs from the FSx API `create-backup` call until `AVAILABLE`. Each backup was taken from a separate newly created volume (so none is incremental). Restores used `create-volume-from-backup`, one at a time. Data sizes are 1 GiB, 10 GiB and 50 GiB of large files and 10 GiB of small files. Four runs per group. Unit: seconds. ONTAP was 9.19.1P4, measured 2026-11-20 to 11-21. The error is about 12 s.
 
-The table below shows backup creation time (`backup_create_seconds`). Large files at 1 GiB, 10 GiB and 50 GiB and small files at 10 GiB, four runs per group, unit: seconds.
+The AWS user guide describes backup and restore as background processes that use only the unused throughput capacity of the file system and take from a few minutes to a few hours [8]. This measurement ran on a 128 MBps file system with no other workload. A restore can take longer on a busy file system, but how much longer was not measured. The restore rates AWS gives (250 MBps and 100 MBps across several concurrent restores) have different conditions from the single restores measured here.
+The table belowion time (`backup_create_seconds`). Large files at 1 GiB, 10 GiB and 50 GiB and small files at 10 GiB, four runs per group, unit: seconds.
 
 | Data size and shape | Attempted | Succeeded | Min (s) | Median (s) | Max (s) | Basis |
 |---|---|---|---|---|---|---|
@@ -190,7 +191,7 @@ The table below shows the breakdown of the restore. Each row is the median of fo
 | 10 GiB small files | 859.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@restore_created_seconds:median --> | 16.95<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@client_start_seconds:median --> | 162.0<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@mount_to_t5_seconds:median --> | 131.79<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@full_check_seconds:median --> |
 | 50 GiB large files | 548.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api@restore_created_seconds:median --> | 16.9<!-- p5:m2-backup-restore-50gib-large-file-fsx-api@client_start_seconds:median --> | 3.0<!-- p5:m2-backup-restore-50gib-large-file-fsx-api@mount_to_t5_seconds:median --> | 173.06<!-- p5:m2-backup-restore-50gib-large-file-fsx-api@full_check_seconds:median --> |
 
-In every group, most of the restore time was the wait until `CREATED`. For 1 GiB and 10 GiB of large files, the gap between the ranges (353.5<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:max --> s and 353.9<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:min --> s) is smaller than the error of about 12 s, so no difference is claimed. The 50 GiB group is longer than both, and the ranges do not overlap. Ten GiB of small files took longer than the same 10 GiB of large files (the small-file minimum of 1004.0<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:min --> s is longer than the large-file maximum of 373.7<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:max --> s), and the time from mount to T5 was also 162.0<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@mount_to_t5_seconds:median --> s. Why small files take longer was not checked.
+In every group, most of the restore time was the wait until `CREATED`. For 1 GiB and 10 GiB of large files, the gap between the ranges (353.5<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:max --> s and 353.9<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:min --> s) is smaller than the error of about 12 s, so no difference is claimed. The 50 GiB group is longer than both, and the ranges do not overlap. Ten GiB of small files took longer than the same 10 GiB of large files (the small-file minimum of 1004.0<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:min --> s is longer than the large-file maximum of 373.7<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:max --> s), and the time from mount to T5 was also 162.0<!-- p5:m2-backup-restore-10gib-small-file-fsx-api@mount_to_t5_seconds:median --> s. The AWS user guide says that the time until the volume can be read is proportional to the amount of file metadata in the backup and that data sets with many small files hold more metadata [8]. Whether the difference in this measurement is the size that proportion would explain was not checked.
 
 On the first generation, the volume is not readable while a restore from a backup is running [8]. The T5 here is the value after starting the client again once `CREATED` was returned and mounting afresh. It is not the value of a client that waited during the restore.
 
@@ -418,7 +419,7 @@ The table below shows the median of each step of the failback chain in the secon
 
 #### Separate file system as the destination
 
-The table below collects initialization to a destination on a separate file system. The destination file system's own throughput and load were not controlled, so every row is a hypothesis and is not compared with the same-SVM and two-SVM groups. The 8 first-run runs (4 each at 1 GiB and 10 GiB) had no values published until now; the aggregate now holds them as a separate group, so they are given here with the same note.
+The table below collects initialization to a destination on a separate file system. The destination file system's own throughput and load were not controlled, so every row is a hypothesis and is not compared with the same-SVM and two-SVM groups. Do not use these rows as input to a recovery time or recovery point objective either. The 8 first-run runs (4 each at 1 GiB and 10 GiB) had no values published until now; the aggregate now holds them as a separate group, so they are given here with the same note.
 
 | Run | Data size | Succeeded | Min (s) | Median (s) | Max (s) |
 |---|---|---|---|---|---|
@@ -504,6 +505,8 @@ The values in this section are extrapolations beyond the measured points. They a
 | Clean rebuild, large files, 500 GiB | median at 50 GiB | 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> s | Independent of the data size (the ranges at 1, 10 and 50 GiB overlapped). The quick check at a higher file count and the full check are not included | 199 s |
 | Restore testing job, large files, 200 GiB | median at 50 GiB + (median at 50 GiB − median at 10 GiB) ÷ 40 × 150 | 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> s, 496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> s | The slope from 10 GiB to 50 GiB continues (the medians at 1 GiB and 10 GiB were equal, so the slope rests on two points). The start wait and the time to automatic deletion are not included | 2780 s (about 46 min) |
 
+Do not use the values in this section as a basis for an RTO. The extrapolations for backup restore and restore testing use the slope of a line through two points, while another section of these results does not claim a difference between the 1 GiB and 10 GiB restores. The result column is a central value of a hypothesis and has no range. Measure the 200 GiB restore time in your own environment.
+
 Of the four, the rebuild rests on three measured points whose ranges overlap, and the assumption that it does not depend on data size is consistent with what was observed within the measured range. The backup restore and restore testing estimates reach into a region above 50 GiB that was not measured, so they are more speculative.
 
 ## What was not measured
@@ -515,6 +518,7 @@ The items below are outside the measurements in this document. The reason is the
 | Conditions that involve expanding SSD capacity | Changing the capacity of the verification file system was not included in the approved scope. Data sizes above 50 GiB are not in this document |
 | Multi-Admin Verification | An attempt to enable it with `fsxadmin` was refused (ONTAP 9.18.1P6, one observation) [E-025]. It was not measured as an approval flow for recovery |
 | SnapLock and locked Snapshots | A locked Snapshot is kept until its expiry, which conflicts with the premise that everything can be torn down after measuring. Creating a SnapLock volume was left out of scope |
+| Creating a FlexClone and copying back on a volume with locking enabled | Not measured, for the same reason as the row above. In a configuration that uses locked snapshots `volume snapshot restore` can fail, so this path becomes the primary path, but its duration is unknown. Measuring it once on a throwaway file system needs a cost approval |
 | Multi-AZ failover | The verification file system is SINGLE_AZ_1, measuring it needs another file system, and it falls in a higher cost class. Only the Hub's one record is cited |
 | Second-generation file systems | None was prepared for verification. That the second generation can be read during a restore rests only on AWS documentation [8] and was not measured |
 | Cross-Region SnapMirror and backup copy | Approval was limited to the same Region. Cross-Region is cited from earlier records only |

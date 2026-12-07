@@ -41,21 +41,26 @@ volume modify -vserver svm-prod-dev \
 
 ### Step 2: 保持期間付き Snapshot ポリシーの作成と適用
 
+次の例は、下の「Snapshot ポリシーの例」の表の 3 つのスケジュールを 1 つのポリシーに入れる形である（`-schedule2`、`-count2`、`-retention-period2` などは [`volume snapshot policy create`](https://docs.netapp.com/us-en/ontap-cli/volume-snapshot-policy-create.html) の項目）。数値は例で、決め方は表の後にある。
+The example puts the three schedules of the "Snapshot policy example" table below into one policy (`-schedule2`, `-count2`, `-retention-period2` and so on are parameters of [`volume snapshot policy create`](https://docs.netapp.com/us-en/ontap-cli/volume-snapshot-policy-create.html)). The numbers are examples; how to choose them follows the table.
+
 ```bash
-# Create a snapshot policy with a retention (lock) period
+# Create a snapshot policy with a retention (lock) period per schedule
 volume snapshot policy create -vserver svm-prod-dev \
-  -policy tamperproof-hourly \
+  -policy tamperproof-policy \
   -enabled true \
-  -schedule1 hourly \
-  -count1 24 \
-  -snapmirror-label1 hourly \
-  -retention-period1 "72 hours"
+  -schedule1 hourly -count1 24 -snapmirror-label1 hourly -retention-period1 "3 days" \
+  -schedule2 daily  -count2 14 -snapmirror-label2 daily  -retention-period2 "30 days" \
+  -schedule3 weekly -count3 4  -snapmirror-label3 weekly -retention-period3 "90 days"
 
 # Apply the tamperproof snapshot policy to the volume
 volume modify -vserver svm-prod-dev \
   -volume vol_prod_dev \
-  -snapshot-policy tamperproof-hourly
+  -snapshot-policy tamperproof-policy
 ```
+
+保持期間の書式は、NetApp の文書の例が `"1 days"` で、System Manager の説明は時間の単位の範囲を 0 から 24 としている（documented、[snapshot-lock-concept.html](https://docs.netapp.com/us-en/ontap/snaplock/snapshot-lock-concept.html)）。72 時間は `"3 days"` と書く。`"72 hours"` が受理されるかは、確かめていない。
+The documentation example uses `"1 days"`, and the System Manager description gives the hours range as 0 to 24 (documented, snapshot-lock-concept.html). Write 72 hours as `"3 days"`; whether `"72 hours"` is accepted has not been checked.
 
 ### Step 3: 確認
 
@@ -141,7 +146,10 @@ How to choose:
 - 一方の経路で付けたロックが、もう一方の経路から同じ値で見えるかは、測っていない。経路を混ぜる前に、1 回の確認をする。
   Whether a lock set through one path shows the same value through the other path is not measured. Check once before you mix paths.
 
-## 推奨 Snapshot ポリシー（Cyber Resilience）
+## Snapshot ポリシーの例（Cyber Resilience）
+
+次の表は例である。値を導いた、侵害から検知までの時間、容量、費用の入力は、このリポジトリにない。自組織の値は、表の後の「決め方」で決める。
+The table below is an example. This repository has no input (time from compromise to detection, capacity, cost) from which the values were derived. Set your own values with "How to choose" after the table.
 
 | Schedule | Count | Retention (Lock) | Purpose |
 |----------|-------|------------------|---------|
@@ -149,22 +157,43 @@ How to choose:
 | Daily | 14 | 30 days | 中期復旧 |
 | Weekly | 4 | 90 days | 長期復旧 + コンプライアンス |
 
-CLI の `volume snapshot restore` で戻せるのは、最新のロック済み Snapshot（documented、snapshot-lock-concept.html）。
-With the CLI, `volume snapshot restore` restores the most recent locked snapshot (documented, snapshot-lock-concept.html).
+### 決め方 / How to choose
+
+- ロックの保持期間は、想定する侵害から検知までの最長の時間と、復旧点を選ぶ調査の時間を足した値より長くする。AWS Well-Architected Framework の REL09-BP05 は、保持期間を侵害から検知までの時間より長くすることを求める。
+  Make the lock period longer than the longest time you expect between a compromise and its detection plus the time to investigate and choose a recovery point. REL09-BP05 of the AWS Well-Architected Framework asks for a retention period longer than the time from compromise to detection.
+- ロックの保持期間は、Snapshot の保持数（count）より優先される。期限が切れていない間は、count を超えても Snapshot は消えない（documented、snapshot-lock-concept.html）。したがって、残る Snapshot の数は、おおよそ「ロックの保持期間 ÷ 作成の間隔」になる。この表の Hourly は、count が 24 でもロックが 72 時間なので、最大で約 72 個が残る。Weekly は、count が 4 でもロックが 90 日なので、約 13 個が残る。
+  The lock period takes precedence over the keep count: an unexpired snapshot is not removed even when the count is exceeded (documented). The number of snapshots that remain is therefore about the lock period divided by the creation interval. With Hourly in this table the count is 24 but the lock is 72 hours, so up to about 72 snapshots remain; Weekly has a count of 4 but a 90-day lock, so about 13 remain.
+- 容量は、「ボリュームの変更量 × ロックの保持期間」を目安に見積もる。決める前に、ボリュームあたりの Snapshot の数の上限（Hub のノートが引く）までの距離と、Snapshot の使用容量を確かめる。この見積りの式は、このリポジトリでは測っていない。
+  Estimate capacity as the volume's change volume times the lock period. Before you decide, check the distance to the per-volume snapshot limit (cited in the Hub note) and the capacity the snapshots use. This repository has not measured this formula.
+- ロックは期限まで戻せない。使い捨てのボリュームで、短い期限（数分から数時間）の動作を 1 回確かめてから、本番の期限を決める。
+  A lock cannot be undone before its expiry. Check the behavior once on a throwaway volume with a short expiry (minutes to hours) before you set the production expiry.
+
+### 復元の経路: ロック付きの Snapshot から戻す / Restoring from locked snapshots
+
+NetApp の文書は、CLI の `volume snapshot restore` でロックした Snapshot を戻せるのは、それが最新の場合だけで、より新しい期限内の Snapshot が 1 つでもあれば失敗する、と書く（documented、snapshot-lock-concept.html）。上の例のポリシーでは、Hourly の Snapshot が毎時作られ、72 時間は消えない。したがって、攻撃前のロック付き Snapshot へ `volume snapshot restore` で戻す操作は、より新しい期限内の Snapshot が残る間、失敗する。ロックのない Snapshot へ戻す場合も、より新しいロック付き Snapshot が残るなら、同じ理由で失敗する見込みである（推論。この条件は文書に明記されておらず、測っていない）。
+The documentation says that with the CLI, `volume snapshot restore` restores a locked snapshot only if it is the most recent one, and fails when any later unexpired snapshot exists (documented, snapshot-lock-concept.html). With the example policy an Hourly snapshot is created every hour and kept for 72 hours, so restoring a pre-attack locked snapshot with `volume snapshot restore` fails while later unexpired snapshots exist. Restoring to an unlocked snapshot is expected to fail for the same reason when later locked snapshots remain (inference; the documentation does not state this condition and it was not measured).
+
+ロック付きの Snapshot から volume clone を作れることは、同じ文書にある（documented）。ロック方針のもとでの復旧の基本の経路は FlexClone（`volume clone create -parent-snapshot`）で、クローンへのクライアントの切り替え、またはクローンから元のボリュームへのデータのコピーが続く。この経路の、クローン作成から後半までの通しは、このリポジトリでは測っていない。手順は[ランサムウェア復旧の runbook](../runbooks/ransomware-recovery.md)の Option B にある。
+The same documentation says volume clones can be created from a locked snapshot (documented). Under a lock policy, the primary recovery path is a FlexClone (`volume clone create -parent-snapshot`), followed by pointing clients at the clone or copying data from the clone back to the original volume. This repository has not measured that path from clone creation through its second half. The steps are in Option B of the [ransomware recovery runbook](../runbooks/ransomware-recovery.md).
 
 ## ARP Snapshot との関係
 
-- ARP が自動作成する Snapshot も Tamperproof 化可能（推論。未確認）
-  Snapshots that ARP creates can also be locked (inference, unverified).
+- ARP が自動作成する Snapshot にロックをかけられるかは、確かめていない（推論。未確認）
+  Whether the snapshots that ARP creates can be locked has not been checked (inference, unverified).
 - ARP Snapshot 名: `anti_ransomware_backup.*`
-- ARP 検知 → 自動 Snapshot 作成 → ロック付与 の自動化を検討
+- ARP の検知から、Snapshot の作成、ロックの付与までを自動にする前に、ARP の Snapshot がロックできるかを確かめる。ロックは期限まで戻せず、ロックした Snapshot は期限まで容量を使い続ける。試すときは、使い捨てのボリュームで短い期限にする。
+  Before you automate ARP detection, snapshot creation and locking, check whether ARP snapshots can be locked. A lock cannot be undone before its expiry, and a locked snapshot keeps using capacity until then. Try it on a throwaway volume with a short expiry.
 
-## fsxadmin 権限での制約
+## fsxadmin 権限での制約 / Constraints with fsxadmin
 
-- Snapshot locking の有効化/無効化: 可能
-- ロック済み Snapshot の削除: **不可**（保持期間満了まで）
-- ロック済み Snapshot の保持期間延長: 可能
-- ロック済み Snapshot の保持期間短縮: **不可**
+- Snapshot locking の有効化: `fsxadmin` で行える（[fsxadmin-limitations.md](fsxadmin-limitations.md) の表）。
+  Enabling snapshot locking: possible with `fsxadmin` (table in fsxadmin-limitations.md).
+- Snapshot locking の無効化: すべてのロック済み Snapshot が期限を過ぎて削除されるまで、行えない（documented、snapshot-lock-concept.html）。期限内のロック済み Snapshot があるボリュームは削除できず、ONTAP を以前の版へ戻すこともできない [E-057]。`fsxadmin` が無効化の操作そのものを許されるかは、測っていない。
+  Disabling snapshot locking: not possible until every locked snapshot is past its expiry and deleted (documented). A volume with unexpired locked snapshots cannot be deleted, and ONTAP cannot be reverted to an earlier version [E-057]. Whether `fsxadmin` is allowed the disable operation itself has not been measured.
+- ロック済み Snapshot の削除: 保持期間の満了まで、行えない（documented）。
+  Deleting a locked snapshot: not possible until the retention period expires (documented).
+- ロック済み Snapshot の保持期間の変更: 変更のコマンドは `volume snapshot modify-snaplock-expiry-time` である（documented、snapshot-lock-concept.html）。期限の延長ができるか、短縮ができないかは、出典を読んでおらず、測っていない。
+  Changing the retention period of a locked snapshot: the command is `volume snapshot modify-snaplock-expiry-time` (documented). Whether extending is allowed and whether shortening is refused is not sourced and has not been measured.
 
 ## 不可逆な決定の確認先 / Where the irreversible decisions are discussed
 
