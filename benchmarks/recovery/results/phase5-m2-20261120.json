@@ -1,0 +1,2854 @@
+{
+  "extra_groups": {},
+  "extra_points": [],
+  "groups": {
+    "m2-backup-create-10gib-large-file-fsx-api": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 312.5,
+      "measurement": "M2",
+      "median": 272.29999999999995,
+      "metric": "backup_create_seconds",
+      "metrics": {},
+      "min": 222.2,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-create"
+    },
+    "m2-backup-create-10gib-small-file-fsx-api": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 272.2,
+      "measurement": "M2",
+      "median": 247.35000000000002,
+      "metric": "backup_create_seconds",
+      "metrics": {},
+      "min": 212.2,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-create"
+    },
+    "m2-backup-create-1gib-large-file-fsx-api": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 242.4,
+      "measurement": "M2",
+      "median": 192.0,
+      "metric": "backup_create_seconds",
+      "metrics": {},
+      "min": 161.8,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-create"
+    },
+    "m2-backup-create-50gib-large-file-fsx-api": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 463.3,
+      "measurement": "M2",
+      "median": 387.85,
+      "metric": "backup_create_seconds",
+      "metrics": {},
+      "min": 352.7,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-create"
+    },
+    "m2-backup-restore-10gib-large-file-fsx-api": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 373.7,
+      "measurement": "M2",
+      "median": 368.35,
+      "metric": "s_restore_seconds",
+      "metrics": {
+        "client_start_seconds": {
+          "max": 17.1,
+          "median": 16.8,
+          "min": 16.8,
+          "n": 4
+        },
+        "full_check_seconds": {
+          "max": 34.177,
+          "median": 33.730500000000006,
+          "min": 33.505,
+          "n": 4
+        },
+        "mount_to_first_read_seconds": {
+          "max": 1.0,
+          "median": 0.5,
+          "min": 0.0,
+          "n": 4
+        },
+        "mount_to_t5_seconds": {
+          "max": 1.0,
+          "median": 1.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "operator_call_seconds": {
+          "max": 0.89,
+          "median": 0.875,
+          "min": 0.82,
+          "n": 4
+        },
+        "restore_created_seconds": {
+          "max": 372.8,
+          "median": 367.79999999999995,
+          "min": 352.9,
+          "n": 4
+        }
+      },
+      "min": 353.9,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-restore"
+    },
+    "m2-backup-restore-10gib-small-file-fsx-api": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 1056.1,
+      "measurement": "M2",
+      "median": 1022.9000000000001,
+      "metric": "s_restore_seconds",
+      "metrics": {
+        "client_start_seconds": {
+          "max": 17.4,
+          "median": 16.95,
+          "min": 16.9,
+          "n": 4
+        },
+        "full_check_seconds": {
+          "max": 134.667,
+          "median": 131.79149999999998,
+          "min": 129.967,
+          "n": 4
+        },
+        "mount_to_first_read_seconds": {
+          "max": 1.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "mount_to_t5_seconds": {
+          "max": 163.0,
+          "median": 162.0,
+          "min": 159.0,
+          "n": 4
+        },
+        "operator_call_seconds": {
+          "max": 0.92,
+          "median": 0.905,
+          "min": 0.77,
+          "n": 4
+        },
+        "restore_created_seconds": {
+          "max": 895.1,
+          "median": 859.9,
+          "min": 845.0,
+          "n": 4
+        }
+      },
+      "min": 1004.0,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-restore"
+    },
+    "m2-backup-restore-1gib-large-file-fsx-api": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 353.5,
+      "measurement": "M2",
+      "median": 352.75,
+      "metric": "s_restore_seconds",
+      "metrics": {
+        "client_start_seconds": {
+          "max": 17.0,
+          "median": 16.9,
+          "min": 16.9,
+          "n": 4
+        },
+        "full_check_seconds": {
+          "max": 1.626,
+          "median": 1.19,
+          "min": 1.141,
+          "n": 4
+        },
+        "mount_to_first_read_seconds": {
+          "max": 1.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "mount_to_t5_seconds": {
+          "max": 1.0,
+          "median": 0.5,
+          "min": 0.0,
+          "n": 4
+        },
+        "operator_call_seconds": {
+          "max": 0.95,
+          "median": 0.885,
+          "min": 0.83,
+          "n": 4
+        },
+        "restore_created_seconds": {
+          "max": 353.0,
+          "median": 352.5,
+          "min": 343.0,
+          "n": 4
+        }
+      },
+      "min": 344.0,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-restore"
+    },
+    "m2-backup-restore-50gib-large-file-fsx-api": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 576.7,
+      "measurement": "M2",
+      "median": 551.7,
+      "metric": "s_restore_seconds",
+      "metrics": {
+        "client_start_seconds": {
+          "max": 16.9,
+          "median": 16.9,
+          "min": 16.8,
+          "n": 4
+        },
+        "full_check_seconds": {
+          "max": 174.929,
+          "median": 173.0625,
+          "min": 170.817,
+          "n": 4
+        },
+        "mount_to_first_read_seconds": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "mount_to_t5_seconds": {
+          "max": 3.0,
+          "median": 3.0,
+          "min": 3.0,
+          "n": 4
+        },
+        "operator_call_seconds": {
+          "max": 1.05,
+          "median": 0.9850000000000001,
+          "min": 0.91,
+          "n": 4
+        },
+        "restore_created_seconds": {
+          "max": 573.7,
+          "median": 548.7,
+          "min": 534.0,
+          "n": 4
+        }
+      },
+      "min": 537.0,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-restore"
+    }
+  },
+  "records": [
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 1,
+        "repetition": 1,
+        "route": "fsx-api",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9050133333333333,
+          "network_throughput_utilization_max_pct": 0.30635345555555554
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.356,
+      "group": "m2-backup-create-50gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 372.8,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 8,
+        "repetition": 1,
+        "route": "fsx-api",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.60944,
+          "network_throughput_utilization_max_pct": 0.4108420111111111
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0097,
+      "group": "m2-backup-restore-50gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.9,
+        "full_check_done_at": "2026-11-20T13:46:57Z",
+        "full_check_seconds": 174.164,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 3.0,
+        "operator_call_seconds": 0.91,
+        "restore_created_seconds": 534.0,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 537.0,
+        "t5_quick_check_done_at": "2026-11-20T13:44:00Z",
+        "t_created_at": "2026-11-20T13:43:37Z",
+        "t_first_read_at": "2026-11-20T13:43:57Z",
+        "t_mount_start_at": "2026-11-20T13:43:57Z",
+        "t_restore_call_at": "2026-11-20T13:34:43Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 9,
+        "repetition": 2,
+        "route": "fsx-api",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.8615466666666667,
+          "network_throughput_utilization_max_pct": 1.4194304000000002
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0103,
+      "group": "m2-backup-restore-50gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.9,
+        "full_check_done_at": "2026-11-20T14:09:35Z",
+        "full_check_seconds": 170.817,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 3.0,
+        "operator_call_seconds": 0.93,
+        "restore_created_seconds": 553.7,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 556.7,
+        "t5_quick_check_done_at": "2026-11-20T14:06:42Z",
+        "t_created_at": "2026-11-20T14:06:18Z",
+        "t_first_read_at": "2026-11-20T14:06:39Z",
+        "t_mount_start_at": "2026-11-20T14:06:39Z",
+        "t_restore_call_at": "2026-11-20T13:57:05Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 10,
+        "repetition": 3,
+        "route": "fsx-api",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.2545599999999997,
+          "network_throughput_utilization_max_pct": 1.9023629888888889
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0105,
+      "group": "m2-backup-restore-50gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.8,
+        "full_check_done_at": "2026-11-20T14:38:03Z",
+        "full_check_seconds": 171.961,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 3.0,
+        "operator_call_seconds": 1.05,
+        "restore_created_seconds": 543.7,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 546.7,
+        "t5_quick_check_done_at": "2026-11-20T14:35:09Z",
+        "t_created_at": "2026-11-20T14:34:46Z",
+        "t_first_read_at": "2026-11-20T14:35:06Z",
+        "t_mount_start_at": "2026-11-20T14:35:06Z",
+        "t_restore_call_at": "2026-11-20T14:25:42Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 11,
+        "repetition": 4,
+        "route": "fsx-api",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.24464,
+          "network_throughput_utilization_max_pct": 1.7219418111111113
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.011,
+      "group": "m2-backup-restore-50gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.9,
+        "full_check_done_at": "2026-11-20T15:02:07Z",
+        "full_check_seconds": 174.929,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 3.0,
+        "operator_call_seconds": 1.04,
+        "restore_created_seconds": 573.7,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 576.7,
+        "t5_quick_check_done_at": "2026-11-20T14:59:10Z",
+        "t_created_at": "2026-11-20T14:58:47Z",
+        "t_first_read_at": "2026-11-20T14:59:07Z",
+        "t_mount_start_at": "2026-11-20T14:59:07Z",
+        "t_restore_call_at": "2026-11-20T14:49:13Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 12,
+        "repetition": 2,
+        "route": "fsx-api",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.3102933333333333,
+          "network_throughput_utilization_max_pct": 1.3322799777777778
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.3777,
+      "group": "m2-backup-create-50gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 463.3,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 13,
+        "repetition": 3,
+        "route": "fsx-api",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.44698666666666664,
+          "network_throughput_utilization_max_pct": 0.30499614444444445
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.3438,
+      "group": "m2-backup-create-50gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 352.7,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 14,
+        "repetition": 4,
+        "route": "fsx-api",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9048533333333333,
+          "network_throughput_utilization_max_pct": 0.42862956666666663
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.3807,
+      "group": "m2-backup-create-50gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 402.9,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 15,
+        "repetition": 1,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 3.4459199999999996,
+          "network_throughput_utilization_max_pct": 0.39398704444444443
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.151,
+      "group": "m2-backup-create-10gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 312.5,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 16,
+        "repetition": 1,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.20688,
+          "network_throughput_utilization_max_pct": 0.9487337666666666
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0039,
+      "group": "m2-backup-restore-10gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.8,
+        "full_check_done_at": "2026-11-20T18:05:21Z",
+        "full_check_seconds": 34.177,
+        "mount_to_first_read_seconds": 1.0,
+        "mount_to_t5_seconds": 1.0,
+        "operator_call_seconds": 0.87,
+        "restore_created_seconds": 372.7,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 373.7,
+        "t5_quick_check_done_at": "2026-11-20T18:04:42Z",
+        "t_created_at": "2026-11-20T18:04:21Z",
+        "t_first_read_at": "2026-11-20T18:04:42Z",
+        "t_mount_start_at": "2026-11-20T18:04:41Z",
+        "t_restore_call_at": "2026-11-20T17:58:09Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 17,
+        "repetition": 2,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.0869333333333333,
+          "network_throughput_utilization_max_pct": 0.5764020888888889
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0039,
+      "group": "m2-backup-restore-10gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.8,
+        "full_check_done_at": "2026-11-20T18:28:32Z",
+        "full_check_seconds": 33.828,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 1.0,
+        "operator_call_seconds": 0.88,
+        "restore_created_seconds": 362.9,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 363.9,
+        "t5_quick_check_done_at": "2026-11-20T18:27:54Z",
+        "t_created_at": "2026-11-20T18:27:33Z",
+        "t_first_read_at": "2026-11-20T18:27:53Z",
+        "t_mount_start_at": "2026-11-20T18:27:53Z",
+        "t_restore_call_at": "2026-11-20T18:21:30Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 18,
+        "repetition": 3,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.0471466666666667,
+          "network_throughput_utilization_max_pct": 0.7431557333333334
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0039,
+      "group": "m2-backup-restore-10gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.8,
+        "full_check_done_at": "2026-11-20T18:51:53Z",
+        "full_check_seconds": 33.633,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 0.0,
+        "operator_call_seconds": 0.82,
+        "restore_created_seconds": 372.8,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 372.8,
+        "t5_quick_check_done_at": "2026-11-20T18:51:15Z",
+        "t_created_at": "2026-11-20T18:50:55Z",
+        "t_first_read_at": "2026-11-20T18:51:15Z",
+        "t_mount_start_at": "2026-11-20T18:51:15Z",
+        "t_restore_call_at": "2026-11-20T18:44:42Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 19,
+        "repetition": 4,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9923733333333333,
+          "network_throughput_utilization_max_pct": 0.7969356444444443
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0041,
+      "group": "m2-backup-restore-10gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 17.1,
+        "full_check_done_at": "2026-11-20T19:11:55Z",
+        "full_check_seconds": 33.505,
+        "mount_to_first_read_seconds": 1.0,
+        "mount_to_t5_seconds": 1.0,
+        "operator_call_seconds": 0.89,
+        "restore_created_seconds": 352.9,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 353.9,
+        "t5_quick_check_done_at": "2026-11-20T19:11:17Z",
+        "t_created_at": "2026-11-20T19:10:56Z",
+        "t_first_read_at": "2026-11-20T19:11:17Z",
+        "t_mount_start_at": "2026-11-20T19:11:16Z",
+        "t_restore_call_at": "2026-11-20T19:05:03Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 20,
+        "repetition": 2,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.2502933333333333,
+          "network_throughput_utilization_max_pct": 1.5786477222222224
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1495,
+      "group": "m2-backup-create-10gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 282.4,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 21,
+        "repetition": 3,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.8195733333333334,
+          "network_throughput_utilization_max_pct": 0.5693431222222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1439,
+      "group": "m2-backup-create-10gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 222.2,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 22,
+        "repetition": 4,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.0622399999999999,
+          "network_throughput_utilization_max_pct": 0.8355061111111112
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1486,
+      "group": "m2-backup-create-10gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 262.2,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 23,
+        "repetition": 1,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9306133333333333,
+          "network_throughput_utilization_max_pct": 0.3686058666666667
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 81920,
+          "file_size_mib": 0.125,
+          "incompressible": true,
+          "profile": "small-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1561,
+      "group": "m2-backup-create-10gib-small-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 252.4,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 24,
+        "repetition": 1,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.96016,
+          "network_throughput_utilization_max_pct": 0.6090178777777778
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 81920,
+          "file_size_mib": 0.125,
+          "incompressible": true,
+          "profile": "small-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0167,
+      "group": "m2-backup-restore-10gib-small-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.9,
+        "full_check_done_at": "2026-11-20T22:09:37Z",
+        "full_check_seconds": 132.014,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 163.0,
+        "operator_call_seconds": 0.77,
+        "restore_created_seconds": 864.9,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 1027.9,
+        "t5_quick_check_done_at": "2026-11-20T22:07:19Z",
+        "t_created_at": "2026-11-20T22:04:16Z",
+        "t_first_read_at": "2026-11-20T22:04:36Z",
+        "t_mount_start_at": "2026-11-20T22:04:36Z",
+        "t_restore_call_at": "2026-11-20T21:49:51Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 25,
+        "repetition": 2,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 8.864746666666665,
+          "network_throughput_utilization_max_pct": 2.846896711111111
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 81920,
+          "file_size_mib": 0.125,
+          "incompressible": true,
+          "profile": "small-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0164,
+      "group": "m2-backup-restore-10gib-small-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.9,
+        "full_check_done_at": "2026-11-20T22:38:19Z",
+        "full_check_seconds": 129.967,
+        "mount_to_first_read_seconds": 1.0,
+        "mount_to_t5_seconds": 163.0,
+        "operator_call_seconds": 0.91,
+        "restore_created_seconds": 854.9,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 1017.9,
+        "t5_quick_check_done_at": "2026-11-20T22:36:03Z",
+        "t_created_at": "2026-11-20T22:33:00Z",
+        "t_first_read_at": "2026-11-20T22:33:21Z",
+        "t_mount_start_at": "2026-11-20T22:33:20Z",
+        "t_restore_call_at": "2026-11-20T22:18:45Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 26,
+        "repetition": 3,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.3309866666666665,
+          "network_throughput_utilization_max_pct": 0.5982622111111111
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 81920,
+          "file_size_mib": 0.125,
+          "incompressible": true,
+          "profile": "small-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0162,
+      "group": "m2-backup-restore-10gib-small-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 17.0,
+        "full_check_done_at": "2026-11-20T23:06:52Z",
+        "full_check_seconds": 134.667,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 159.0,
+        "operator_call_seconds": 0.9,
+        "restore_created_seconds": 845.0,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 1004.0,
+        "t5_quick_check_done_at": "2026-11-20T23:04:33Z",
+        "t_created_at": "2026-11-20T23:01:34Z",
+        "t_first_read_at": "2026-11-20T23:01:54Z",
+        "t_mount_start_at": "2026-11-20T23:01:54Z",
+        "t_restore_call_at": "2026-11-20T22:47:29Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 27,
+        "repetition": 4,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.8396266666666667,
+          "network_throughput_utilization_max_pct": 0.6115953777777777
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 81920,
+          "file_size_mib": 0.125,
+          "incompressible": true,
+          "profile": "small-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0163,
+      "group": "m2-backup-restore-10gib-small-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 17.4,
+        "full_check_done_at": "2026-11-20T23:35:14Z",
+        "full_check_seconds": 131.569,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 161.0,
+        "operator_call_seconds": 0.92,
+        "restore_created_seconds": 895.1,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 1056.1,
+        "t5_quick_check_done_at": "2026-11-20T23:33:00Z",
+        "t_created_at": "2026-11-20T23:29:58Z",
+        "t_first_read_at": "2026-11-20T23:30:19Z",
+        "t_mount_start_at": "2026-11-20T23:30:19Z",
+        "t_restore_call_at": "2026-11-20T23:15:03Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 28,
+        "repetition": 2,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 5.587786666666667,
+          "network_throughput_utilization_max_pct": 1.0663359777777777
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 81920,
+          "file_size_mib": 0.125,
+          "incompressible": true,
+          "profile": "small-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1093,
+      "group": "m2-backup-create-10gib-small-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 242.3,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 29,
+        "repetition": 3,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.1762133333333336,
+          "network_throughput_utilization_max_pct": 0.4440182333333333
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 81920,
+          "file_size_mib": 0.125,
+          "incompressible": true,
+          "profile": "small-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1221,
+      "group": "m2-backup-create-10gib-small-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 272.2,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 30,
+        "repetition": 4,
+        "route": "fsx-api",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.1334933333333332,
+          "network_throughput_utilization_max_pct": 0.36145195555555554
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 81920,
+          "file_size_mib": 0.125,
+          "incompressible": true,
+          "profile": "small-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1531,
+      "group": "m2-backup-create-10gib-small-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 212.2,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 31,
+        "repetition": 1,
+        "route": "fsx-api",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 8.96368,
+          "network_throughput_utilization_max_pct": 4.890887133333333
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.093,
+      "group": "m2-backup-create-1gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 161.8,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 32,
+        "repetition": 1,
+        "route": "fsx-api",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9012266666666666,
+          "network_throughput_utilization_max_pct": 0.3659457333333333
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0026,
+      "group": "m2-backup-restore-1gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 17.0,
+        "full_check_done_at": "2026-11-21T01:54:06Z",
+        "full_check_seconds": 1.626,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 0.0,
+        "operator_call_seconds": 0.92,
+        "restore_created_seconds": 352.5,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 352.5,
+        "t5_quick_check_done_at": "2026-11-21T01:54:00Z",
+        "t_created_at": "2026-11-21T01:53:39Z",
+        "t_first_read_at": "2026-11-21T01:54:00Z",
+        "t_mount_start_at": "2026-11-21T01:54:00Z",
+        "t_restore_call_at": "2026-11-21T01:47:47Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 33,
+        "repetition": 2,
+        "route": "fsx-api",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.1290666666666667,
+          "network_throughput_utilization_max_pct": 0.8791738333333333
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0026,
+      "group": "m2-backup-restore-1gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.9,
+        "full_check_done_at": "2026-11-21T02:03:34Z",
+        "full_check_seconds": 1.198,
+        "mount_to_first_read_seconds": 1.0,
+        "mount_to_t5_seconds": 1.0,
+        "operator_call_seconds": 0.85,
+        "restore_created_seconds": 352.5,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 353.5,
+        "t5_quick_check_done_at": "2026-11-21T02:03:28Z",
+        "t_created_at": "2026-11-21T02:03:07Z",
+        "t_first_read_at": "2026-11-21T02:03:28Z",
+        "t_mount_start_at": "2026-11-21T02:03:27Z",
+        "t_restore_call_at": "2026-11-21T01:57:15Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 34,
+        "repetition": 3,
+        "route": "fsx-api",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.02448,
+          "network_throughput_utilization_max_pct": 0.5357023
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0026,
+      "group": "m2-backup-restore-1gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.9,
+        "full_check_done_at": "2026-11-21T02:26:03Z",
+        "full_check_seconds": 1.182,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 0.0,
+        "operator_call_seconds": 0.83,
+        "restore_created_seconds": 353.0,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 353.0,
+        "t5_quick_check_done_at": "2026-11-21T02:25:57Z",
+        "t_created_at": "2026-11-21T02:25:36Z",
+        "t_first_read_at": "2026-11-21T02:25:57Z",
+        "t_mount_start_at": "2026-11-21T02:25:57Z",
+        "t_restore_call_at": "2026-11-21T02:19:43Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 35,
+        "repetition": 4,
+        "route": "fsx-api",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6782933333333334,
+          "network_throughput_utilization_max_pct": 0.41128843333333337
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0024,
+      "group": "m2-backup-restore-1gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "client_start_seconds": 16.9,
+        "full_check_done_at": "2026-11-21T02:35:22Z",
+        "full_check_seconds": 1.141,
+        "mount_to_first_read_seconds": 0.0,
+        "mount_to_t5_seconds": 1.0,
+        "operator_call_seconds": 0.95,
+        "restore_created_seconds": 343.0,
+        "s_restore_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_restore_seconds": 344.0,
+        "t5_quick_check_done_at": "2026-11-21T02:35:16Z",
+        "t_created_at": "2026-11-21T02:34:55Z",
+        "t_first_read_at": "2026-11-21T02:35:15Z",
+        "t_mount_start_at": "2026-11-21T02:35:15Z",
+        "t_restore_call_at": "2026-11-21T02:29:12Z",
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 36,
+        "repetition": 2,
+        "route": "fsx-api",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 5.974880000000001,
+          "network_throughput_utilization_max_pct": 1.1494281333333334
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0627,
+      "group": "m2-backup-create-1gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 161.8,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 37,
+        "repetition": 3,
+        "route": "fsx-api",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.3607466666666668,
+          "network_throughput_utilization_max_pct": 1.044775377777778
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0585,
+      "group": "m2-backup-create-1gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 222.2,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_available",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 38,
+        "repetition": 4,
+        "route": "fsx-api",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9112533333333332,
+          "network_throughput_utilization_max_pct": 0.3996912777777777
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0939,
+      "group": "m2-backup-create-1gib-large-file-fsx-api",
+      "measurement": "M2",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-backup",
+          "ref": "<fsx-backup>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 242.4,
+        "timings_error_ms": 12000.0
+      },
+      "variant": "backup-create"
+    }
+  ],
+  "schema_version": "1",
+  "source_index_sha256": "7a1a7961e35c4243d146d99a51d7a91830fa6f1a83bf710f93c49654052cb1f9"
+}

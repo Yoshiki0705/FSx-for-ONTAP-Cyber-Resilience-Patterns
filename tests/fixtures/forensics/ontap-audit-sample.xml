@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Replaced example. The element names follow the ONTAP audit records printed in the Hub and Observability notes;
+     every value is a placeholder (volume, SVM, address, user, SID). The wrapper element is an assumption. -->
+<Events>
+  <Event>
+    <System>
+      <Provider Name="NetApp-Security-Auditing"/>
+      <EventID>4656</EventID>
+      <EventName>Open Object</EventName>
+      <Source>HTTP</Source>
+      <Result>Audit Success</Result>
+      <TimeCreated SystemTime="2026-11-20T01:02:03.512345678Z"/>
+      <Computer>FsxIdEXAMPLE/svm-example</Computer>
+    </System>
+    <EventData>
+      <Data Name="SubjectIP" IPVersion="4">10.0.0.9</Data>
+      <Data Name="SubjectUserSid">S-1-5-21-1-2-3-1000</Data>
+      <Data Name="SubjectUserName">Not Present</Data>
+      <Data Name="ObjectName">(p6f_ap1);/p6f_k0007_put</Data>
+      <Data Name="AccessMask">0x2</Data>
+    </EventData>
+  </Event>
+  <Event>
+    <System>
+      <EventID>4663</EventID>
+      <EventName>Read Object</EventName>
+      <Source>HTTP</Source>
+      <Result>Audit Success</Result>
+      <TimeCreated SystemTime="2026-11-20T01:02:04.101000000Z"/>
+      <Computer>FsxIdEXAMPLE/svm-example</Computer>
+    </System>
+    <EventData>
+      <Data Name="SubjectUserName">Not Present</Data>
+      <Data Name="ObjectName">(p6f_ap1);/p6f_k0007_get</Data>
+      <Data Name="BytesTransferred">4096</Data>
+    </EventData>
+  </Event>
+  <Event>
+    <System>
+      <EventID>4663</EventID>
+      <EventName>Read Object</EventName>
+      <Source>NFSv4</Source>
+      <Result>Audit Success</Result>
+      <TimeCreated SystemTime="2026-09-01 05:57:51.494787+00:00"/>
+    </System>
+    <EventData>
+      <Data Name="ObjectName">(other_volume);/not-a-probe</Data>
+    </EventData>
+  </Event>
+</Events>

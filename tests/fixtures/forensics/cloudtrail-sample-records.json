@@ -1,0 +1,59 @@
+{
+  "Records": [
+    {
+      "eventVersion": "1.10",
+      "userIdentity": {"type": "AssumedRole", "arn": "arn:aws:sts::123456789012:assumed-role/p6f-ap-allowed/session-1", "sessionContext": {"sessionIssuer": {"type": "Role"}}},
+      "eventTime": "2026-11-20T01:02:03Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "PutObject",
+      "readOnly": false,
+      "eventCategory": "Data",
+      "requestParameters": {"bucketName": "p6f-ap1-alias-ext-s3alias", "key": "p6f_k0007_put"},
+      "additionalEventData": {"startTime": 1763600523100, "endTime": 1763600523420},
+      "resources": [
+        {"type": "AWS::FSx::Volume", "ARN": "arn:aws:fsx:ap-northeast-1:123456789012:volume/fs-0123456789abcdef0/fsvol-0123456789abcdef0"},
+        {"type": "AWS::S3::AccessPoint", "ARN": "arn:aws:s3:ap-northeast-1:123456789012:accesspoint/p6f-ap1"},
+        {"type": "AWS::S3::Object", "ARN": "arn:aws:s3:::p6f-ap1/p6f_k0007_put"}
+      ],
+      "sourceIPAddress": "10.0.0.9"
+    },
+    {
+      "eventTime": "2026-11-20T01:02:04Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "HeadObject",
+      "readOnly": true,
+      "eventCategory": "Data",
+      "userIdentity": {"type": "AssumedRole", "arn": "arn:aws:sts::123456789012:assumed-role/p6f-ap-allowed/session-1"},
+      "requestParameters": {"bucketName": "p6f-ap1-alias-ext-s3alias", "key": "p6f_k0007_head"},
+      "resources": [{"type": "AWS::S3::AccessPoint", "ARN": "arn:aws:s3:ap-northeast-1:123456789012:accesspoint/p6f-ap1"}]
+    },
+    {
+      "eventTime": "2026-11-20T01:02:05Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "ListObjectsV2",
+      "eventCategory": "Data",
+      "userIdentity": {"type": "AssumedRole"},
+      "requestParameters": {"bucketName": "p6f-ap1-alias-ext-s3alias", "prefix": "p6f_k0007"},
+      "resources": [{"type": "AWS::S3::AccessPoint", "ARN": "arn:aws:s3:ap-northeast-1:123456789012:accesspoint/p6f-ap1"}]
+    },
+    {
+      "eventTime": "2026-11-20T01:02:06Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "eventCategory": "Data",
+      "errorCode": "AccessDenied",
+      "userIdentity": {"type": "AssumedRole"},
+      "requestParameters": {"key": "p6f_k0007_denied"},
+      "resources": [{"type": "AWS::S3::AccessPoint", "ARN": "arn:aws:s3:ap-northeast-1:123456789012:accesspoint/p6f-ap1"}]
+    },
+    {
+      "eventTime": "2026-11-20T01:02:07Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "eventCategory": "Data",
+      "userIdentity": {"type": "AssumedRole"},
+      "requestParameters": {"key": "someone-elses-object"},
+      "resources": [{"type": "AWS::S3::AccessPoint", "ARN": "arn:aws:s3:ap-northeast-1:123456789012:accesspoint/other"}]
+    }
+  ]
+}

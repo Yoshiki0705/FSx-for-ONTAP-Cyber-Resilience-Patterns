@@ -9,7 +9,7 @@ RTO（復旧時間の目標）、RPO（復旧点の目標）、SLA、SLO、SLI �
 | サービス提供者が決める値 | RTO、RPO、SLO の目標値と測定窓、エラーバジェットを使い切ったときの動作 | サービス提供者の判断 |
 | このプロジェクトが定義する語 | RTO の時点と区間、SLI の測り方、復旧点の記録の形式 | この文書の「RTO の時点と区間の定義」以降の節 |
 | このプロジェクトが提供する実測値 | 東京リージョンの検証用ファイルシステム 1 台での、復元と作り直しの所要時間 | [測定結果](recovery-measurement-results.md) |
-| このプロジェクトが提供する手順とスクリプト | 自環境で区間を測る手順、dry-run、安全ガード | 測定スクリプトの README（`benchmarks/recovery/README.md`。main ブランチにはまだない） |
+| このプロジェクトが提供する手順とスクリプト | 自環境で区間を測る手順、dry-run、安全ガード | [測定スクリプトの README](../../benchmarks/recovery/README.md) |
 この柱は、AWS Well-Architected Framework の REL13-BP01、REL13-BP02、OPS09-BP01 に対応づける [2]、[3]、[4]。対応の表は framework mapping の[ベストプラクティス ID との対応](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応)にあり、ここには写さない。AWS Prescriptive Guidance の Resilience lifecycle framework [1] では、この柱は Set objectives（目標の設定）と Evaluate and test（評価と試験）に当たる。PDCA との対応は、programme 文書の[Resilience lifecycle との対応](cyber-resilience-programme.md#resilience-lifecycle-との対応)にあり、ここには写さない。
 ## RTO の時点と区間の定義
 RTO は、起点と終点を決めないと値にならない。次の表は、復旧の経過を 8 つの時点に分ける。
@@ -31,7 +31,7 @@ RTO は、起点と終点を決めないと値にならない。次の表は、�
 | S_decide | T3 − T2（`decided_at` − `declared_at`） | 2 つの復旧点の記録から計算する（運用） |
 | S_prepare | T4 − T3 | 測らない（運用） |
 | S_restore | T5 − T4 | 測る（Snapshot の復元、FSx バックアップの復元、AWS Backup のリストア試験、SnapMirror） |
-| S_rebuild | クリーンな作り直しで、計算資源を作り直して同じボリュームを再接続し、データを読めるまで | 測る（<!-- TODO(13.2): M4 の結果の確定後に、区間別の値への参照を入れる -->） |
+| S_rebuild | クリーンな作り直しで、計算資源を作り直して同じボリュームを再接続し、データを読めるまで | 測る（区間別の値は測定結果の[M4: クリーンな作り直し](recovery-measurement-results.md#m4-クリーンな作り直し)） |
 | S_accept | T6 − T5 | 作り直しの測定の範囲で、アプリの応答まで |
 | S_cutover | T7 − T6 | 測らない |
 T5 は、全ファイルのサイズと、先頭と末尾 4 MiB の SHA-256 がマニフェストと一致した時刻である。全ファイルの SHA-256 の一致は T5 とは別の時刻 `full_check_done_at` で、測定記録の結果が成功になる条件に使う。
@@ -44,14 +44,13 @@ RTO の値は、書くすべての場所で、起点と終点を括弧内に名�
 S_detect と S_declare の入力には、検知から通知までの既存の測定を使い、このプロジェクトでは測り直さない。Cyber の[アラート経路の検証](alert-path-verification.md)（2026-11-13、ap-northeast-1、各 1 回）と、Observability の E2E の測定（EMS の通知まで約 30 秒）がある。
 AWS の参照アプローチは、調査、候補の検証、基盤の再構築を並行して進め、データの復元は検証を通った後に行う [6]。区間を直列に足した RTO（T2→T6）は、並行できる作業が並行したときの実際の値より長くなりうる。この文書の例は、直列の和で書く。
 ### 世代による復元中の読み取りの差
-第 1 世代のファイルシステムで FSx バックアップから復元するときは、メタデータとデータがすべて載るまでボリュームを読み取れない。第 2 世代では、ボリュームが `CREATED` になった後、復元の途中でも読み取れる（documented、[8]）。T5 は、世代にかかわらず、簡易確認の一致の時刻とする。`CREATED` の時刻と T5 は一致するとは限らないので、測定では別々に記録する。
+第 1 世代のファイルシステムで FSx バックアップから復元するときは、メタデータとデータがすべて載るまでボリュームを読み取れない。第 2 世代では、ボリュームが `CREATED` になった後、復元の途中でも読み取れる（documented、[8]）。T5 は、世代にかかわらず、簡易確認の一致の時刻とする。`CREATED` の時刻と T5 は一致するとは限らないので、測定では別々に記録する。この文書の測定（第 1 世代 SINGLE_AZ_1、1 GiB の大きなファイル、ONTAP 9.19.1P4、2026-11-29、4 回）では、4 回とも、5 秒間隔のポーリングが `CREATED` を見るより前に NFS の読み取りが成功し、直後の全ファイルの照合も一致した（[復旧の測定結果の M2](recovery-measurement-results.md#m2-fsx-for-ontap-のバックアップの作成と復元)）。上のドキュメントの記述とこの観測の関係は確かめていない。
 ## 復旧の層ごとの特徴と実測の所在
 層の前提、制約、費用の扱い、障害ドメイン、RPO と RTO の目安は、次の文書にある。この文書は列を写さず、リンクで示す。
 - Hub の[データ保護方式の比較](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/reference/comparison/data-protection-methods.md)（日本語のみ）
 - Hub の[Snapshot だけで復旧できるか](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/notes/snapshots-are-not-a-recovery-plan.md)（日本語のみ）
 - Hub の[バックアップコピーだけで復旧できるか](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/notes/backup-copies-across-regions-and-accounts.md)（日本語のみ）
 - Cyber の[論理エアギャップボールトのガイド](../data-protection/aws-backup-logically-air-gapped-vault.md)
-
 他の層と周辺の測定の記録を、各記録の環境・日付・回数とともに挙げる。この文書は値を写さない。
 
 - Observability の[機能マップ](<https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations/blob/main/docs/ja/cyber-resilience-capability-map.md>)（restore testing の行は、リストア訓練の通しには組み立てが要ると書く）と[検証済み復旧点のガイド](<https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations/blob/main/docs/ja/verified-recovery-point-guide.md>)（FlexClone による復旧点の事前選別。ONTAP 9.17.1P7D1、ap-northeast-1、2026 年 7 月）
@@ -61,15 +60,15 @@ AWS の参照アプローチは、調査、候補の検証、基盤の再構築�
 次の表が持つのは、層ごとの、実測した S_restore、RTO のどの区間に当たるか、復旧点の記録の `layer` の値の 3 列である。最後の行は、ONTAP の機能に依存しない構成を同じ列で並べる。層に順位は付けない。
 | 層 | 実測した S_restore と既存の記録 | RTO のどの区間に当たるか | `layer` の値 |
 |---|---|---|---|
-| ONTAP の Snapshot（`volume snapshot restore`、`restore-file`、FlexClone） | 1 GiB と 50 GiB の Snapshot 復元を各 4 回測定し、全ファイルの SHA-256 が一致した（東京リージョン、ONTAP 9.18.1P6、第 1 世代 SINGLE_AZ_1）。FlexClone の作成も測定済み。10 GiB は、大きなファイルで復元 2.0〜3.0 秒、小さなファイル（約 8 万）で 168.0〜170.0 秒。値と条件は[測定結果の M1 の節](recovery-measurement-results.md#m1-の結果-snapshot-の復元とクローン作成)にある。測定の途中の 2026-11-20（日本時間）に、ONTAP が 9.18.1P6 から 9.19.1P4 に自動で上がり、10 GiB のクローン作成 4 件に影響した（[影響の範囲](recovery-measurement-results.md#ontap-の版の変更の影響)）。版はユーザーが選べない [E-058] ことの実例で、自環境で測るときは、測定の前後に版を読む | S_restore。復旧点の検証（FlexClone による絞り込み）は S_decide の入力 | `ontap-snapshot` |
-| SnapMirror の宛先 | 同一クラスタ内の create、transfer、break、resync、cleanup の E2E は 11 項目が成功（Agentic-Access-Aware-RAG の `automation/fsxn-ops`、2026-05-01、ONTAP 9.17.1P4D3、各項目 1 回）。クロスリージョンの成立と break は fsxn-lakehouse-integrations に記録がある（2026-07）。<!-- TODO(13.2): 同一クラスタ内の 2 つの SVM の間の break と resync の所要時間、lag の分布（M5）を入れる --> | S_restore（break と切り戻し）。RPO は lag で決まる | `snapmirror-destination` |
-| FSx のバックアップ | Hub の記録は、ボリューム 1 GiB（データ約 9.4 MiB）の復元が 13 分 21 秒、測定 1 回（2026-08-28、第 1 世代 SINGLE_AZ_1）。Hub 自身が、この所要時間は固定の部分が大きく RTO の根拠にならないと書く。AWS は一般的な復元速度の目安を、大きなファイル中心の複数の同時復元で 250 MBps、小さなファイル中心で 100 MBps と書く [8]。この project の測定（東京、第 1 世代 SINGLE_AZ_1、128 MBps、ONTAP 9.19.1P4、2026-11-20〜21、各群 n=4、sample run で本番の見積りではない）では、復元は大きなファイルの 1、10、50 GiB で中央値 353、368、552 秒、10 GiB の小さなファイル（約 8 万個）で 1023 秒だった。時間の大半は CREATED までの固定的な部分で、小さなファイルではファイル数が効くと推測する（`hypothesis`）。表は[復旧の測定結果の M2](recovery-measurement-results.md#m2-の結果-fsx-のバックアップの復元)にある。 | S_restore。復元はバックグラウンド処理で、スループット容量の未使用分を使う [8] | `fsx-backup` |
-| AWS Backup のボールト（リストア試験を含む） | リストア試験は FSx for ONTAP を対象に含む（documented、Cyber のガイド）。AWS Backup は FSx のメタデータを完全には推定できず、復元先の SVM を `RestoreMetadataOverrides` の `storageVirtualMachineId` で指定する必要がある（documented、[12]）。<!-- TODO(13.2): リストア試験を実際に走らせた結果（M3）を入れる --> | S_restore。開始ウィンドウの待ちは含めない | `aws-backup-vault` |
-| AWS Backup の論理エアギャップボールト | 共有したボールトの復旧ポイントから、別アカウントの既存ファイルシステムへ 1 GiB を 1,362 秒で復元した（S3 Access Points のサーバーレスパターンのラボ、2026-10-12、測定 1 回。記録の status 行は、現在のポータルについてこの行を記録していないと書く）。アカウントをまたぐ共有経由なので、他の層との比較には使わない。 | S_restore（共有と別アカウントでの復元を含む） | `aws-backup-lag-vault` |
+| ONTAP の Snapshot（`volume snapshot restore`、`restore-file`、FlexClone） | ボリュームの Snapshot 復元を、1 GiB、10 GiB、50 GiB の大きなファイルと 10 GiB の小さなファイル（81920 個）で各 4 回測定し、全ファイルの SHA-256 が一致した（東京リージョン、第 1 世代 SINGLE_AZ_1）。ONTAP 9.18.1P6（2026-11-18 から 11-19）の中央値は、50 GiB の大きなファイルで 7.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:median --> 秒、10 GiB の小さなファイルで 168.5<!-- p5:m1-volume-snapshot-restore-10gib-small-file-rest-patch:median --> 秒だった。同じ測定を ONTAP 9.19.1P4（2026-12-04）でもう 1 回行い、10 GiB の小さなファイルの中央値は 165.5<!-- p5:m1-volume-snapshot-restore-10gib-small-file-rest-patch-r2:median --> 秒だった。FlexClone の作成も測定済み。全表は測定結果の[M1: ONTAP の Snapshot の復元と FlexClone の作成](recovery-measurement-results.md#m1-ontap-の-snapshot-の復元と-flexclone-の作成)にある。ONTAP は 2 回の測定の間に 9.18.1P6 から 9.19.1P4 に自動で上がった。版はユーザーが選べない [E-058] ので、自環境で測るときは、測定の前後に版を読む。 | S_restore。復旧点の検証（FlexClone による絞り込み）は S_decide の入力 | `ontap-snapshot` |
+| SnapMirror の宛先 | 同一クラスタ内の create、transfer、break、resync、cleanup の E2E は 11 項目が成功（Agentic-Access-Aware-RAG の `automation/fsxn-ops`、2026-05-01、ONTAP 9.17.1P4D3、各項目 1 回）。クロスリージョンの成立と break は fsxn-lakehouse-integrations に記録がある（2026-07）。このプロジェクトの測定（ONTAP 9.19.1P4、2026-11-23 から 11-25、1 GiB の大きなファイル）では、同一クラスタ内の 2 つの SVM の間の break の中央値が 8.9<!-- p5:m5-two-svm-1gib-large-file-rest-patch@break_seconds:median --> 秒（3 回）だった。5 分スケジュールの 24 時間の lag の最大は、同一 SVM で 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒、同じリージョンの別のファイルシステムで 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒で、どちらも 1 回の窓の値である。別のファイルシステムへの初期化と更新は 1 回目の 8 回とも成功した。宛先のファイルシステム自身の転送性能と負荷を制御していないため、その値は仮説として測定結果にだけ載せている。2 回目の実行（2026-12-04 から 12-06）の値は同じ節にある。詳細は測定結果の[M5: SnapMirror の初期化、更新、lag](recovery-measurement-results.md#m5-snapmirror-の初期化更新lag)にある。 | S_restore（break と切り戻し）。RPO は lag で決まる | `snapmirror-destination` |
+| FSx のバックアップ | Hub の記録は、ボリューム 1 GiB（データ約 9.4 MiB）の復元が 13 分 21 秒、測定 1 回（2026-08-28、第 1 世代 SINGLE_AZ_1）。Hub 自身が、この所要時間は固定の部分が大きく RTO の根拠にならないと書く。AWS は一般的な復元速度の目安を、大きなファイル中心の複数の同時復元で 250 MBps、小さなファイル中心で 100 MBps と書く [8]。このプロジェクトの測定（ONTAP 9.19.1P4、2026-11-20 から 11-21、各 4 回）では、復元の中央値は、1 GiB の大きなファイルで 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> 秒、50 GiB の大きなファイルで 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> 秒、10 GiB の小さなファイルで 1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> 秒だった。誤差は約 12 秒。別の測定（1 GiB の大きなファイル、2026-11-29、4 回）では、復元の要求から NFS での最初の読み取りの成功までの中央値が 316.1<!-- p5:m2-readable-1gib-large-file:median --> 秒で、4 回とも、FSx API が `CREATED` を返したと確認するより前に最初の読み取りが成功した。全表は測定結果の[M2: FSx for ONTAP のバックアップの作成と復元](recovery-measurement-results.md#m2-fsx-for-ontap-のバックアップの作成と復元)にある。 | S_restore。復元はバックグラウンド処理で、スループット容量の未使用分を使う [8] | `fsx-backup` |
+| AWS Backup のボールト（リストア試験を含む） | リストア試験は FSx for ONTAP を対象に含む（documented、Cyber のガイド）。AWS Backup は FSx のメタデータを完全には推定できず、復元先の SVM を `RestoreMetadataOverrides` の `storageVirtualMachineId` で指定する必要がある（documented、[12]）。このプロジェクトでリストア試験の計画を実際に走らせた測定（ONTAP 9.19.1P4、2026-11-21 から 12-02、大きなファイル）では、復元ジョブの中央値は、1 GiB で 496.1<!-- p5:m3-restore-testing-1gib-large-file-aws-backup:median --> 秒、50 GiB で 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> 秒だった（50 GiB は 4 回、復元したデータの全ファイルを照合した。1 GiB は 4 回だが復元したデータを照合しておらず、仮説）。予定時刻からジョブが作られるまでの待ちの中央値は 808.9<!-- p5:m3-restore-testing-1gib-large-file-aws-backup@start_wait_seconds:median --> 秒から 1984.65<!-- p5:m3-restore-testing-50gib-large-file-aws-backup@start_wait_seconds:median --> 秒だった。全表は測定結果の[M3: AWS Backup のバックアップ作成とリストア試験](recovery-measurement-results.md#m3-aws-backup-のバックアップ作成とリストア試験)にある。 | S_restore。開始ウィンドウの待ちは含めない | `aws-backup-vault` |
+| AWS Backup の論理エアギャップボールト | 共有したボールトの復旧ポイントから、別アカウントの既存ファイルシステムへ 1 GiB を 1,362 秒で復元した（S3 Access Points のサーバーレスパターンのラボ、2026-10-12、測定 1 回。記録の status 行は、現在のポータルについてこの行を記録していないと書く）。アカウントをまたぐ共有経由なので、他の層との比較には使わない。このプロジェクトは、論理エアギャップボールトから検証用ファイルシステムへの復元も測った（ONTAP 9.19.1P4、2026-11-28 から 11-29（UTC）、各 4 回、すべて成功）。復元ジョブの中央値は、大きなファイルの 1 GiB で 1279.65<!-- p5:gate-lag-restore-s01:median --> 秒、50 GiB で 1881.85<!-- p5:gate-lag-restore-s50:median --> 秒だった。全ファイルの照合は 4 回のうち 1 回だけなので、仮説である。表は測定結果の[論理エアギャップボールトの経路](recovery-measurement-results.md#論理エアギャップボールトの経路バックアップコピー復元)にある。 | S_restore（共有と別アカウントでの復元を含む） | `aws-backup-lag-vault` |
 | ONTAP の機能に依存しない構成（EBS のスナップショットと AWS Backup、データベースのレプリケーション、S3 のバージョニング） | このプロジェクトは測っていない | 構成による | `other` |
 層ごとの向く場面と制約を、同じ粒度で書く。詳しい比較は上のリンク先にある。
 - ONTAP の Snapshot: 向く場面は、同じボリューム内の誤削除や破損から、短い時間で戻したいとき。制約は、障害ドメインがボリュームと同じであること、Snapshot の数に上限があること（Hub のノート）、`volume snapshot restore` が現在の書き込み可能コピーを置き換えること。Snapshot にロックをかける Tamperproof Snapshot は、ロックしたものが残るあいだ ONTAP を以前の版へ戻せない [E-057]
-- SnapMirror: 向く場面は、別のファイルシステムに復旧点を持ちたいとき。制約は、転送が非同期で、RPO が転送の間隔と lag で決まること、宛先に別のファイルシステムを使う構成は、このプロジェクトでは測っていないこと。FSx for ONTAP はボリューム単位の SnapMirror だけに対応し、同期系の SnapMirror（StrictSync を含む）と SVM DR には対応しない [E-059]。この前提で設計し、`snapmirror failover start` を手順に使えるとは考えない
+- SnapMirror: 向く場面は、別のファイルシステムに復旧点を持ちたいとき。制約は、転送が非同期で、RPO が転送の間隔と lag で決まること、宛先に別のファイルシステムを使う構成では、初期化と更新を 1 GiB と 10 GiB で各 4 回測り、1 回目の 8 回とも成功したが、宛先の転送性能と負荷を制御していないため値は仮説として測定結果にだけ載せていること（24 時間の lag は別のファイルシステムの 1 回の窓で測った。測定結果の [M5](recovery-measurement-results.md#m5-snapmirror-の初期化更新lag)）。FSx for ONTAP はボリューム単位の SnapMirror だけに対応し、同期系の SnapMirror（StrictSync を含む）と SVM DR には対応しない [E-059]。このプロジェクトは同期系の SnapMirror を測っていない。設計では同期系の SnapMirror と `snapmirror failover start` を前提にせず、非同期の転送を手順に使う
 - FSx のバックアップ: 向く場面は、ボリューム単位で、長期の保持と別リージョンへのコピーが要るとき。制約は、第 1 世代では復元が終わってから読み取りを始めること [8]、復元後のボリュームが元と同じ形（スタイル）になること [8]、復元中のボリュームへの Snapshot の作成、クローン、SnapMirror、バックアップは復元の完了後に行うこと [8]
 - AWS Backup のボールト: 向く場面は、バックアップの計画、保持、監査を AWS Backup に集めたいとき。制約は、FSx for ONTAP のバックアップが AWS Backup の完全な管理の対象ではなく、復元の手順が FSx のものと異なること。リストア試験は一時的な復旧ポイントを対象にしない [E-017]
 - 論理エアギャップボールト: 向く場面は、バックアップを削除から守り、別のアカウントから復元したいとき。制約は、ファイルシステムが AWS マネージドキーで暗号化されていると、バックアップをボールトへコピーできないこと [E-009]
@@ -79,7 +78,7 @@ REST で Snapshot を復元する形は、NetApp の REST リファレンスに�
 問いの順に答えると、候補の層が絞れる。これは順位づけではなく、各層の向く場面と制約を、自分の条件に当てはめる流れである。
 | 問い | 答えが示す層 | 注意 |
 |---|---|---|
-| 許容するデータ損失（RPO）は何分か | 分単位ならスケジュール転送（SnapMirror）か頻繁な Snapshot。時間単位から日単位ならバックアップ | SnapMirror の RPO は lag で決まる。5 分スケジュールの lag の分布は測定結果にある<!-- TODO(13.2): M5 の確定後に節へリンクする --> |
+| 許容するデータ損失（RPO）は何分か | 分単位ならスケジュール転送（SnapMirror）か頻繁な Snapshot。時間単位から日単位ならバックアップ | SnapMirror の RPO は lag で決まる。5 分スケジュールの 24 時間の lag は、同一 SVM の 1 回の窓で最大 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒だった（ONTAP 9.19.1P4、2026-11-23 から 11-25、測定 1 回）。分布は[M5 の節](recovery-measurement-results.md#m5-snapmirror-の初期化更新lag)にある |
 | 守りたい障害の範囲はどこまでか | 誤操作ならボリュームの Snapshot。ファイルシステムの障害なら SnapMirror かバックアップ。アカウントの侵害なら論理エアギャップボールト | 侵害を想定するなら、復旧の入力を信頼しない前提で選ぶ（「サイバーリカバリと DR の区別」の節） |
 | 戻す粒度はファイルかボリュームか | ファイルなら `restore-file`、`.snapshot` からのコピー。ボリュームなら Snapshot の復元かバックアップ | `restore-file` はディレクトリを渡せない（documented） |
 | データ量はどれだけか | 大きいほど、バックアップの復元に時間がかかる見込み。Snapshot の復元はボリューム内の操作で、測定ではデータ量に対して秒単位にとどまった | 比例の外挿は避ける。測っていないデータ量は仮の見積りとして別に扱う |
@@ -102,16 +101,16 @@ SLI の候補は次の 6 つである。
 |---|---|---|---|---|---|
 | 復旧点の鮮度 (i) | 最新の復旧点（存在するもの）の作成日時からの経過時間 | ONTAP の Snapshot の作成日時、`describe-backups`、AWS Backup の復旧ポイント | 5 分から 1 時間 | 連続値で、標本数の制約はない | 取得元ごとに時刻の基準が違いうる。取得の失敗と鮮度の悪化を区別する |
 | 復旧点の鮮度 (ii) | 最新の検証済みの復旧点の経過時間 | Observability の台帳（`verdict: clean` の最新の `started_at`）。台帳がなければ「未取得」と書く | 検証の都度 | 同上 | 検証は事前の絞り込みで、フォレンジックによる確認ではない。`clean` は復旧の十分条件ではない |
-| SnapMirror の lag | 関係ごとの lag と状態 | ONTAP REST の `lag_time`（ISO 8601 の継続時間）、Observability の `FSxONTAP/SnapMirror` メトリクス | 5 分 | 連続値 | `uninitialized` の関係が `healthy: true` と返った 1 回の観測がある（Observability、2026-10-08、ONTAP 9.18.1P6）。`healthy` だけを SLI にせず、状態と lag を併せて使う。CloudWatch の `AWS/FSx` に SnapMirror の lag 専用のメトリクスがあるかは、確認できていない<!-- TODO(13.2): M6 の `list-metrics` の結果を入れる --> |
+| SnapMirror の lag | 関係ごとの lag と状態 | ONTAP REST の `lag_time`（ISO 8601 の継続時間）、Observability の `FSxONTAP/SnapMirror` メトリクス | 5 分 | 連続値 | `uninitialized` の関係が `healthy: true` と返った 1 回の観測がある（Observability、2026-10-08、ONTAP 9.18.1P6）。`healthy` だけを SLI にせず、状態と lag を併せて使う。CloudWatch の `AWS/FSx` については、`list-metrics` を最後のページまで 1 回読んだ結果（東京リージョン、2026-11-23 から 11-25）に、SnapMirror の lag を表す名前はなかった（[M6](recovery-measurement-results.md#m6-復旧点の鮮度の読み取り)）。1 回の読み取りの結果で、AWS の文書での確認ではない |
 | 復旧の成功率 | リストア試験の成功の割合。成功 ÷（成功 + 失敗） | `aws backup list-restore-jobs --by-restore-testing-plan-arn`。状態は PENDING、RUNNING、COMPLETED、ABORTED、FAILED で、`COMPLETED_WITH_ISSUES` に当たる値はない [10] | 試験ごと | 窓内の試験回数 N と、許容する失敗数 floor(N × (1 − SLO)) を併記する | 一時的な復旧ポイントは試験の対象外 [E-017]。CloudWatch の `NumberOfRestoreJobsCompleted` と `NumberOfRestoreJobsFailed` は、運用での復元も数えるので、傾向を見るときだけ使う [11]。データの整合の確認を成功に含めるかを決める |
 | 復元の所要時間 | S_restore | 復元ジョブの作成と完了の時刻 | 試験ごと | p50 は 5 件以上、p95 は 20 件以上のときだけ書く。足りなければ最大値と件数を書く | データ量とファイルの形に依存する。開始ウィンドウの待ちを含めない |
-| バックアップジョブの成功率 | 成功 ÷（成功 + 失敗 + 問題あり） | `aws backup list-backup-jobs` の状態別の件数。成功は `State=COMPLETED` かつ `MessageCategory=SUCCESS`、失敗は `State=FAILED`、問題ありは `State=COMPLETED` の件数から成功の件数を引いて求める [9] | 日次 | 窓内のジョブ数 | `Completed with issues` は AWS Backup のコンソールだけの状態で、CloudWatch では追跡できない [11]。ファイルシステムが AWS マネージドキーだと、論理エアギャップボールトへのコピーで起きる [E-009]。API は過去 30 日分だけを返す [9]。窓が 30 日を超えるときは、`Backup Job State Change` の EventBridge のイベントを保存して数える。CloudWatch の `NumberOfBackupJobsCompleted` が問題ありのジョブを含むかは、文書に書かれていない<!-- TODO(13.2): M6 で、テンプレートの `BackupCompletedWithIssues` の実環境の動作と、list-backup-jobs の 2 回の取得による件数の照合を入れる --> |
+| バックアップジョブの成功率 | 成功 ÷（成功 + 失敗 + 問題あり） | `aws backup list-backup-jobs` の状態別の件数。成功は `State=COMPLETED` かつ `MessageCategory=SUCCESS`、失敗は `State=FAILED`、問題ありは `State=COMPLETED` の件数から成功の件数を引いて求める [9] | 日次 | 窓内のジョブ数 | `Completed with issues` は AWS Backup のコンソールだけの状態で、CloudWatch では追跡できない [11]。ファイルシステムが AWS マネージドキーだと、論理エアギャップボールトへのコピーで起きる [E-009]。API は過去 30 日分だけを返す [9]。窓が 30 日を超えるときは、`Backup Job State Change` の EventBridge のイベントを保存して数える。CloudWatch の `NumberOfBackupJobsCompleted` が問題ありのジョブを含むかは、文書に書かれていない。このプロジェクトの測定では、AWS Backup のイベントのログ 179 件から数えた失敗イベントの件数が、メトリクスフィルターと `AWS/Backup` のメトリクスの値（バックアップの失敗 1 件、コピーの失敗 3 件）と一致した（[M6](recovery-measurement-results.md#m6-復旧点の鮮度の読み取り)）。テンプレートの `BackupCompletedWithIssues` の実環境での動作と、`list-backup-jobs` の件数の照合は、測っていない |
 `EXPIRED`、`ABORTED`、`PARTIAL` を分母に入れるかは、サービス提供者が決める。CloudWatch の `AWS/Backup` のメトリクスだけを使うときは、「完了したジョブの割合」と書き、成功率とは書かない。Observability の `FsxOntap/Backup` は失敗の件数だけを持ち、分母がない。
 AWS Resilience Hub の対応リソースの一覧には FSx for ONTAP が載っておらず、一覧にないリソースは完全には対応していないと説明される [E-051]。そのため、RTO と RPO の評価は、この文書のスクリプトと AWS Backup のリストア試験という別の測定系で行う。AWS のホワイトペーパーや Resilience Hub の既定の目安を引くときは、出典の URL を添え、一般的な例であり規範ではないと書く。
 エラーバジェットは、評価窓に 20 件以上の標本がある事象（バックアップジョブ、lag など）について、SLO の裏返しとして定義する。バジェットを使い切ったときの動作（新しい変更を止めて信頼性の作業をする、など）は、サービス提供者が決める。
 ### 自環境での区間の実測
 実測の値は、サービス提供者のデータ量、ファイル数、ファイルの大きさ、スループット容量、世代と異なる。自環境で測り直す手順は次のとおりである。
-1. 測定スクリプトの README（`benchmarks/recovery/README.md`。main ブランチにはまだない）の作業規則に従う。実行する操作を dry-run で先に表示し、表示した操作だけを実行する。
+1. [測定スクリプトの README](../../benchmarks/recovery/README.md) の作業規則に従う。実行する操作を dry-run で先に表示し、表示した操作だけを実行する。
 2. 作成する資源は、接頭辞とタグを持つものに限る。破壊的な操作は、撤去する資源の一覧に載せた識別子と一致する資源にだけ実行する。
 3. 測定の前に、SSD の空き容量、背景の負荷、費用の見込みを確かめる。費用は Pricing API で求める。
 4. 同じ構成を直列に 3 回以上測り、最小値、中央値、最大値で書く。2 つの構成を比べるときは、4 回以上を交互に測る。
@@ -136,7 +135,7 @@ p50 は 5 件以上、p95 は 20 件以上のときだけ書く。足りない�
 |---|---|---|
 | S_decide | 1,800 | 任意の仮定 |
 | S_prepare | 300 | 任意の仮定 |
-| S_restore | 15 | 測定（Snapshot の復元、50 GiB の大きなファイル、測定 4 回の最大値、東京リージョン、ONTAP 9.18.1P6、第 1 世代 SINGLE_AZ_1、2026-11-18）。2 つの時計をまたぐ区間で、誤差は約 2 秒。表の値としては上限の目安にとどめる。<!-- TODO(13.2): 集計の確定値と分解能の判定に従って、この行を差し替える --> |
+| S_restore | 15 | 測定（Snapshot の復元、50 GiB の大きなファイル、測定 4 回の最大値 15.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:max --> 秒、東京リージョン、ONTAP 9.18.1P6、第 1 世代 SINGLE_AZ_1、2026-11-18 から 11-19。ONTAP 9.19.1P4 の 2 回目の最大値は 8.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch-r2:max --> 秒）。ONTAP の時刻は 1 秒の分解能で、区間の誤差は約 2 秒。表の値としては上限の目安にとどめる。 |
 | S_accept | 600 | 任意の仮定 |
 | RTO（T2→T6） | 2,715 | 計算式: 1,800 + 300 + 15 + 600 |
 | RTO（T3→T6） | 915 | 計算式: 300 + 15 + 600 |
@@ -154,7 +153,7 @@ p50 は 5 件以上、p95 は 20 件以上のときだけ書く。足りない�
 2. 受け入れの条件（アプリの応答など）が満たされる。ここまでが T6 である。
 3. S_restore と、T2 から T6 までの時間が、サービス提供者の目標の範囲に収まる。
 4. データ損失が、RPO の範囲に収まる。
-頻度と担当は、Cyber の[ランサムウェア復旧のランブックの DR テストの表](../runbooks/ransomware-recovery.md)に叩き台がある。頻度はサービス提供者が決める。AWS Backup のリストア試験は、計画を作って自動で復元と検証を行い、検証ウィンドウの後に復元したボリュームを削除する。FSx for ONTAP のリストア試験の仕様は Cyber の[論理エアギャップボールトのガイド](../data-protection/aws-backup-logically-air-gapped-vault.md)にあり、このプロジェクトの実測は<!-- TODO(13.2): M3 の結果の節へのリンクを入れる -->確定後に測定結果へ載せる。リストア訓練を扱う実務者向けの資料として [7] がある。
+頻度と担当は、Cyber の[ランサムウェア復旧のランブックの DR テストの表](../runbooks/ransomware-recovery.md)に叩き台がある。頻度はサービス提供者が決める。AWS Backup のリストア試験は、計画を作って自動で復元と検証を行い、検証ウィンドウの後に復元したボリュームを削除する。FSx for ONTAP のリストア試験の仕様は Cyber の[論理エアギャップボールトのガイド](../data-protection/aws-backup-logically-air-gapped-vault.md)にあり、このプロジェクトの実測は、測定結果の[M3: AWS Backup のバックアップ作成とリストア試験](recovery-measurement-results.md#m3-aws-backup-のバックアップ作成とリストア試験)にある。リストア訓練を扱う実務者向けの資料として [7] がある。
 ## サイバーリカバリと DR の区別
 サイバーリカバリは、バックアップ、認証情報、基盤など、復旧の入力そのものが侵害されている可能性があるときに、既知の良い状態へ戻す復旧である [6]。DR は、障害から復旧することを広く指す。この 2 つの区別で見るのは、復旧の入力と復元先の環境を、確かめるまで使わないことである。AWS の参照アプローチは、次の点を挙げる [6]。
 - 復旧の環境は、復旧する対象の環境と、アカウント、鍵、ネットワーク経路を含む信頼境界を共有しない。侵害を疑う本番のアカウントでは、復旧作業をしない

@@ -121,6 +121,10 @@ volume clone create -vserver svm-prod-dev \
 
 ### 証拠保全 (Chain of Custody)
 
+このランブックの手順との差分、測定した所要時間、改ざんの検出は、[証跡と証拠保全のガイドの「データ側の証拠保全の手順」](../ja/forensics-evidence-guide.md#データ側の証拠保全の手順)にある。測定の範囲は、検証用ファイルシステム 1 台で、1 GiB、10 GiB、100 GiB のデータに対する証拠保全の通し（100 GiB は 2 回、それ以外は各 4 回）である。条件と数値は[フォレンジックの測定結果の FM5](../ja/forensics-measurement-results.md#fm5証拠保全)にある。
+
+The differences from this runbook's steps, the measured durations and tamper detection are in [Data-side evidence preservation procedure](../en/forensics-evidence-guide.md#data-side-evidence-preservation-procedure) of the forensics evidence guide. The measured scope is the evidence-preservation flow on 1 GiB, 10 GiB and 100 GiB of data on one verification file system (2 runs at 100 GiB, 4 at each of the others). Conditions and numbers are in [FM5 of the forensics measurement results](../en/forensics-measurement-results.md#fm5-evidence-preservation).
+
 1. FlexClone 作成時刻・元 Snapshot を記録
 2. **FlexClone のデータ整合性を検証**:
    ```bash

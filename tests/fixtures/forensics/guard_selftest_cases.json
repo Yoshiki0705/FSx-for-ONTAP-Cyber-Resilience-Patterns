@@ -1,0 +1,170 @@
+{
+  "source": "Hub scripts/guard_irreversible_ops.py SELFTEST_CASES and ASK_CASES (copied with attribution; the expectations are the Hub guard's verdicts)",
+  "cases": [
+    {
+      "expect": "allow",
+      "description": "prose describing an audit log volume that cannot be deleted",
+      "command": "gh pr create --title x --body 'the SnapLock audit log volume delete is refused'"
+    },
+    {
+      "expect": "allow",
+      "description": "a commit message about the same constraint",
+      "command": "git commit -m 'docs: snaplock volume delete refuses both forms'"
+    },
+    {
+      "expect": "block",
+      "description": "the ONTAP CLI command that prose was being confused with",
+      "command": "volume delete -vserver svm1 -volume snaplock_audit_log"
+    },
+    {
+      "expect": "block",
+      "description": "an ONTAP CLI retention rule, which carries flags too",
+      "command": "snapmirror policy add-rule -policy p1 -retention-period 6months"
+    },
+    {
+      "expect": "block",
+      "description": "the call that caused the incident",
+      "command": "aws fsx create-volume --volume-type ONTAP --ontap-configuration '{\"SnaplockConfiguration\":{\"SnaplockType\":\"ENTERPRISE\",\"AuditLogVolume\":true}}'"
+    },
+    {
+      "expect": "block",
+      "description": "privileged delete permanently disabled",
+      "command": "aws fsx update-volume --ontap-configuration 'SnaplockConfiguration={PrivilegedDelete=PERMANENTLY_DISABLED}'"
+    },
+    {
+      "expect": "block",
+      "description": "ONTAP REST audit-log POST",
+      "command": "curl -sk -X POST https://127.0.0.1:18443/api/storage/snaplock/audit-logs -d '{}'"
+    },
+    {
+      "expect": "block",
+      "description": "enable snapshot locking on a new volume",
+      "command": "volume create -volume vol1 -aggregate aggr1 -size 100m -snapshot-locking-enabled true"
+    },
+    {
+      "expect": "block",
+      "description": "enable snapshot locking on an existing volume",
+      "command": "volume modify -vserver vs1 -volume vol1 -snapshot-locking-enabled true"
+    },
+    {
+      "expect": "block",
+      "description": "locking snapshot policy with a retention period",
+      "command": "volume snapshot policy create -policy lock_policy -enabled true -schedule1 hourly -count1 24 -retention-period1 '1 days'"
+    },
+    {
+      "expect": "block",
+      "description": "manual snapshot with a SnapLock expiry",
+      "command": "volume snapshot create -vserver vs1 -volume vol1 -snapshot snap1 -snaplock-expiry-time '11/10/2026 09:00:00'"
+    },
+    {
+      "expect": "block",
+      "description": "set expiry on an existing snapshot",
+      "command": "volume snapshot modify-snaplock-expiry-time -volume vol1 -snapshot snap2 -snaplock-expiry-time '11/10/2026 09:00:00'"
+    },
+    {
+      "expect": "block",
+      "description": "SnapMirror long-term retention rule",
+      "command": "snapmirror policy add-rule -vserver vs1 -policy lockvault -snapmirror-label test1 -keep 10 -retention-period '6 months'"
+    },
+    {
+      "expect": "block",
+      "description": "snapshot locking via ONTAP REST",
+      "command": "curl -sk -X PATCH https://127.0.0.1:18443/api/storage/volumes/uuid -d '{\"snapshot_locking_enabled\":true}'"
+    },
+    {
+      "expect": "block",
+      "description": "S3 Object Lock",
+      "command": "aws s3api put-object-lock-configuration --bucket b --object-lock-configuration '{}'"
+    },
+    {
+      "expect": "block",
+      "description": "Glacier vault lock completion",
+      "command": "aws glacier complete-vault-lock --vault-name v --lock-id x"
+    },
+    {
+      "expect": "block",
+      "description": "Backup Vault Lock",
+      "command": "aws backup put-backup-vault-lock-configuration --backup-vault-name v --changeable-for-days 3"
+    },
+    {
+      "expect": "block",
+      "description": "EBS snapshot lock",
+      "command": "aws ec2 lock-snapshot --snapshot-id snap-1 --lock-mode compliance"
+    },
+    {
+      "expect": "block",
+      "description": "S3 object retention",
+      "command": "aws s3api put-object-retention --bucket b --key k --retention '{\"Mode\":\"COMPLIANCE\"}'"
+    },
+    {
+      "expect": "allow",
+      "description": "inspect SnapLock configuration",
+      "command": "aws fsx describe-volumes --query 'Volumes[0].OntapConfiguration.SnaplockConfiguration'"
+    },
+    {
+      "expect": "allow",
+      "description": "read audit-log configuration over REST",
+      "command": "curl -sk https://127.0.0.1:18443/api/storage/snaplock/audit-logs/?fields=**"
+    },
+    {
+      "expect": "allow",
+      "description": "read snapshot locking state",
+      "command": "curl -sk 'https://127.0.0.1:18443/api/storage/volumes?fields=snapshot_locking_enabled'"
+    },
+    {
+      "expect": "allow",
+      "description": "show a snapshot policy",
+      "command": "volume snapshot policy show -policy lock_policy"
+    },
+    {
+      "expect": "allow",
+      "description": "show snapshot expiry times",
+      "command": "volume snapshot show -volume vol1 -fields snaplock-expiry-time"
+    },
+    {
+      "expect": "allow",
+      "description": "read Object Lock state",
+      "command": "aws s3api get-object-lock-configuration --bucket b"
+    },
+    {
+      "expect": "allow",
+      "description": "read why a deletion failed",
+      "command": "aws fsx describe-volumes --volume-ids fsvol-1 --query 'Volumes[0].LifecycleTransitionReason'"
+    },
+    {
+      "expect": "allow",
+      "description": "unrelated volume creation",
+      "command": "aws fsx create-volume --name plain --ontap-configuration 'SizeInBytes=104857600'"
+    },
+    {
+      "expect": "allow",
+      "description": "assign a plain snapshot policy",
+      "command": "aws fsx update-volume --ontap-configuration 'SnapshotPolicy=none'"
+    },
+    {
+      "expect": "allow",
+      "description": "an unrelated command",
+      "command": "make all"
+    },
+    {
+      "expect": "ask",
+      "description": "file system deletion may silently not happen",
+      "command": "aws fsx delete-file-system --file-system-id fs-0123456789abcdef0"
+    },
+    {
+      "expect": "ask",
+      "description": "volume deletion behind an unexpired WORM log",
+      "command": "aws fsx delete-volume --volume-id fsvol-0123456789abcdef0"
+    },
+    {
+      "expect": "ask",
+      "description": "create-volume payload hidden in a file",
+      "command": "aws fsx create-volume --cli-input-json file://volume.json"
+    },
+    {
+      "expect": "allow",
+      "description": "reading a file system is not a deletion",
+      "command": "aws fsx describe-file-systems --file-system-id fs-0123456789abcdef0"
+    }
+  ]
+}

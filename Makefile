@@ -4,7 +4,7 @@ VENV   := .venv/bin
 PYTHON := $(VENV)/python3
 PYTEST := $(VENV)/pytest
 
-.PHONY: help lint guard test security validate deploy clean setup check-evidence ai-style check-sensitive check-supply-chain check-pinned-sha-exist
+.PHONY: help lint guard test security validate deploy clean setup check-evidence ai-style check-sensitive check-supply-chain check-pinned-sha-exist check-recovery-results check-forensics-results
 
 # Default target
 help: ## Show this help
@@ -53,7 +53,7 @@ validate: ## Validate templates with AWS CloudFormation API (requires credential
 # -------------------------------------------------------------------
 # Testing
 # -------------------------------------------------------------------
-test: check-evidence ai-style check-sensitive check-supply-chain ## Run all tests (cfn-lint + pytest + evidence + writing-quality + leak + supply-chain gates)
+test: check-evidence ai-style check-sensitive check-supply-chain check-recovery-results check-forensics-results ## Run all tests (cfn-lint + pytest + evidence + writing-quality + leak + supply-chain + recovery-numbers gates)
 	$(VENV)/cfn-lint templates/*.yaml solutions/*/template.yaml shared/templates/*.yaml || test $$(($$? & 3)) -eq 0
 	$(PYTEST) tests/ shared/tests/ -v --tb=short
 
@@ -79,6 +79,16 @@ ai-style: ## Fail on fail-tier writing-quality findings (D1/D2/D5/D14); warnings
 # from .sensitive-patterns.local (gitignored) when present; nothing real is tracked here.
 check-sensitive: ## Fail on account IDs, public IPs, emails, or home paths in tracked files
 	$(PYTHON) scripts/check_sensitive_patterns.py --tracked
+
+# Published recovery-measurement numbers against the tracked aggregate (benchmarks/recovery/results/).
+# Reads no raw record, so it runs in CI and in a worktree. The matching pytest cases are in
+# tests/test_recovery_summarize.py.
+check-recovery-results: ## Fail when a number in the recovery results documents differs from the tracked aggregate
+	$(PYTHON) -m benchmarks.recovery.summarize --check
+# The same check for the forensics results (benchmarks/forensics/results/). Also reads no raw record; with no
+# aggregate and no document yet it is clean. The matching pytest cases are in tests/test_forensics_summarize.py.
+check-forensics-results: ## Fail when a number in the forensics results documents differs from the tracked aggregate
+	$(PYTHON) -m benchmarks.forensics.summarize --check
 
 # Supply-chain gates: one subcommand per module in scripts/supply_chain_checks/. The selftest
 # runs first and must see each subcommand fail on its fixtures in scripts/tests/fixtures/

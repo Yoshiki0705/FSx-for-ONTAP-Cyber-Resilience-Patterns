@@ -1,0 +1,1411 @@
+{
+  "extra_points": [],
+  "groups": {
+    "fm5-clone-snapshot-hold-parent-rest": {
+      "check_names": [
+        "control_ok",
+        "parent_snapshot_delete_refused"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "hypothesis",
+      "excluded": 0,
+      "measurement": "FM5",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1（3 回に満たない）",
+      "variant": "clone-snapshot-hold"
+    },
+    "fm5-evidence-flow-100gib-large-file": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 767.7,
+      "measurement": "FM5",
+      "median": 767.3140000000001,
+      "metric": "s_total_seconds",
+      "metrics": {
+        "s1_snapshot_seconds": {
+          "max": 4.161,
+          "median": 4.156499999999999,
+          "min": 4.152,
+          "n": 2
+        },
+        "s2_rotate_seconds": {
+          "max": 3.324,
+          "median": 2.9905,
+          "min": 2.657,
+          "n": 2
+        },
+        "s3_clone_seconds": {
+          "max": 9.7,
+          "median": 9.674499999999998,
+          "min": 9.649,
+          "n": 2
+        },
+        "s4_manifest_seconds": {
+          "max": 343.152,
+          "median": 342.577,
+          "min": 342.002,
+          "n": 2
+        },
+        "s5_copy_seconds": {
+          "max": 21.781,
+          "median": 21.743499999999997,
+          "min": 21.706,
+          "n": 2
+        },
+        "s6_verify_seconds": {
+          "max": 351.639,
+          "median": 351.5395,
+          "min": 351.44,
+          "n": 2
+        }
+      },
+      "min": 766.928,
+      "n": 2,
+      "n_attempted": 2,
+      "n_ok": 2,
+      "superseded": 0,
+      "tier_note": "n=2、再現未確認",
+      "variant": "evidence-flow"
+    },
+    "fm5-evidence-flow-10gib-large-file": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 148.655,
+      "measurement": "FM5",
+      "median": 139.5885,
+      "metric": "s_total_seconds",
+      "metrics": {
+        "s1_snapshot_seconds": {
+          "max": 4.154,
+          "median": 4.15,
+          "min": 4.149,
+          "n": 4
+        },
+        "s2_rotate_seconds": {
+          "max": 0.926,
+          "median": 0.76,
+          "min": 0.635,
+          "n": 4
+        },
+        "s3_clone_seconds": {
+          "max": 9.789,
+          "median": 9.649000000000001,
+          "min": 9.605,
+          "n": 4
+        },
+        "s4_manifest_seconds": {
+          "max": 33.253,
+          "median": 30.891,
+          "min": 29.064,
+          "n": 4
+        },
+        "s5_copy_seconds": {
+          "max": 21.697,
+          "median": 21.5845,
+          "min": 21.526,
+          "n": 4
+        },
+        "s6_verify_seconds": {
+          "max": 43.487,
+          "median": 38.9815,
+          "min": 38.85,
+          "n": 4
+        }
+      },
+      "min": 139.078,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "evidence-flow"
+    },
+    "fm5-evidence-flow-1gib-large-file": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 99.601,
+      "measurement": "FM5",
+      "median": 83.282,
+      "metric": "s_total_seconds",
+      "metrics": {
+        "s1_snapshot_seconds": {
+          "max": 4.654,
+          "median": 4.152,
+          "min": 4.136,
+          "n": 4
+        },
+        "s2_rotate_seconds": {
+          "max": 0.543,
+          "median": 0.47750000000000004,
+          "min": 0.382,
+          "n": 4
+        },
+        "s3_clone_seconds": {
+          "max": 9.688,
+          "median": 9.626,
+          "min": 9.578,
+          "n": 4
+        },
+        "s4_manifest_seconds": {
+          "max": 1.505,
+          "median": 1.4605000000000001,
+          "min": 1.41,
+          "n": 4
+        },
+        "s5_copy_seconds": {
+          "max": 21.75,
+          "median": 21.603,
+          "min": 21.465,
+          "n": 4
+        },
+        "s6_verify_seconds": {
+          "max": 10.767,
+          "median": 10.751999999999999,
+          "min": 10.703,
+          "n": 4
+        }
+      },
+      "min": 82.785,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "evidence-flow"
+    },
+    "fm5-tamper-check-evidence-nfs": {
+      "check_names": [
+        "add_detected",
+        "control_ok",
+        "delete_detected",
+        "flip_one_byte_detected",
+        "log_last_line_removed_detected_with_pin",
+        "log_last_line_removed_not_detected_without_pin",
+        "log_line_removed_detected",
+        "log_rewrite_detected"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "hypothesis",
+      "excluded": 0,
+      "measurement": "FM5",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1（3 回に満たない）",
+      "variant": "tamper-check"
+    }
+  },
+  "reanalysis": {
+    "files": 0,
+    "records_changed": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "records": [
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "manifest_matches_clone",
+          "ok": true
+        },
+        {
+          "name": "integrity_log_valid",
+          "ok": true
+        },
+        {
+          "name": "audit_files_copied",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EvidenceFlow",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "audit": {
+          "audit_guarantee": true,
+          "destination_volume_gib": 10,
+          "format": "xml",
+          "rotate_limit": 0,
+          "rotate_size_mb": 100
+        },
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.72896,
+          "network_throughput_utilization_max_pct": 0.9567898111111109
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": 11.796,
+          "operator_vs_ontap": -78.9,
+          "operator_vs_ontap_rtt": 59.0
+        },
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1,
+      "group": "fm5-evidence-flow-1gib-large-file",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        },
+        {
+          "kind": "ontap-clone",
+          "ref": "<ontap-clone>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "evidence_snapshot_created_at": "2026-11-30T11:32:33Z",
+        "s1_snapshot_seconds": 4.136,
+        "s2_rotate_seconds": 0.382,
+        "s3_clone_seconds": 9.623,
+        "s4_manifest_seconds": 1.505,
+        "s5_copy_seconds": 21.646,
+        "s6_verify_seconds": 10.767,
+        "s_total_seconds": 99.601,
+        "timings_error_ms": 3029.5
+      },
+      "variant": "evidence-flow"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "manifest_matches_clone",
+          "ok": true
+        },
+        {
+          "name": "integrity_log_valid",
+          "ok": true
+        },
+        {
+          "name": "audit_files_copied",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EvidenceFlow",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "audit": {
+          "audit_guarantee": true,
+          "destination_volume_gib": 10,
+          "format": "xml",
+          "rotate_limit": 0,
+          "rotate_size_mb": 100
+        },
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6430933333333334,
+          "network_throughput_utilization_max_pct": 0.4495912111111111
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": 0.0,
+          "operator_vs_ontap": -729.2,
+          "operator_vs_ontap_rtt": 76.6
+        },
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1,
+      "group": "fm5-evidence-flow-1gib-large-file",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        },
+        {
+          "kind": "ontap-clone",
+          "ref": "<ontap-clone>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "evidence_snapshot_created_at": "2026-11-30T11:36:56Z",
+        "s1_snapshot_seconds": 4.654,
+        "s2_rotate_seconds": 0.463,
+        "s3_clone_seconds": 9.578,
+        "s4_manifest_seconds": 1.41,
+        "s5_copy_seconds": 21.56,
+        "s6_verify_seconds": 10.753,
+        "s_total_seconds": 83.597,
+        "timings_error_ms": 3038.3
+      },
+      "variant": "evidence-flow"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "manifest_matches_clone",
+          "ok": true
+        },
+        {
+          "name": "integrity_log_valid",
+          "ok": true
+        },
+        {
+          "name": "audit_files_copied",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EvidenceFlow",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "audit": {
+          "audit_guarantee": true,
+          "destination_volume_gib": 10,
+          "format": "xml",
+          "rotate_limit": 0,
+          "rotate_size_mb": 100
+        },
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.7845333333333333,
+          "network_throughput_utilization_max_pct": 0.4495912111111111
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": -0.001,
+          "operator_vs_ontap": -363.6,
+          "operator_vs_ontap_rtt": 58.4
+        },
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1,
+      "group": "fm5-evidence-flow-1gib-large-file",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        },
+        {
+          "kind": "ontap-clone",
+          "ref": "<ontap-clone>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "evidence_snapshot_created_at": "2026-11-30T11:41:19Z",
+        "s1_snapshot_seconds": 4.15,
+        "s2_rotate_seconds": 0.492,
+        "s3_clone_seconds": 9.688,
+        "s4_manifest_seconds": 1.47,
+        "s5_copy_seconds": 21.75,
+        "s6_verify_seconds": 10.751,
+        "s_total_seconds": 82.967,
+        "timings_error_ms": 3029.2
+      },
+      "variant": "evidence-flow"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "manifest_matches_clone",
+          "ok": true
+        },
+        {
+          "name": "integrity_log_valid",
+          "ok": true
+        },
+        {
+          "name": "audit_files_copied",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EvidenceFlow",
+        "principal": "allowed",
+        "repetition": 4,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "audit": {
+          "audit_guarantee": true,
+          "destination_volume_gib": 10,
+          "format": "xml",
+          "rotate_limit": 0,
+          "rotate_size_mb": 100
+        },
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.7845333333333333,
+          "network_throughput_utilization_max_pct": 0.39290264444444445
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": 0.001,
+          "operator_vs_ontap": -396.1,
+          "operator_vs_ontap_rtt": 57.5
+        },
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1,
+      "group": "fm5-evidence-flow-1gib-large-file",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        },
+        {
+          "kind": "ontap-clone",
+          "ref": "<ontap-clone>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "evidence_snapshot_created_at": "2026-11-30T11:45:42Z",
+        "s1_snapshot_seconds": 4.154,
+        "s2_rotate_seconds": 0.543,
+        "s3_clone_seconds": 9.629,
+        "s4_manifest_seconds": 1.451,
+        "s5_copy_seconds": 21.465,
+        "s6_verify_seconds": 10.703,
+        "s_total_seconds": 82.785,
+        "timings_error_ms": 3028.8
+      },
+      "variant": "evidence-flow"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "manifest_matches_clone",
+          "ok": true
+        },
+        {
+          "name": "integrity_log_valid",
+          "ok": true
+        },
+        {
+          "name": "audit_files_copied",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EvidenceFlow",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "audit": {
+          "audit_guarantee": true,
+          "destination_volume_gib": 10,
+          "format": "xml",
+          "rotate_limit": 0,
+          "rotate_size_mb": 100
+        },
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.7845333333333333,
+          "network_throughput_utilization_max_pct": 0.39290264444444445
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": 0.001,
+          "operator_vs_ontap": -275.4,
+          "operator_vs_ontap_rtt": 59.0
+        },
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.2,
+      "group": "fm5-evidence-flow-10gib-large-file",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        },
+        {
+          "kind": "ontap-clone",
+          "ref": "<ontap-clone>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "evidence_snapshot_created_at": "2026-11-30T11:50:05Z",
+        "s1_snapshot_seconds": 4.154,
+        "s2_rotate_seconds": 0.635,
+        "s3_clone_seconds": 9.789,
+        "s4_manifest_seconds": 33.253,
+        "s5_copy_seconds": 21.584,
+        "s6_verify_seconds": 43.487,
+        "s_total_seconds": 148.655,
+        "timings_error_ms": 3029.5
+      },
+      "variant": "evidence-flow"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "manifest_matches_clone",
+          "ok": true
+        },
+        {
+          "name": "integrity_log_valid",
+          "ok": true
+        },
+        {
+          "name": "audit_files_copied",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EvidenceFlow",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "audit": {
+          "audit_guarantee": true,
+          "destination_volume_gib": 10,
+          "format": "xml",
+          "rotate_limit": 0,
+          "rotate_size_mb": 100
+        },
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.7034666666666667,
+          "network_throughput_utilization_max_pct": 0.31524973333333334
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": 0.0,
+          "operator_vs_ontap": -917.9,
+          "operator_vs_ontap_rtt": 62.7
+        },
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.2,
+      "group": "fm5-evidence-flow-10gib-large-file",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        },
+        {
+          "kind": "ontap-clone",
+          "ref": "<ontap-clone>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "evidence_snapshot_created_at": "2026-11-30T11:55:33Z",
+        "s1_snapshot_seconds": 4.149,
+        "s2_rotate_seconds": 0.687,
+        "s3_clone_seconds": 9.605,
+        "s4_manifest_seconds": 31.516,
+        "s5_copy_seconds": 21.585,
+        "s6_verify_seconds": 38.877,
+        "s_total_seconds": 139.078,
+        "timings_error_ms": 3031.3
+      },
+      "variant": "evidence-flow"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "manifest_matches_clone",
+          "ok": true
+        },
+        {
+          "name": "integrity_log_valid",
+          "ok": true
+        },
+        {
+          "name": "audit_files_copied",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EvidenceFlow",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "audit": {
+          "audit_guarantee": true,
+          "destination_volume_gib": 10,
+          "format": "xml",
+          "rotate_limit": 0,
+          "rotate_size_mb": 100
+        },
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.49306666666666676,
+          "network_throughput_utilization_max_pct": 0.31524973333333334
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": -0.001,
+          "operator_vs_ontap": -34.8,
+          "operator_vs_ontap_rtt": 56.4
+        },
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.2,
+      "group": "fm5-evidence-flow-10gib-large-file",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        },
+        {
+          "kind": "ontap-clone",
+          "ref": "<ontap-clone>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "evidence_snapshot_created_at": "2026-11-30T12:00:53Z",
+        "s1_snapshot_seconds": 4.149,
+        "s2_rotate_seconds": 0.833,
+        "s3_clone_seconds": 9.654,
+        "s4_manifest_seconds": 30.266,
+        "s5_copy_seconds": 21.697,
+        "s6_verify_seconds": 38.85,
+        "s_total_seconds": 139.545,
+        "timings_error_ms": 3028.2
+      },
+      "variant": "evidence-flow"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "manifest_matches_clone",
+          "ok": true
+        },
+        {
+          "name": "integrity_log_valid",
+          "ok": true
+        },
+        {
+          "name": "audit_files_copied",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EvidenceFlow",
+        "principal": "allowed",
+        "repetition": 4,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "audit": {
+          "audit_guarantee": true,
+          "destination_volume_gib": 10,
+          "format": "xml",
+          "rotate_limit": 0,
+          "rotate_size_mb": 100
+        },
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9955200000000001,
+          "network_throughput_utilization_max_pct": 0.32211455555555557
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": -0.001,
+          "operator_vs_ontap": -864.5,
+          "operator_vs_ontap_rtt": 58.9
+        },
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.2,
+      "group": "fm5-evidence-flow-10gib-large-file",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        },
+        {
+          "kind": "ontap-clone",
+          "ref": "<ontap-clone>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "evidence_snapshot_created_at": "2026-11-30T12:06:12Z",
+        "s1_snapshot_seconds": 4.151,
+        "s2_rotate_seconds": 0.926,
+        "s3_clone_seconds": 9.644,
+        "s4_manifest_seconds": 29.064,
+        "s5_copy_seconds": 21.526,
+        "s6_verify_seconds": 39.086,
+        "s_total_seconds": 139.632,
+        "timings_error_ms": 3029.4
+      },
+      "variant": "evidence-flow"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "manifest_matches_clone",
+          "ok": true
+        },
+        {
+          "name": "integrity_log_valid",
+          "ok": true
+        },
+        {
+          "name": "audit_files_copied",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 2,
+        "operation": "EvidenceFlow",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch",
+        "size_gib": 100
+      },
+      "environment": {
+        "audit": {
+          "audit_guarantee": true,
+          "destination_volume_gib": 10,
+          "format": "xml",
+          "rotate_limit": 0,
+          "rotate_size_mb": 100
+        },
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.2715200000000002,
+          "network_throughput_utilization_max_pct": 0.4435776333333333
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": 0.0,
+          "operator_vs_ontap": -320.6,
+          "operator_vs_ontap_rtt": 61.3
+        },
+        "data_shape": {
+          "file_count": 100,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 1.0,
+      "group": "fm5-evidence-flow-100gib-large-file",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        },
+        {
+          "kind": "ontap-clone",
+          "ref": "<ontap-clone>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "evidence_snapshot_created_at": "2026-11-30T12:51:02Z",
+        "s1_snapshot_seconds": 4.161,
+        "s2_rotate_seconds": 2.657,
+        "s3_clone_seconds": 9.7,
+        "s4_manifest_seconds": 342.002,
+        "s5_copy_seconds": 21.706,
+        "s6_verify_seconds": 351.639,
+        "s_total_seconds": 766.928,
+        "timings_error_ms": 3030.7
+      },
+      "variant": "evidence-flow"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "manifest_matches_clone",
+          "ok": true
+        },
+        {
+          "name": "integrity_log_valid",
+          "ok": true
+        },
+        {
+          "name": "audit_files_copied",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 2,
+        "operation": "EvidenceFlow",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch",
+        "size_gib": 100
+      },
+      "environment": {
+        "audit": {
+          "audit_guarantee": true,
+          "destination_volume_gib": 10,
+          "format": "xml",
+          "rotate_limit": 0,
+          "rotate_size_mb": 100
+        },
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.1916266666666666,
+          "network_throughput_utilization_max_pct": 0.7150181444444443
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": -0.001,
+          "operator_vs_ontap": -317.1,
+          "operator_vs_ontap_rtt": 57.6
+        },
+        "data_shape": {
+          "file_count": 100,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 1.0,
+      "group": "fm5-evidence-flow-100gib-large-file",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        },
+        {
+          "kind": "ontap-clone",
+          "ref": "<ontap-clone>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "evidence_snapshot_created_at": "2026-11-30T13:07:49Z",
+        "s1_snapshot_seconds": 4.152,
+        "s2_rotate_seconds": 3.324,
+        "s3_clone_seconds": 9.649,
+        "s4_manifest_seconds": 343.152,
+        "s5_copy_seconds": 21.781,
+        "s6_verify_seconds": 351.44,
+        "s_total_seconds": 767.7,
+        "timings_error_ms": 3028.8
+      },
+      "variant": "evidence-flow"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "add_detected",
+          "ok": true
+        },
+        {
+          "name": "delete_detected",
+          "ok": true
+        },
+        {
+          "name": "flip_one_byte_detected",
+          "ok": true
+        },
+        {
+          "name": "log_last_line_removed_detected_with_pin",
+          "ok": true
+        },
+        {
+          "name": "log_line_removed_detected",
+          "ok": true
+        },
+        {
+          "name": "log_rewrite_detected",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "TamperCheck",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "nfs"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm5-tamper-check-evidence-nfs",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "tamper-check"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "parent_snapshot_delete_refused",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 10,
+        "operation": "SnapshotDelete",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm5-clone-snapshot-hold-parent-rest",
+      "measurement": "FM5",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "clone-snapshot-hold"
+    }
+  ],
+  "schema_version": "1",
+  "source_index_sha256": "bc2b0eb712988f3a9c7c13e18b6789c51f287f85ca8dc2c6d931f5323a735ca9"
+}

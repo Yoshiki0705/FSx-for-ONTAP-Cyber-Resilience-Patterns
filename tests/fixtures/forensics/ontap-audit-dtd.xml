@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!DOCTYPE Events [
+  <!ENTITY a "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA">
+  <!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">
+]>
+<Events><Event><System><EventID>4656</EventID></System><EventData><Data Name="ObjectName">&b;</Data></EventData></Event></Events>

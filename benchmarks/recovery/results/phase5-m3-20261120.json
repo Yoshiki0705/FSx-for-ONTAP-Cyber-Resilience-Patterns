@@ -1,0 +1,1688 @@
+{
+  "extra_groups": {},
+  "extra_points": [],
+  "groups": {
+    "m3-backup-create-10gib-large-file-aws-backup": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 481.2,
+      "measurement": "M3",
+      "median": 481.2,
+      "metric": "backup_create_seconds",
+      "metrics": {},
+      "min": 481.2,
+      "n": 2,
+      "n_attempted": 2,
+      "n_ok": 2,
+      "tier_note": "n=2、再現未確認",
+      "variant": "backup-create"
+    },
+    "m3-backup-create-1gib-large-file-aws-backup": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 241.4,
+      "measurement": "M3",
+      "median": 241.4,
+      "metric": "backup_create_seconds",
+      "metrics": {},
+      "min": 241.4,
+      "n": 1,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "tier_note": "n=1、再現未確認",
+      "variant": "backup-create"
+    },
+    "m3-backup-create-50gib-large-file-aws-backup": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 481.9,
+      "measurement": "M3",
+      "median": 481.5,
+      "metric": "backup_create_seconds",
+      "metrics": {},
+      "min": 481.1,
+      "n": 2,
+      "n_attempted": 2,
+      "n_ok": 2,
+      "tier_note": "n=2、再現未確認",
+      "variant": "backup-create"
+    },
+    "m3-restore-testing-10gib-large-file-aws-backup": {
+      "evidence_tier": "hypothesis",
+      "excluded": 0,
+      "max": 497.2,
+      "measurement": "M3",
+      "median": 496.1,
+      "metric": "restore_job_seconds",
+      "metrics": {
+        "delete_after_completion_seconds": {
+          "max": 4396.7,
+          "median": 4392.2,
+          "min": 4382.6,
+          "n": 4
+        },
+        "start_wait_seconds": {
+          "max": 1564.4,
+          "median": 1047.5,
+          "min": 458.9,
+          "n": 4
+        }
+      },
+      "min": 496.0,
+      "n": 4,
+      "n_attempted": 5,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "restore-testing"
+    },
+    "m3-restore-testing-1gib-large-file-aws-backup": {
+      "evidence_tier": "hypothesis",
+      "excluded": 0,
+      "max": 497.2,
+      "measurement": "M3",
+      "median": 496.1,
+      "metric": "restore_job_seconds",
+      "metrics": {
+        "delete_after_completion_seconds": {
+          "max": 4387.5,
+          "median": 4379.7,
+          "min": 4373.9,
+          "n": 4
+        },
+        "start_wait_seconds": {
+          "max": 2312.9,
+          "median": 808.9,
+          "min": 594.2,
+          "n": 4
+        }
+      },
+      "min": 496.1,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "restore-testing"
+    },
+    "m3-restore-testing-50gib-large-file-aws-backup": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 977.3,
+      "measurement": "M3",
+      "median": 977.25,
+      "metric": "restore_job_seconds",
+      "metrics": {
+        "delete_after_completion_seconds": {
+          "max": 4505.1,
+          "median": 4503.0,
+          "min": 4486.9,
+          "n": 4
+        },
+        "start_wait_seconds": {
+          "max": 2094.0,
+          "median": 1984.65,
+          "min": 1324.9,
+          "n": 4
+        }
+      },
+      "min": 976.2,
+      "n": 4,
+      "n_attempted": 6,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "restore-testing"
+    }
+  },
+  "records": [
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 1,
+        "order": 1,
+        "repetition": 1,
+        "route": "aws-backup",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 5.708586666666666,
+          "network_throughput_utilization_max_pct": 0.4568225111111111
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0761,
+      "group": "m3-backup-create-1gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 241.4,
+        "timings_error_ms": 1000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 2,
+        "repetition": 1,
+        "route": "aws-backup",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6475733333333333,
+          "network_throughput_utilization_max_pct": 0.47631305555555553
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 1.82,
+      "group": "m3-restore-testing-1gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4373.9,
+        "restore_job_seconds": 496.1,
+        "start_wait_seconds": 594.2,
+        "t_auto_deleted_seen_at": "2026-11-22T00:21:04Z",
+        "t_job_completed_at": "2026-11-21T23:08:10Z",
+        "t_job_created_at": "2026-11-21T22:59:54Z",
+        "t_plan_created_at": "2026-11-21T22:39:01Z",
+        "t_scheduled_at": "2026-11-21T22:50:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 3,
+        "repetition": 2,
+        "route": "aws-backup",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6369266666666666,
+          "network_throughput_utilization_max_pct": 0.33739542222222224
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 1.82,
+      "group": "m3-restore-testing-1gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4383.2,
+        "restore_job_seconds": 496.1,
+        "start_wait_seconds": 871.8,
+        "t_auto_deleted_seen_at": "2026-11-22T02:07:51Z",
+        "t_job_completed_at": "2026-11-22T00:54:47Z",
+        "t_job_created_at": "2026-11-22T00:46:31Z",
+        "t_plan_created_at": "2026-11-22T00:21:04Z",
+        "t_scheduled_at": "2026-11-22T00:32:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 4,
+        "repetition": 3,
+        "route": "aws-backup",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.70544,
+          "network_throughput_utilization_max_pct": 0.47454465555555553
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 1.82,
+      "group": "m3-restore-testing-1gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4376.2,
+        "restore_job_seconds": 496.1,
+        "start_wait_seconds": 746.0,
+        "t_auto_deleted_seen_at": "2026-11-22T03:51:38Z",
+        "t_job_completed_at": "2026-11-22T02:38:42Z",
+        "t_job_created_at": "2026-11-22T02:30:25Z",
+        "t_plan_created_at": "2026-11-22T02:07:51Z",
+        "t_scheduled_at": "2026-11-22T02:18:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 5,
+        "repetition": 4,
+        "route": "aws-backup",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.48869333333333337,
+          "network_throughput_utilization_max_pct": 0.3185760888888889
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 1.82,
+      "group": "m3-restore-testing-1gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4387.5,
+        "restore_job_seconds": 497.2,
+        "start_wait_seconds": 2312.9,
+        "t_auto_deleted_seen_at": "2026-11-22T06:01:57Z",
+        "t_job_completed_at": "2026-11-22T04:48:50Z",
+        "t_job_created_at": "2026-11-22T04:40:32Z",
+        "t_plan_created_at": "2026-11-22T03:51:38Z",
+        "t_scheduled_at": "2026-11-22T04:02:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 1,
+        "order": 1,
+        "repetition": 1,
+        "route": "aws-backup",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5403733333333334,
+          "network_throughput_utilization_max_pct": 0.32188551111111113
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.3293,
+      "group": "m3-backup-create-50gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 481.1,
+        "timings_error_ms": 1000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        },
+        {
+          "name": "restored_volume_quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 2,
+        "order": 2,
+        "repetition": 1,
+        "route": "aws-backup",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5307733333333333,
+          "network_throughput_utilization_max_pct": 0.5015749222222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 2.8,
+      "group": "m3-restore-testing-50gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4486.9,
+        "restore_job_seconds": 977.3,
+        "start_wait_seconds": 1324.9,
+        "t_auto_deleted_seen_at": "2026-12-02T11:49:09Z",
+        "t_job_completed_at": "2026-12-02T10:34:22Z",
+        "t_job_created_at": "2026-12-02T10:18:04Z",
+        "t_plan_created_at": "2026-12-02T09:45:57Z",
+        "t_scheduled_at": "2026-12-02T09:56:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        },
+        {
+          "name": "restored_volume_quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 2,
+        "order": 3,
+        "repetition": 2,
+        "route": "aws-backup",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6015466666666666,
+          "network_throughput_utilization_max_pct": 0.3586626555555555
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 2.8,
+      "group": "m3-restore-testing-50gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4505.1,
+        "restore_job_seconds": 976.2,
+        "start_wait_seconds": 2094.0,
+        "t_auto_deleted_seen_at": "2026-12-02T14:06:15Z",
+        "t_job_completed_at": "2026-12-02T12:51:10Z",
+        "t_job_created_at": "2026-12-02T12:34:53Z",
+        "t_plan_created_at": "2026-12-02T11:49:09Z",
+        "t_scheduled_at": "2026-12-02T12:00:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 1,
+        "order": 1,
+        "repetition": 1,
+        "route": "aws-backup",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.7370666666666666,
+          "network_throughput_utilization_max_pct": 0.4829284
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1015,
+      "group": "m3-backup-create-10gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 481.2,
+        "timings_error_ms": 1000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 2,
+        "repetition": 1,
+        "route": "aws-backup",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.7093866666666666,
+          "network_throughput_utilization_max_pct": 0.6514299777777778
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 2.0,
+      "group": "m3-restore-testing-10gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4394.4,
+        "restore_job_seconds": 496.1,
+        "start_wait_seconds": 1564.4,
+        "t_auto_deleted_seen_at": "2026-11-28T14:06:34Z",
+        "t_job_completed_at": "2026-11-28T12:53:20Z",
+        "t_job_created_at": "2026-11-28T12:45:04Z",
+        "t_plan_created_at": "2026-11-28T12:08:17Z",
+        "t_scheduled_at": "2026-11-28T12:19:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 3,
+        "repetition": 2,
+        "route": "aws-backup",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.519893333333333,
+          "network_throughput_utilization_max_pct": 0.7589498333333333
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 2.0,
+      "group": "m3-restore-testing-10gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4390.0,
+        "restore_job_seconds": 496.0,
+        "start_wait_seconds": 836.0,
+        "t_auto_deleted_seen_at": "2026-11-28T15:52:21Z",
+        "t_job_completed_at": "2026-11-28T14:39:12Z",
+        "t_job_created_at": "2026-11-28T14:30:55Z",
+        "t_plan_created_at": "2026-11-28T14:06:35Z",
+        "t_scheduled_at": "2026-11-28T14:17:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 6,
+        "repetition": 3,
+        "route": "aws-backup",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5681066666666666,
+          "network_throughput_utilization_max_pct": 0.45351328888888887
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 2.0,
+      "group": "m3-restore-testing-10gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4382.6,
+        "restore_job_seconds": 497.2,
+        "start_wait_seconds": 458.9,
+        "t_auto_deleted_seen_at": "2026-11-29T12:12:58Z",
+        "t_job_completed_at": "2026-11-29T10:59:56Z",
+        "t_job_created_at": "2026-11-29T10:51:38Z",
+        "t_plan_created_at": "2026-11-29T10:33:11Z",
+        "t_scheduled_at": "2026-11-29T10:44:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": false
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 7,
+        "repetition": 4,
+        "route": "aws-backup",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.8170133333333333,
+          "network_throughput_utilization_max_pct": 0.5449973777777778
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "error_code": "no-job",
+      "error_source": "script",
+      "estimated_cost_usd": 0.0,
+      "group": "m3-restore-testing-10gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "error",
+      "timings": {},
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 1,
+        "order": 1,
+        "repetition": 1,
+        "route": "aws-backup",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.8941866666666666,
+          "network_throughput_utilization_max_pct": 2.0621386999999998
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.1006,
+      "group": "m3-backup-create-10gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 481.2,
+        "timings_error_ms": 1000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 1,
+        "order": 2,
+        "repetition": 1,
+        "route": "aws-backup",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.0351466666666667,
+          "network_throughput_utilization_max_pct": 0.44226425555555554
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 2.0,
+      "group": "m3-restore-testing-10gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4396.7,
+        "restore_job_seconds": 496.1,
+        "start_wait_seconds": 1259.0,
+        "t_auto_deleted_seen_at": "2026-11-29T17:51:31Z",
+        "t_job_completed_at": "2026-11-29T16:38:15Z",
+        "t_job_created_at": "2026-11-29T16:29:59Z",
+        "t_plan_created_at": "2026-11-29T15:58:43Z",
+        "t_scheduled_at": "2026-11-29T16:09:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "backup_job_completed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 1,
+        "order": 1,
+        "repetition": 1,
+        "route": "aws-backup",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9138133333333333,
+          "network_throughput_utilization_max_pct": 0.45680645555555555
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.369,
+      "group": "m3-backup-create-50gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "backup_create_seconds": 481.9,
+        "timings_error_ms": 1000.0
+      },
+      "variant": "backup-create"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        },
+        {
+          "name": "restored_volume_quick_check",
+          "ok": false
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": false
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 2,
+        "repetition": 1,
+        "route": "aws-backup",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9262400000000001,
+          "network_throughput_utilization_max_pct": 0.9640232555555555
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "error_code": "content-check-failed",
+      "error_source": "script",
+      "estimated_cost_usd": 2.8,
+      "group": "m3-restore-testing-50gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "error",
+      "timings": {
+        "delete_after_completion_seconds": 4490.5,
+        "restore_job_seconds": 976.1,
+        "start_wait_seconds": 714.0,
+        "t_auto_deleted_seen_at": "2026-12-01T04:01:00Z",
+        "t_job_completed_at": "2026-12-01T02:46:10Z",
+        "t_job_created_at": "2026-12-01T02:29:54Z",
+        "t_plan_created_at": "2026-12-01T02:07:11Z",
+        "t_scheduled_at": "2026-12-01T02:18:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        },
+        {
+          "name": "restored_volume_quick_check",
+          "ok": false
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": false
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 3,
+        "repetition": 2,
+        "route": "aws-backup",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.52208,
+          "network_throughput_utilization_max_pct": 0.3870740555555556
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "error_code": "content-check-failed",
+      "error_source": "script",
+      "estimated_cost_usd": 2.8,
+      "group": "m3-restore-testing-50gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "error",
+      "timings": {
+        "delete_after_completion_seconds": 4506.7,
+        "restore_job_seconds": 977.2,
+        "start_wait_seconds": 481.2,
+        "t_auto_deleted_seen_at": "2026-12-01T05:51:25Z",
+        "t_job_completed_at": "2026-12-01T04:36:18Z",
+        "t_job_created_at": "2026-12-01T04:20:01Z",
+        "t_plan_created_at": "2026-12-01T04:01:00Z",
+        "t_scheduled_at": "2026-12-01T04:12:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        },
+        {
+          "name": "restored_volume_quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 4,
+        "repetition": 3,
+        "route": "aws-backup",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.7739199999999999,
+          "network_throughput_utilization_max_pct": 0.9863694888888889
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 2.8,
+      "group": "m3-restore-testing-50gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4501.1,
+        "restore_job_seconds": 977.2,
+        "start_wait_seconds": 1880.0,
+        "t_auto_deleted_seen_at": "2026-12-01T17:44:38Z",
+        "t_job_completed_at": "2026-12-01T16:29:37Z",
+        "t_job_created_at": "2026-12-01T16:13:20Z",
+        "t_plan_created_at": "2026-12-01T15:31:35Z",
+        "t_scheduled_at": "2026-12-01T15:42:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "restore_job_completed",
+          "ok": true
+        },
+        {
+          "name": "restored_volume_quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 5,
+        "repetition": 4,
+        "route": "aws-backup",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6760533333333334,
+          "network_throughput_utilization_max_pct": 0.3824857888888889
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 2.8,
+      "group": "m3-restore-testing-50gib-large-file-aws-backup",
+      "measurement": "M3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "restore-testing-plan",
+          "ref": "<restore-testing-plan>"
+        },
+        {
+          "kind": "recovery-point",
+          "ref": "<recovery-point>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "delete_after_completion_seconds": 4504.9,
+        "restore_job_seconds": 977.3,
+        "start_wait_seconds": 2089.3,
+        "t_auto_deleted_seen_at": "2026-12-01T20:01:11Z",
+        "t_job_completed_at": "2026-12-01T18:46:06Z",
+        "t_job_created_at": "2026-12-01T18:29:49Z",
+        "t_plan_created_at": "2026-12-01T17:44:38Z",
+        "t_scheduled_at": "2026-12-01T17:55:00Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "restore-testing"
+    }
+  ],
+  "schema_version": "1",
+  "source_index_sha256": "539161dceb5aa2f63e89a180ecb9f92134e33976fb710e82483577db3c413826"
+}

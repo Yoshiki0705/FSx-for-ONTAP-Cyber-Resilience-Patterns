@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Run_Record",
+  "description": "One measurement run. Evidence tier is not stored here: the aggregation decides it from n, the control and the checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "measurement_id", "run_id", "measurement", "variant", "purpose",
+    "started_at", "ended_at", "environment", "config", "timings", "result", "error",
+    "checks", "resources", "estimated_cost_usd", "caveats", "variance"
+  ],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "measurement_id": {"type": "string", "pattern": "^(?:p5-m|p6-fm)[1-6]-[0-9]{8}$"},
+    "run_id": {"type": "string", "pattern": "^(?:p5-m|p6-fm)[1-6]-[0-9]{8}-[a-z0-9-]+$"},
+    "measurement": {"enum": ["M1", "M2", "M3", "M4", "M5", "M6", "FM1", "FM2", "FM3", "FM4", "FM5", "FM6"]},
+    "variant": {
+      "enum": [
+        "volume-snapshot-restore", "restore-file", "snapshot-dir-copy", "flexclone-create",
+        "backup-restore", "backup-create", "restore-testing", "reattach", "reattach-and-restore",
+        "bump-and-reattach", "same-svm", "two-svm", "cross-fs", "lag-24h", "lag-24h-cross-fs", "force-restore",
+        "freshness-probe", "capability-probe",
+        "ap-probe", "ap-cloudtrail-delivery", "nfs-audit-v3", "nfs-audit-v41", "smb-audit-clock",
+        "mgmt-audit-change", "mgmt-audit-read", "fsx-api-change", "ems-diff", "login-probe",
+        "capability-noop-patch", "clock-offset", "clock-pair", "evidence-flow", "tamper-check",
+        "clone-snapshot-hold", "kev-drill", "integrity-pin"
+      ]
+    },
+    "purpose": {"enum": ["new-condition", "baseline-variance", "capability-probe"]},
+    "started_at": {"$ref": "#/$defs/utc"},
+    "ended_at": {"$ref": "#/$defs/utc"},
+    "environment": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "ontap_version", "region", "fs_generation", "fs_deployment", "throughput_capacity_mbps",
+        "ssd_capacity_gib", "ssd_used_gib_before", "recovery_queue_used_gib_before",
+        "client_instance_type", "client_baseline_gbps", "data_shape", "storage_efficiency",
+        "test_volume", "background_load", "clock_offsets_ms", "script_git_sha",
+        "aws_cli_version", "boto3_version"
+      ],
+      "properties": {
+        "ontap_version": {"type": "string"},
+        "region": {"type": "string"},
+        "fs_generation": {"type": "integer", "minimum": 1},
+        "fs_deployment": {"type": "string"},
+        "throughput_capacity_mbps": {"type": "number", "exclusiveMinimum": 0},
+        "ssd_capacity_gib": {"type": "number", "exclusiveMinimum": 0},
+        "ssd_used_gib_before": {"type": "number", "minimum": 0},
+        "recovery_queue_used_gib_before": {"type": "number", "minimum": 0},
+        "client_instance_type": {"type": "string"},
+        "client_baseline_gbps": {"type": "number", "exclusiveMinimum": 0},
+        "data_shape": {
+          "type": "object",
+          "required": ["profile"],
+          "properties": {
+            "profile": {"enum": ["large-file", "small-file", "none"]},
+            "file_size_mib": {"type": "number", "exclusiveMinimum": 0},
+            "file_count": {"type": "integer", "minimum": 0},
+            "incompressible": {"type": "boolean"}
+          }
+        },
+        "storage_efficiency": {
+          "type": "object",
+          "required": ["compression", "dedupe"],
+          "properties": {"compression": {"type": "boolean"}, "dedupe": {"type": "boolean"}}
+        },
+        "test_volume": {
+          "type": "object",
+          "required": ["snapshot_policy", "autosize", "tiering_policy"],
+          "properties": {
+            "snapshot_policy": {"type": "string"},
+            "autosize": {"type": "boolean"},
+            "tiering_policy": {"type": "string"}
+          }
+        },
+        "background_load": {
+          "type": "object",
+          "required": ["file_server_disk_throughput_utilization_max_pct", "network_throughput_utilization_max_pct"],
+          "properties": {
+            "file_server_disk_throughput_utilization_max_pct": {"type": "number", "minimum": 0},
+            "network_throughput_utilization_max_pct": {"type": "number", "minimum": 0}
+          }
+        },
+        "client_io_mbps_15min": {"type": "number", "minimum": 0},
+        "weekly_maintenance_window": {"type": "string"},
+        "daily_backup_window": {"type": "string"},
+        "clock_offsets_ms": {
+          "type": "object",
+          "additionalProperties": {"type": "number"}
+        },
+        "script_git_sha": {"type": "string"},
+        "aws_cli_version": {"type": "string"},
+        "boto3_version": {"type": "string"}
+      }
+    },
+    "config": {
+      "type": "object",
+      "required": ["route"],
+      "additionalProperties": true,
+      "properties": {
+        "size_gib": {"type": "number", "exclusiveMinimum": 0},
+        "route": {"enum": ["rest-patch", "cli-passthrough", "ssh-cli", "fsx-api", "aws-backup", "cloudformation", "cloudwatch", "s3-access-point", "nfs", "cloudtrail-read", "ontap-audit-file"]},
+        "order": {"type": "integer", "minimum": 1},
+        "cold": {"type": "boolean"},
+        "repetition": {"type": "integer", "minimum": 1},
+        "of": {"type": "integer", "minimum": 1},
+        "plan_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "timings": {
+      "type": "object",
+      "description": "An interval that was not measured has no key. Zero is never a placeholder.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9_]+_seconds$": {"type": "number", "minimum": 0},
+        "^[a-z0-9_]+_at$": {"$ref": "#/$defs/utc"},
+        "^[a-z0-9_]+_clock_pair$": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"enum": ["operator", "client", "ontap"]}
+        },
+        "^timings_error_ms$": {"type": "number", "minimum": 0}
+      }
+    },
+    "result": {"enum": ["ok", "error", "timeout"]},
+    "error": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code"],
+          "properties": {
+            "code": {"type": "string"},
+            "source": {"enum": ["ontap", "aws", "script"]},
+            "message": {"type": "string"}
+          }
+        }
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "ok"],
+        "properties": {"name": {"type": "string"}, "ok": {"type": "boolean"}}
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "ref"],
+        "properties": {"kind": {"type": "string"}, "ref": {"type": "string"}}
+      }
+    },
+    "estimated_cost_usd": {"type": "number", "minimum": 0},
+    "caveats": {"type": "array", "items": {"type": "string"}},
+    "excluded_reason": {"type": "string"},
+    "control": {"type": "boolean", "description": "A control that had to succeed in the same session did succeed."},
+    "variance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group"],
+      "properties": {
+        "group": {"type": "string", "pattern": "^f?m[1-6]-[a-z0-9-]+$"},
+        "n": {"type": "integer", "minimum": 0},
+        "min": {"type": "number"},
+        "median": {"type": "number"},
+        "max": {"type": "number"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"result": {"const": "ok"}}, "required": ["result"]},
+      "then": {"properties": {"checks": {"minItems": 1, "items": {"properties": {"ok": {"const": true}}}}}}
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {"const": "ok"},
+          "variant": {
+            "enum": [
+              "volume-snapshot-restore", "restore-file", "snapshot-dir-copy", "backup-restore",
+              "reattach", "reattach-and-restore", "bump-and-reattach"
+            ]
+          }
+        },
+        "required": ["result", "variant"]
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "contains": {
+              "type": "object",
+              "properties": {"name": {"const": "full_sha256_manifest"}, "ok": {"const": true}},
+              "required": ["name", "ok"]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"}
+  }
+}

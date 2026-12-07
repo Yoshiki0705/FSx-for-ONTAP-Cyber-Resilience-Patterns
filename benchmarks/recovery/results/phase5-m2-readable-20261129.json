@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "m2-readable-1gib-large-file": {
+      "data_gib": 1,
+      "evidence_tier": "verified",
+      "max": 341.55,
+      "measurement": "M2",
+      "median": 316.065,
+      "metric": "request_to_first_read_seconds",
+      "metrics": {
+        "created_seen_to_first_read_seconds": {
+          "max": -10.28,
+          "median": -12.870000000000001,
+          "min": -15.12,
+          "n": 4
+        },
+        "full_check_seconds": {
+          "max": 1.15,
+          "median": 1.11,
+          "min": 1.1,
+          "n": 4
+        },
+        "request_to_created_seen_seconds": {
+          "max": 356.67,
+          "median": 328.765,
+          "min": 301.87,
+          "n": 4
+        },
+        "request_to_quick_ok_seconds": {
+          "max": 341.62,
+          "median": 316.14,
+          "min": 291.32,
+          "n": 4
+        }
+      },
+      "min": 291.25,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "readable"
+    }
+  },
+  "schema_version": "1",
+  "source": "m2-readable"
+}
