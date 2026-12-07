@@ -144,6 +144,23 @@ class TestVolumeOperations:
         assert body["clone"]["is_flexclone"] is True
         assert body["clone"]["parent_snapshot"]["uuid"] == "snap-uuid-1"
 
+    def test_create_clone_with_snapshot_name(self, client):
+        """The parent snapshot can be named; ONTAP REST accepts ``parent_snapshot.name``."""
+        mock_response = MagicMock()
+        mock_response.status = 201
+        mock_response.data = json.dumps({"name": "forensic-clone"}).encode()
+        client._http.request = MagicMock(return_value=mock_response)
+
+        client.create_clone(
+            svm_uuid="svm-uuid-1",
+            parent_volume_uuid="vol-uuid-1",
+            clone_name="forensic-clone",
+            snapshot_name="forensic-2026-06-25T10:30:00Z",
+        )
+
+        body = json.loads(client._http.request.call_args[1]["body"])
+        assert body["clone"]["parent_snapshot"] == {"name": "forensic-2026-06-25T10:30:00Z"}
+
 
 class TestArpOperations:
     """Tests for ARP (Autonomous Ransomware Protection) operations."""

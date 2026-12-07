@@ -343,7 +343,7 @@ class TestStepFunctionsAslValidation:
         states = quarantine_asl["States"]
         data = {"detail": {"timestamp": "t", "volumeId": "v", "svmId": "s", "severity": "HIGH"}}
         task_results = {
-            "CreateForensicSnapshot": {"Snapshot": {"SnapshotId": "snap"}},
+            "CreateForensicSnapshot": {"Snapshot": {"Name": "forensic-t", "SnapshotId": "snap"}},
             "RestrictExportPolicy": {"status": "ok"},
             "SendAlert": {"MessageId": "m"},
             "WaitForApproval": {"approved": approved},

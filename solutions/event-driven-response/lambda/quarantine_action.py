@@ -176,14 +176,18 @@ def _create_forensic_clone(client: Any, event: dict[str, Any]) -> dict[str, Any]
     Args:
         client: ONTAP API client.
         event: Must contain 'volumeId' (parent volume UUID) and 'svmUuid'.
-               Optionally 'snapshotUuid' for point-in-time clone.
+               Optionally 'snapshotName' (the name given to the FSx snapshot,
+               also its ONTAP snapshot name) or 'snapshotUuid' to clone from a
+               point-in-time snapshot. 'snapshotName' is preferred: it is known
+               when the snapshot is requested, while the ONTAP UUID is not.
 
     Returns:
         Clone creation result.
     """
     volume_uuid = event.get("volumeUuid") or event.get("volumeId", "")
     svm_uuid = event.get("svmUuid") or event.get("svmId", "")
-    snapshot_uuid = event.get("snapshotUuid", None)
+    snapshot_name = event.get("snapshotName") or None
+    snapshot_uuid = event.get("snapshotUuid") or None
     timestamp_suffix = str(int(time.time()))
     clone_name = f"forensic_clone_{timestamp_suffix}"
 
@@ -194,6 +198,7 @@ def _create_forensic_clone(client: Any, event: dict[str, Any]) -> dict[str, Any]
         parent_volume_uuid=volume_uuid,
         clone_name=clone_name,
         snapshot_uuid=snapshot_uuid,
+        snapshot_name=snapshot_name,
     )
 
     return {
