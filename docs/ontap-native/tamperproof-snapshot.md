@@ -125,7 +125,7 @@ The properties listed in the resource documentation are `Name` (required), `Volu
 | 認証 / Authentication | ONTAP の認証情報（`fsxadmin` など）と管理エンドポイントへの到達性 / ONTAP credentials (such as `fsxadmin`) and reachability to the management endpoint | IAM | IAM（スタックを操作するプリンシパル）/ IAM (the principal operating the stack) |
 | 記録 / Record | ONTAP の管理の監査ログ（[フォレンジック証跡ガイド](../ja/forensics-evidence-guide.md)）/ ONTAP management audit log ([forensics evidence guide](../en/forensics-evidence-guide.md)) | CloudTrail のイベント（AWS の文書に記述あり）/ CloudTrail events (stated in AWS documentation) | CloudTrail のイベント（AWS の文書に記述あり）/ CloudTrail events (stated in AWS documentation) |
 | ロック期限の項目 / Lock expiry field | `snaplock_expiry_time`、`-snaplock-expiry-time` | `OntapConfiguration.SnaplockExpiryTime` | プロパティの一覧に項目なし / no field in the property list |
-| このリポジトリでの実行 / Run in this repository | 手順を記載（このセッションでは未実行）/ steps documented above, not run in this change | 測っていない / not measured | 測っていない / not measured |
+| このリポジトリでの実行 / Run in this repository | 上に手順を記載。この追記のために実行してはいない / steps documented above; not run for this addition | 測っていない / not measured | 測っていない / not measured |
 
 選び方は次のとおり。
 How to choose:
