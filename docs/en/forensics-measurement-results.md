@@ -314,7 +314,7 @@ The correlation window was defined as "the maximum absolute difference measured 
 | NFS write: ONTAP file-access audit log and file mtime | 40 | 0.0097 | 0.0010 | 0.0107 | Evening and morning combined. Not an upper bound |
 | FSx tag change: call time and CloudTrail eventTime | 40 | 0.69 | 2.000 | 2.69 | Evening and morning combined. Call times at 1-second resolution. Not an upper bound |
 | FSx tag change (4 runs of FM3) | 4 | 0.5 | 2.0 | Formula only | n is below 20, so no value is given |
-| Management `PATCH` and the management audit log, and Snapshot creation and its creation time (each pair) | 40 each | No value written | Includes a source with 1-second steps | No value written | 20 operations in the evening and 20 in the morning. The signed differences ranged from -2.02<!-- p6:fm4-clock-pair-mgmt-patch-mgmt-audit-evening:min --> to -1.00<!-- p6:fm4-clock-pair-snapshot-snapshot-morning:max --> seconds. They are differences from the middle of the call interval, include truncation of the 1-second source and the call duration, and are a different quantity from the difference between the two sources. The reason the value was not written is not recorded |
+| Management `PATCH` and the management audit log, and Snapshot creation and its creation time (each pair) | 40 each | No value written | Includes a source with 1-second steps | No value written | 20 operations in the evening and 20 in the morning. The signed differences ranged from -2.02<!-- p6:fm4-clock-pair-mgmt-patch-mgmt-audit-evening:min --> to -1.00<!-- p6:fm4-clock-pair-snapshot-snapshot-morning:max --> seconds. They are differences from the middle of the call interval, include truncation of the 1-second source and the call duration, and are a different quantity from the difference between the two sources. The value is not written because the differences of this pair are from the middle of the call interval, not between the two sources |
 
 The window is a measured value for this environment (one verification file system, one client). In other environments, measure it again by the same procedure. When several candidates remain inside the window, do not choose one; list the candidates.
 
@@ -384,22 +384,22 @@ The call and its time went into a record in which tampering can be detected. The
 
 ## What was not measured
 
-The items below are not included in the measurements of this document, or have fewer than three runs. The reason is the scope of approval, the environment, cost or irreversibility.
+The items below are not included in the measurements of this document, or have fewer than three runs. Each item starts with its reason category (scope of approval, environment, cost, irreversibility, or out of scope). An item without a category is a measurement with fewer than three runs, not reproduced.
 
 | Item | Reason and status |
 |---|---|
 | SMB audit on an SVM joined to Active Directory | A test account would have to be created in a shared Active Directory, which was not within the approval for this environment. SMB records are cited from prior record [6] only |
-| I/O impact of enabling audit (throughput, latency) | Not measured. Measuring it needs a comparison of the same load with and without audit |
-| Other ONTAP versions | 9.19.1P4 only. Prior records use 9.18.1P3D1 and 9.18.1P6. No difference between versions is claimed |
-| Multi-AZ | The verification file system is SINGLE_AZ_1. Measuring it needs another file system |
-| Second-generation file systems | Not provisioned for verification |
-| Configurations with several HA pairs | The verification file system has one HA pair |
+| I/O impact of enabling audit (throughput, latency) | Out of scope: not measured. Measuring it needs a comparison of the same load with and without audit |
+| Other ONTAP versions | Environment: 9.19.1P4 only. Prior records use 9.18.1P3D1 and 9.18.1P6. No difference between versions is claimed |
+| Multi-AZ | Environment: the verification file system is SINGLE_AZ_1. Measuring it needs another file system |
+| Second-generation file systems | Environment: not provisioned for verification |
+| Configurations with several HA pairs | Environment: the verification file system has one HA pair, and no configuration with more was built |
 | A SnapLock audit-log volume, a SnapLock Compliance volume, initializing the Compliance Clock | Irreversible operations that create a period during which nothing can be deleted; not approved. The Compliance Clock was only read, and both nodes returned a time |
 | Snapshot locking (locked Snapshots) | An irreversible operation that prevents deleting the volume until the expiry; not approved. The flow was measured with unlocked Snapshots |
 | S3 Object Lock, AWS Backup Vault Lock | Not run, because nothing can be deleted during the retention period |
 | CloudTrail Lake | Not created. Only unit prices were read from the AWS Price List API (AWSCloudTrail, ap-northeast-1, 2026-11-28). Data events 0.000001 USD per event; ingestion in 3 tiers of 2.5, 1 and 0.5 USD/GB; ingestion with 1-year retention (CloudTrail logs) 0.75 USD/GB; query scan 0.005 USD/GB; extended retention 0.023 USD/GB-month. Not a cost estimate |
 | Enabling audit of management reads | One `PATCH /api/security/audit` with the value just read was refused with HTTP 403 (hypothesis, 1 run). Routes through other roles or AWS Support were not measured |
-| Collecting more than 5,000 CloudTrail data events per run | A plan above the limit was not run |
+| Collecting more than 5,000 CloudTrail data events per run | Out of scope: the plan of this measurement set 5,000 events per run as its limit, and a plan above the limit was not run |
 | Preservation data sizes above 100 GiB, and SSD expansion | 100 GiB was measured twice only. SSD expansion was not within the approval |
 | Creating EMS notification destinations, and the notification history | There were 0 destinations, and reading the history needs a destination to be specified, so its content was not read. Creating a destination was not within the approval |
 | The FM3 `PATCH` with the value just read | One run only, not reproduced (hypothesis). Not repeated because it can rewrite the settings |
@@ -411,7 +411,7 @@ The items below are not included in the measurements of this document, or have f
 | Recording of operations that change the audit configuration (`vserver audit modify`, `disable`) | Whether a refused `PATCH /api/security/audit` remains in the management audit log, and how `audit-policy-change` (an ONTAP default event) records it in the file-access audit, was not looked at. It can be checked once with the same procedure |
 | How long ONTAP keeps the management audit log and EMS | Only the range that the read returned was seen. The retention length was not measured |
 | The difference between CloudTrail `eventTime` and the management audit log `timestamp` | The difference between the two sources themselves was not measured. For the management-plane pairs only the difference from the middle of the call interval was taken |
-| S4 and S6 duration with reads held down, and reads after an interval | Measured with no read limit. The data was read right after it was written, and the effect of cache was not checked |
+| S4 and S6 duration with reads held down, and reads after an interval | Out of scope: measured with no read limit. The data was read right after it was written, and the effect of cache was not checked |
 | Separation of the trail destination (another account, retention, object lock) | One existing trail was read. The destination settings were not read, and changing them was outside the approved scope |
 | FM6 (KEV `forensicTriage`) | Not a measurement but a documentation task. It is not a subject of measurement |
 

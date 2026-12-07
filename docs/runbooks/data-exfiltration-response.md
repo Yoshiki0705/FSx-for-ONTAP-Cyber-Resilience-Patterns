@@ -201,8 +201,8 @@ Phase 2 の保全（特に手順 4 の CloudTrail の複写と手順 5 の管理
 
 Finish the preservation in Phase 2 first (in particular the CloudTrail copy in step 4 and the management-plane records in step 5), because the containment operations themselves add entries to the management audit log and CloudTrail. Contain each path separately. Changes that act on an SVM's shares or export policy affect every workload on that SVM; if the change cannot be narrowed, agree the impact with the workload owners first.
 
-- SMB: AD でアカウントを無効化する。NTFS ボリュームでは name-mapping の deny は SMB アクセスを遮断しない [E-002]。
-  SMB: disable the account in AD. On NTFS volumes, a name-mapping deny does not block SMB access [E-002].
+- SMB: AD でアカウントを無効化し、`vserver cifs session close -vserver <svm>` で既存のセッションを閉じる（`vserver cifs session show -vserver <svm>` で対象のセッションがないことを確かめる）。NTFS ボリュームでは name-mapping の deny は SMB アクセスを遮断しない [E-002]。
+  SMB: disable the account in AD and close existing sessions with `vserver cifs session close -vserver <svm>` (confirm with `vserver cifs session show -vserver <svm>` that no session of the account remains). On NTFS volumes, a name-mapping deny does not block SMB access [E-002].
 - NFS: [Ransomware Recovery Runbook](ransomware-recovery.md) Phase 2 の `quarantine_policy`（export-policy の差し替え）を使う。
   NFS: use the `quarantine_policy` export policy from Phase 2 of the Ransomware Recovery Runbook.
 - S3 Access Points: アクセスポイントポリシーを絞る。既存のアクセスポイントのポリシーは S3 のコンソール・CLI・API で変更する（documented、[s3-ap-manage-access-fsxn.html](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/s3-ap-manage-access-fsxn.html)）。加えて、該当する IAM 主体に Deny を付けるか、SCP で止める。CLI の例はこの一覧の後にある。
