@@ -332,6 +332,21 @@ There are three options for where to place the Cooldown. No ranking is given, an
 
 Pinning methods also involve a choice. Pinning to a commit SHA or digest prevents the target from being swapped, but it assumes updates are received through Renovate PRs. Pinning to a tag is easier to read, but a tag can be moved. A lock file with hash-checked installs (`npm ci`, `--require-hashes`) pins transitive dependencies too, but whether to make it mandatory is decided after the pilot measures the number of violations.
 
+### Checking a package before install (AWS Continuum for software supply chain, preview)
+
+AWS announced AWS Continuum for software supply chain in preview in 2026-12. Its blocking capability checks open-source packages and MCP servers before they are installed and returns an allow or deny decision; it denies a package when a rule in enforce mode matches or when the service-managed malicious-package baseline matches, and no exception applies ([announcement](https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-software-supply-chain-preview/), [user guide](https://docs.aws.amazon.com/continuum/latest/userguide/software-supply-chain.html)). This is a separate layer from the aggregation job. Continuum acts before an install; the aggregation job reads OpenSSF Malicious Packages (`MAL-` identifiers) and opens an Issue after a dependency is already in a repository. This repository has not used or measured Continuum.
+
+| Item | Continuum for software supply chain (preview) | Aggregation job (adopted) |
+|---|---|---|
+| When it acts | Before an install, on the installs you connect through its CLI, console, SDK or AWS CLI. The user guide says it is not a sandbox and does not check installs that run another way | After a dependency is in a repository, on the scheduled run |
+| Prerequisites | An AWS account and the connection of each workstation, build pipeline or coding agent; SigV4-signed calls to the `continuum` API | A scheduled Hub job and external feeds (KEV, EPSS, OSV) |
+| Regions | US East (N. Virginia), US West (Oregon), Europe (Frankfurt) during the preview; no FIPS endpoint in Europe (Frankfurt) | Not tied to an AWS Region |
+| Cost basis | Priced per package evaluation (announcement); rates are on the AWS Continuum pricing page and are not copied here | No per-evaluation charge; the cost is the job's run time and the maintainer's reading time (not measured) |
+| Output | An allow or deny decision with the evidence behind it | An Issue per repository, with the deadline from the policy file |
+| Constraints | Preview, subject to change. Protection applies only to the installs you connect | Does not act before an install. Issues are per repository |
+
+How to choose: use the aggregation job alone when you want one threshold and one record across repositories and accept that a malicious package is found after it is in a repository. Add Continuum when workstations, pipelines or coding agents install packages and you want a decision before the install, in a Region in the list above, and you accept preview terms and per-evaluation pricing. The two can run together; an install that Continuum does not see is still covered by the aggregation job, and a package that Continuum allowed is still read by the aggregation job.
+
 ## Loosely coupled updates
 
 The matching Well-Architected best practice is SEC11-BP06. See the [framework mapping](cyber-resilience-framework-mapping.md#best-practice-ids) for the mapping table.

@@ -96,6 +96,19 @@ The differences between options and how to choose are in the vault guide's [How 
 
 FSx for ONTAP controls act on access to files, objects and blocks (SMB / NFS / S3 Access Points / iSCSI / NVMe/TCP) and on management operations. Whether a query or API call accepted by an application or database is legitimate is decided in the application layer and is not observable from the storage layer [E-013]. When a database sits on an iSCSI or NVMe LUN, ONTAP sees blocks (inference). What the storage layer can provide is threefold: access control and auditing as a file store, recovery points against tampering, deletion and encryption, and isolated copies against a management-plane compromise. As references outside this scope, see [AWS WAF](https://docs.aws.amazon.com/waf/latest/developerguide/) and [Amazon Inspector](https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html).
 
+### Relation to AWS Continuum for threats (gated preview)
+
+AWS announced AWS Continuum for threats in gated preview in 2026-12 ([announcement](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-continuum-for-threats-gated-preview/)). The announcement says it correlates Amazon GuardDuty, AWS CloudTrail and AWS Config signals with customer-provided enrichments, investigates the short-listed threats and reports a recommended response. Each response type starts in learn mode, where a person approves each action, and individual types can move to enforce mode. The announcement lists two response actions for the gated preview: quarantining IAM credentials and isolating Amazon EC2 instances. It is available in US East (N. Virginia), US West (Oregon) and Europe (Frankfurt). This repository has not used or measured it.
+
+| Item | Event-driven response layer (this repository) | AWS Continuum for threats (gated preview) |
+|---|---|---|
+| Signals | FPolicy events (NFS / SMB), ARP detection | GuardDuty, CloudTrail, AWS Config, customer-provided enrichments |
+| Listed response actions | Deny SMB name-mapping, NFS export-policy deny, NACL deny; approval workflow in Step Functions | Quarantining IAM credentials, isolating EC2 instances |
+| Approval model | Approval step in the Step Functions workflow | Learn mode with approval per action; enforce mode per response type |
+| Constraints | NFS / SMB only for FPolicy; blocks are SVM-wide | Gated preview with an access request; three Regions |
+
+The two overlap on RS.AN (analysis) and RS.MI (mitigation) for events on the AWS side, such as a stolen IAM credential. They differ in where the response acts: the announcement lists actions on IAM credentials and EC2 instances, and the storage-side actions of this repository (stopping an SVM's protocol access, taking a Snapshot) are performed by the response layer described above. How to choose: use the event-driven response layer when the signal comes from FPolicy or ARP and the action is on an SVM; use Continuum for threats, when access is granted, for the AWS-side signals and actions it lists; running both means the IAM-side and storage-side responses are each approved in their own mechanism.
+
 ## NIST SP 800-61r3 Incident Handling Lifecycle
 
 The project maps to SP 800-61's incident handling phases as follows:
