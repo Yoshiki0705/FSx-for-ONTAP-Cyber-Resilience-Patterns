@@ -119,7 +119,8 @@ aws secretsmanager create-secret \
 
 ## Step 4: Network Stack デプロイ（既存 VPC を使う場合はスキップ）
 
-### Option A: 既存 VPC + 既存リソースを活用（推奨）
+### Option A: 既存 VPC と既存リソースを使う
+FSx for ONTAP と同じ VPC に Lambda を置きたいときに選ぶ。Network Stack を作ったあと、Step 5 で Event-Driven Stack を作る。
 
 ```bash
 # .env に既存リソース情報を記入後:
@@ -131,7 +132,8 @@ make deploy-existing
 
 Event-Driven Stack を作ると、SQS、EventBridge、Step Functions、Lambda が新しくできる。既存 VPC 内の Lambda が、既存 FSx for ONTAP の ONTAP REST API へ到達できる状態になる。
 
-### Option B: 新規 VPC を作成
+### Option B: 新規 VPC を作る
+既存の VPC から完全に分離した環境が要るときに選ぶ。
 
 既存 VPC を持たない場合や、完全に分離された環境が必要な場合:
 
@@ -197,7 +199,7 @@ security anti-ransomware volume enable -vserver <svm-name> -volume <volume-name>
 security anti-ransomware volume show
 ```
 
-ARP の世代ごとの手順は [ARP 設定ガイド](ontap-native/arp-configuration.md)、FPolicy の詳細設定は [docs/ontap-native/fpolicy-configuration.md](ontap-native/fpolicy-configuration.md) を参照。
+ARP の世代ごとの手順は [ARP 設定ガイド](ontap-native/arp-configuration.md)、FPolicy の詳細設定は [FPolicy 設定ガイド](ontap-native/fpolicy-configuration.md) を参照。
 
 ### 監査ログの保存先
 
@@ -258,10 +260,10 @@ aws sqs send-message \
   }'
 ```
 
-## Step 8: ARP 学習確認（旧世代 ARP のみ、30日後）
+## Step 8: ARP 学習確認（旧世代 ARP のみ、30 日後）
 
 この手順が要るのは旧世代 ARP（NAS FlexVol で 9.10.1〜9.15.1、FlexGroup で 9.17.1 まで）に限る。
-旧世代では ARP 有効化から30日経過後にアクティブモードへ移行:
+旧世代では ARP 有効化から 30 日経過後にアクティブモードへ移行:
 
 ```bash
 ssh fsxadmin@<management-endpoint>
@@ -274,7 +276,7 @@ security anti-ransomware volume enable -vserver <svm-name> -volume <volume-name>
 ```
 
 ARP/AI（FlexVol は 9.16.1 以降、FlexGroup は 9.18.1 以降）は学習期間がなく、有効化直後から
-能動的に保護する。この世代では `dry_run` を要求しても無言で `enabled` になるため、この手順は
+能動的に保護する。この世代では `dry_run` を要求しても、エラーも警告も出さずに `enabled` になるため、この手順は
 不要になる。世代の判別と実測の根拠は [ARP 設定ガイド](ontap-native/arp-configuration.md) を参照。
 
 ## クリーンアップ / Cleanup
@@ -283,7 +285,7 @@ ARP/AI（FlexVol は 9.16.1 以降、FlexGroup は 9.18.1 以降）は学習期�
 # Event-Driven Stack 削除
 aws cloudformation delete-stack --stack-name fsxn-cyber-resilience-events-dev
 
-# Storage Stack 削除（既存 FSx には影響なし — Condition により新規リソース未作成）
+# Storage Stack 削除（既存の FSx for ONTAP には影響しない（Condition により新規リソースを作らない））
 aws cloudformation delete-stack --stack-name fsxn-cyber-resilience-storage-existing
 
 # Secrets Manager シークレット削除（検証環境専用。復旧期間なしで即時に削除する）
@@ -300,6 +302,6 @@ aws secretsmanager delete-secret --secret-id fsxn-cyber-resilience-fsxadmin --fo
 | Issue | Cause | Resolution |
 |-------|-------|------------|
 | Lambda が ONTAP API に接続できない | Lambda SG → FSx SG の HTTPS(443) が開いていない | Security Group ルール確認 |
-| ARP enable 失敗 | ボリュームが FlexGroup または特殊タイプ | ARP は FlexVol のみ対応。FlexGroup は ONTAP 9.13.1+ |
+| ARP enable 失敗 | ボリュームが FlexGroup または特殊タイプ | ARP の対象は FlexVol と FlexGroup。世代ごとの版は [ARP 設定ガイド](ontap-native/arp-configuration.md) を参照 |
 | FPolicy engine 作成失敗 | scanner サーバーが到達不能 | ネットワーク疎通確認 (telnet <ip> 1344) |
 | Secrets Manager アクセスエラー | VPC Endpoint がない | Secrets Manager Interface Endpoint を確認 |

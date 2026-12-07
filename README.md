@@ -6,7 +6,7 @@
 
 🌐 **Language**: English | [日本語](docs/ja/README.md)
 
-> Ransomware encrypting files on your NAS? The companion observability repository's Lambda blocked access at the storage layer in under 2 minutes from ARP detection (measured on ONTAP 9.17.1P7D1; the number of runs is recorded in the companion repository, not here). This repository adds approval-based quarantine with Step Functions. Its duration is not measured, and the workflow has not been run end to end on a real file system: reading the code shows items that need fixing first (see the constraints table below). How long ARP itself takes to detect depends on load and model generation. Everything deploys as CloudFormation on AWS.
+> Ransomware encrypting files on your NAS? The companion observability repository's Lambda blocked access at the storage layer in under 2 minutes from ARP detection (measured on ONTAP 9.17.1P7D1; the number of runs is recorded in the companion repository, not here). This repository adds approval-based quarantine with Step Functions. The quarantine workflow has not been run on a real file system, so its duration is not measured; reading the code shows items that need fixing first (see the constraints table below). How long ARP itself takes to detect depends on load and model generation. The CloudFormation templates for the Network, Event-Driven and Storage stacks can be deployed, but the quarantine workflow has not been run end to end.
 
 Multi-layered cyber resilience patterns for Amazon FSx for NetApp ONTAP — combining storage-native security, AI-powered threat prevention, and event-driven automated response.
 
@@ -15,10 +15,13 @@ Why FSx for ONTAP appears in a whole-system security pattern, and how the three 
 
 ## Get Started
 
-| Goal | Guide | Time (author's estimate) |
+| Goal | Guide | Time to read or run |
 |------|-------|------------------------|
 | Understand the architecture | [Architecture Overview](docs/architecture/overview.md) | 10 min |
 | Deploy to a new environment | [Quickstart Deployment](docs/quickstart-deployment.md) | 45 min |
+| Read the stack-by-stack deployment guide | [Deployment Guide](docs/en/deployment-guide.md) | not timed |
+| Decide the parameters of the Event-Driven stack | [Quickstart: Parameters to decide](docs/quickstart-deployment.md#決めるパラメーター) | not timed |
+| Check the notification path after deployment | [Alert Path Verification](docs/en/alert-path-verification.md) | not timed |
 | Add to an existing FSx for ONTAP | [Existing Environment Guide](docs/deployment-guide-existing-fsxn.md) | 30 min |
 | Decide the parameters for your environment (all three pillars) | [Cyber Resilience Programme: Parameters to decide](docs/en/cyber-resilience-programme.md#parameters-to-decide) | not timed |
 | Respond to an ARP alert | [ARP Alert Triage Runbook](docs/runbooks/arp-alert-triage.md) | 5 min |
@@ -33,7 +36,7 @@ Why FSx for ONTAP appears in a whole-system security pattern, and how the three 
 | Respond to suspected data exfiltration | [Data Exfiltration Response Runbook](docs/runbooks/data-exfiltration-response.md) | 10 min |
 | Design isolated backups against management-plane compromise | [Logically Air-Gapped Vault Guide](docs/data-protection/aws-backup-logically-air-gapped-vault.md) | 15 min |
 
-The times are the author's estimates, not measurements. "Not timed" means nobody ran the procedure end to end with a clock.
+Each time is the author's estimate of one reading or one run; nobody timed them with a clock. "Not timed" means nobody ran the procedure end to end with a clock.
 
 ## 役割別の読む順序 / Reading Order by Role
 
@@ -117,13 +120,13 @@ flowchart TB
 | Constraint | Impact | Mitigation |
 |-----------|--------|-----------|
 | SMB block is SVM-wide | All shares affected, not just target volume | Isolate high-risk workloads in dedicated SVMs |
-| NFS quarantine acts on the SVM's `default` export policy | `restrict_export_policy` deletes every rule of the SVM's `default` policy and adds one deny rule, without saving the old rules. Every volume that uses that policy is affected. Restore deletes all rules and adds one rule that allows `0.0.0.0/0` with `ro`, `rw` and `superuser` all `sys`, which can be wider than before (read from `solutions/shared/ontap_client.py` and `quarantine_action.py`; not run on a real file system) | Record the policy's rules before a test or an incident, and re-create them by hand after a restore. The [recovery runbook](docs/runbooks/ransomware-recovery.md) describes restoring the default rules, which the code does not do |
+| NFS quarantine acts on the SVM's `default` export policy | `restrict_export_policy` deletes every rule of the SVM's `default` policy and adds one deny rule, without saving the old rules. Every volume that uses that policy is affected. Restore deletes all rules and adds one rule that allows `0.0.0.0/0` with `ro`, `rw` and `superuser` all `sys`, which can be wider than before (read from `solutions/shared/ontap_client.py` and `quarantine_action.py`; not run on a real file system) | Record the policy's rules before a test or an incident, and re-create them by hand after a restore. The [recovery runbook](docs/runbooks/ransomware-recovery.md) also states that the recovery (approval) does not return to the original rules |
 | The quarantine Lambda has no ONTAP management endpoint | It reads `FSX_MANAGEMENT_ENDPOINT` or an event field `managementEndpoint`. `templates/event-driven.yaml` sets neither, so the first state of the workflow is expected to fail and notify (read from the code; not run on a real file system) | Treat the workflow as not yet verified. The code needs a fix before production use |
 | NTFS volumes: name-mapping deny ineffective | Must use AD account disable or NACL | See [operational considerations](docs/en/operational-considerations.md) |
 | Domain Admins bypass blocking | Members of `FileSystemAdministratorsGroup` are unaffected | Test with non-admin users |
 | Same-subnet NACL has no effect | Only export-policy deny works for same-subnet | Place clients and FSx for ONTAP ENIs in separate subnets |
 | NFS client-side caching (up to 60s) | Already-mounted clients may perform I/O briefly | Use NACL for cross-subnet immediate block |
-| ARP is not relied on for read-only exfiltration | Its documented inputs are write-side behaviour, so reads without encryption are not among its detection premises (inference) [E-012] | Use file access auditing and a SIEM; see the [Data Exfiltration Response Runbook](docs/runbooks/data-exfiltration-response.md) |
+| ARP is not relied on for read-only exfiltration | Its documented inputs are write-side behaviour, so no documented condition fires on reads alone [E-012]; whether a read-only workload triggers ARP has not been tested | Use file access auditing and a SIEM; see the [Data Exfiltration Response Runbook](docs/runbooks/data-exfiltration-response.md) |
 
 Full details: [Operational Considerations (EN)](docs/en/operational-considerations.md) | [運用上の注意事項 (JA)](docs/ja/operational-considerations.md)
 
