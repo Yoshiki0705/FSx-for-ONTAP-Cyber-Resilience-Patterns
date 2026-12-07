@@ -14,7 +14,7 @@
 
 | 用語 | 意味 |
 |---|---|
-| ポリシーファイル | 閾値、待ち時間、自動マージの範囲、対象リポジトリ、対応時間の目標を持つ JSON（コード上の名前は `Policy_File`）。この文書の数値の基準 |
+| ポリシーファイル | しきい値、待ち時間、自動マージの範囲、対象リポジトリ、対応時間の目標を持つ JSON（コード上の名前は `Policy_File`）。この文書の数値の基準 |
 | 保守者 | 対象リポジトリの設定を変更し、承認を行う人 |
 | 所有者 | GitHub 上のリポジトリを所有するアカウント。個人アカウントのリポジトリでは保守者と同じ人になる |
 | サービス提供者 | エンドユーザーにサービスを提供し、SLA/SLO/SLI と RTO/RPO を設定する側（導入する側の役割） |
@@ -31,8 +31,10 @@
 | 対応時間の目標 | 検出と修正の時間の目標。SLO とは呼ばない |
 | Cooldown | 公開直後の版を取り込まない待ち時間 |
 | 検証ゲート（ゲート） | 設定がポリシーファイルと一致するかを確かめ、違反があれば終了コード 1 で失敗するスクリプト。`make check-supply-chain` で実行する |
-| パイロット | 最初に適用する 2 件のリポジトリ（このリポジトリと Hub）で、検出器の誤りを確かめる期間。2 件の両方で集約ジョブが初めて所見の一覧を作った実行の日時から数える。既定は 14 暦日で、起票した Issue が 20 件に届かないときは、14 暦日ずつ最大 2 回延長できる（合計 42 暦日まで）。その結果で、閾値と、次に適用するリポジトリの組（バッチ）の観察期間を決める。確認項目は[パイロットで確かめる項目](#パイロットで確かめる項目)に書く |
+| パイロット | 最初に適用する 2 件のリポジトリ（このリポジトリと Hub）で、検出器の誤りを確かめる期間。2 件の両方で集約ジョブが初めて所見の一覧を作った実行の日時から数える。既定は 14 暦日で、起票した Issue が 20 件未満のときは、14 暦日ずつ最大 2 回延長できる（合計 42 暦日まで）。その結果で、しきい値と、次に適用するリポジトリの組（バッチ）の観察期間を決める。確認項目は[パイロットで確かめる項目](#パイロットで確かめる項目)に書く |
 | バッチ | パイロットの後に、残りの 10 件へ順に適用するリポジトリの組。3 件、3 件、3 件、1 件の 4 組で、各バッチの観察期間は既定で 7 暦日 |
+| 判断の記録 | 保守者が決める固定の 1 か所に、日付を付けて追記する記録。次のバッチへ進むか、適用済みのリポジトリを維持するかロールバックするか、検出器を作り直すかの判断と、その理由を書く。置き場はこのガイドでは決めていない |
+| 取得失敗 | 集約ジョブが GitHub からリポジトリの SBOM を取得できなかったこと |
 | 根拠の種別 | `documented`（出典の該当箇所を読んだ）、`verified`（1 回以上実測した）、`hypothesis`（このプロジェクトの推測）、`open`（未確認）の 4 語 |
 | 検出の起点 | 検出の目標を測り始める日時。[対応時間の目標](#対応時間の目標)の節で定義する |
 
@@ -47,21 +49,21 @@
 |---|---|---|---|---|
 | 対象にするリポジトリ | 12 件。除外は 4 件（ポリシーファイルの `target_repositories`、`excluded_repositories`） | 自分が依存を更新できるリポジトリを対象にする。このリポジトリが外した 4 件は AWS の Baseline Environment on AWS の上流 2 件とそのフォーク 2 件で、外した理由は文書に記録がない | ポリシーファイル | 自分の一覧に書き換え、このリポジトリの 12 件が残っていないことを見る |
 | 本番の依存から外すパス | `tests/`、`docs/`（`dependency_scope.non_production_paths`） | 自分のリポジトリで、本番に入らないものだけを置いたパスを挙げる | ポリシーファイル | 外したパスに本番のコードがないことを見る |
-| 起票の条件 | CVSS 重大度 `HIGH` 以上、KEV 掲載、悪意のあるパッケージのいずれか。EPSS は起票に使わない（`opening_threshold`） | 修正にかけられる人手と起票件数で決める。EPSS を判定に加える前に、起票件数が上限（次の行）を超える頻度をパイロットで数える | ポリシーファイル | パイロットで誤検知率と起票件数を確かめる |
-| 1 回の実行で新規起票する上限 | <!-- policy:issue_limits.max_new_issues_per_repo_per_run -->10 件（`issue_limits.max_new_issues_per_repo_per_run`） | 初回の一括起票で人が読める件数に抑える | ポリシーファイル | 上限を超えた分がまとめ Issue に載ることを確かめる |
-| 重大度のない所見をまとめ Issue に載せる日数 | <!-- policy:unscored_review_days -->7 日（`unscored_review_days`） | 重大度の付与を待てる日数 | ポリシーファイル | まとめ Issue が作られることを確かめる |
+| 起票の条件 | CVSS 重大度 `HIGH` 以上、KEV 掲載、悪意のあるパッケージのいずれか。EPSS は起票に使わない（`opening_threshold`） | 条件を満たす所見の月あたりの件数を、保守者が 1 か月に判定して修正に着手できる件数以下に収める。パイロットでその件数を数え、超えるなら条件を絞る。EPSS を判定に加える前に、起票件数が上限（次の行）を超える頻度をパイロットで数える | ポリシーファイル | パイロットで誤検知率と起票件数を確かめる |
+| 1 回の実行で新規起票する上限 | <!-- policy:issue_limits.max_new_issues_per_repo_per_run -->10 件（`issue_limits.max_new_issues_per_repo_per_run`） | 保守者が 1 回の実行分の Issue を 1 営業日で判定できる件数にする。1 件の判定に 5 分かかるなら 1 時間で 12 件になる（5 分は仮の例で、パイロットの実績で置き換える） | ポリシーファイル | 上限を超えた分がまとめ Issue に載ることを確かめる |
+| 重大度のない所見をまとめ Issue に載せる日数 | <!-- policy:unscored_review_days -->7 日（`unscored_review_days`） | アドバイザリのデータベースが重大度を付けるまでの日数以上にする。パイロットで、重大度が後から付いた所見の件数と、付くまでの日数を数えて決める | ポリシーファイル | まとめ Issue が作られることを確かめる |
 | Cooldown（公開直後の版を取り込まない待ち時間） | 通常の更新は <!-- policy:cooldown_days.default -->3 日、メジャー更新は <!-- policy:cooldown_days.major -->7 日（`cooldown_days`）。根拠は慣行で、実測ではない | 見る数値は 2 つ。待ち時間のために遅れた PR の件数と日数、取り込んだ版が公開から取り下げられるまでの日数（自分の依存で数える）。値の根拠は[Cooldown の値の根拠と限界](#cooldown-の値の根拠と限界) | ポリシーファイル、Hub の Renovate 共有プリセット、パッケージマネージャーの設定（[取り込み時の防御](#取り込み時の防御)の手順 6 の表） | `make check-supply-chain` で、設定がポリシーファイルと一致することを確かめる |
 | 自動マージの範囲 | 有効なリポジトリは 0 件。範囲は npm の devDependencies のパッチと GitHub Actions のパッチ（`automerge`） | [自動マージの対象と対象外](#自動マージの対象と対象外)の節の条件を満たしたリポジトリだけを足す | ポリシーファイル | 脆弱性修正の PR が対象外であることを確かめる |
-| VEX の承認者の役割、有効期間、除外する状態 | `VEX_Reviewer`、<!-- policy:vex.max_age_days -->180 日、`not_affected` と `fixed`（`vex`） | 判断を見直せる頻度（月 1 回の見直し）より長い有効期間にしない | ポリシーファイル、CODEOWNERS（`/.vex/`）、リポジトリのルールセット | 作成者が出した `.vex/` の PR がマージできず、`.vex/` を含まない PR がマージできることを確かめる |
-| 検出の目標 | <!-- policy:response_target.detect_hours -->24 時間（`response_target.detect_hours`） | 見張りのしきい値と集約ジョブの間隔の和より長くする（次の段落） | ポリシーファイルと、この文書のマーカー直後の数値 | 起点の定義（[対応時間の目標](#対応時間の目標)）で実績を測れることを確かめる |
+| VEX の承認者の役割、有効期間、除外する状態 | `VEX_Reviewer`、<!-- policy:vex.max_age_days -->180 日、`not_affected` と `fixed`（`vex`） | 有効期間は、保守者が VEX の判断を見直す間隔以上にする。見直しの前に期限が切れると、判断が 1 回も見直されないまま除外が失効し、Issue が再開する。上限は、見直しを怠ったときに古い判断が有効なまま残ることを許せる期間である。このリポジトリは月 1 回の見直しがあり、その 6 倍の 180 日を置いた（この値は実測ではない） | ポリシーファイル、CODEOWNERS（`/.vex/`）、リポジトリのルールセット | 作成者が出した `.vex/` の PR がマージできず、`.vex/` を含まない PR がマージできることを確かめる |
+| 検出の目標 | <!-- policy:response_target.detect_hours -->24 時間（`response_target.detect_hours`） | 目標を外さない下限は、見張りのしきい値と集約ジョブの間隔の和（このリポジトリでは 24 + 6 = 30 時間。hypothesis）。和以上の値を置くか、和より短い値を置いて、集約ジョブが止まった間は目標を外しうると受け入れるかを選ぶ。このリポジトリは後者で、24 時間を置いている（次の段落） | ポリシーファイルと、この文書のマーカー直後の数値 | 起点の定義（[対応時間の目標](#対応時間の目標)）で実績を測れることを確かめる |
 | 修正の期限 | KEV 掲載または悪意のあるパッケージは <!-- policy:response_target.fix_days_kev_or_malicious -->7 日、High 以上は <!-- policy:response_target.fix_days_high -->14 日（参照値）（`response_target`） | 入力は、直近 4 週の起票件数、1 件の修正にかかる人の時間、レビュー待ちの中央値、資産が外部に公開されているか。入力を測れていない間は参照値で始め、月次の確認を重ねてから見直す | ポリシーファイルと、この文書のマーカー直後の数値 | [他の資料の期限との比較](#他の資料の期限との比較)の表の対象と、自組織の対象が違うことを確かめる |
-| 見張りのしきい値 | <!-- policy:watchdog.limit_hours -->24 時間（`watchdog.limit_hours`、省略時は 8 時間） | GitHub Actions の `schedule` の遅れの実測で決める。Hub の実測は、14 日で 31 回起動（cron どおりなら 56 回）、最大間隔 16.2 時間、8 時間のとき 42 回中 11 回の誤警報 | ポリシーファイル | 自分の集約ジョブの間隔の実測を数日分取ってから置く |
+| 見張りのしきい値 | <!-- policy:watchdog.limit_hours -->24 時間（`watchdog.limit_hours`、省略時は 8 時間） | GitHub Actions の `schedule` の遅れの実測で決める。Hub では、2026-11-16 から 11-30 の 14 日間の実行履歴を 2026-12 に数えると、集約ジョブは 31 回起動し（cron どおりなら 56 回）、最大間隔は 16.2 時間だった。毎時のはずの見張りは 42 回しか起動せず（毎時なら 336 回）、そのうち 11 回が、しきい値 8 時間のもとで、集約ジョブが失敗していないのに失敗した | ポリシーファイル | 自分の集約ジョブの間隔の実測を数日分取ってから置く |
 | 集約ジョブの実行間隔 | 6 時間ごとの cron（Hub の `supply-chain-aggregator`）。見張りは毎時 | 6 時間以下にする（[検出と優先順位付け](#検出と優先順位付け)の手順 2） | Hub のワークフロー | 実行の間隔の最大値を実行結果で確かめる |
 | 参照の固定 | 再利用可能ワークフローは 40 桁の SHA。Renovate の共有プリセットは Hub のタグ `supply-chain-preset-v1.0.0` | Hub の参照の値は[参照の値の取り方](#参照の値の取り方)で取る | 呼び出し側ワークフロー、`renovate.json` | `make check-pinned-sha-exist` で SHA の実在を確かめる |
 | SBOM の形式 | 集約ジョブが読む形式は SPDX 2.3 の JSON（`solutions/supply-chain/adapters/spdx.py`） | [SBOM の形式](#sbom-の形式)の表で、受け取る側の要求から選ぶ | 呼び出し側ワークフロー、生成ツールの設定 | 出力が最小要素（供給者名、コンポーネント名、版、識別子、依存関係、作成者、タイムスタンプ）を満たすことを見る |
 | パイロットの期間と進む条件 | 14 暦日（最大 2 回延長）、起票 20 件、検出器の誤り 2 件以下（暫定の値で hypothesis） | [パイロットで確かめる項目](#パイロットで確かめる項目)の節 | 判断の記録 | 取得失敗の上限と CI 失敗の条件を、パイロットの前に判断の記録へ書く |
 
-検出の目標と見張りのしきい値の関係を、このガイドは次のように整理する（hypothesis。ポリシーファイルが持つ関係ではない）。見張りは、最新の実行結果がしきい値より古くなって初めて失敗する。集約ジョブが止まってから見張りが失敗するまで最大でしきい値の時間がかかり、その間に公開された所見は起票されない。検出の目標が「見張りのしきい値 + 集約ジョブの間隔」より短いと、見張りが失敗する前に目標を外しうる。現在の値（24 時間 + 6 時間）はこの関係を満たさない。しきい値を下げると誤警報が増える（8 時間で 42 回中 11 回）ので、しきい値を下げるか、検出の目標を延ばすかは、誤警報の許容度で決める。
+検出の目標 T 時間を外さないための条件を、このガイドは次のように整理する（hypothesis。ポリシーファイルが持つ関係ではない）。見張りは、最新の実行結果がしきい値より古くなって初めて失敗する。集約ジョブが止まってから見張りが失敗するまで最大でしきい値の時間がかかり、その間に公開された所見は起票されない。したがって、T が「見張りのしきい値 + 集約ジョブの間隔」以上なら、集約ジョブが止まったときも、見張りが失敗する前に目標を外すことはない。このリポジトリのポリシーファイルは、しきい値が 24 時間、集約ジョブの間隔が 6 時間で、和は 30 時間になる。目標は 24 時間なので、この条件を満たさない。このリポジトリは、24 時間のまま運用している。しきい値を下げると誤警報が増える（8 時間のとき、見張りの 42 回の起動のうち 11 回）ので、しきい値を下げるか、検出の目標を延ばすか、目標を外しうることを受け入れるかは、誤警報の許容度で決める。
 
 決める役割は 4 つある。VEX の承認者（ポリシーファイルの値は `VEX_Reviewer`）、見張りの通知を受ける人、不在のときの代行者、ポリシーファイルの変更を承認する人である。このリポジトリは所有者 1 人で、4 つの役割を同じ人が担う（承認の制約は[所有者が 1 人のリポジトリでの制約](#所有者が-1-人のリポジトリでの制約)）。複数人の組織では、4 つの役割を別の人に割り当て、VEX の承認者を作成者以外にする。
 
@@ -69,12 +71,14 @@
 
 ## 現在の状態
 
-この節は 2026-11-17（UTC。実行の時刻も UTC）時点の記録である。現在の値はポリシーファイルが正で、この節の値と違えばポリシーファイルを読む。本文中の「未確認」「確かめていない」は、この節を指す。
+この節は 2026-11-17（UTC。実行の時刻も UTC）時点の記録である。現在の値はポリシーファイルが正で、この節の値と違えばポリシーファイルを読む。本文中の「未確認」「確かめていない」は、この節を指す。見張りの起動回数と最大間隔の数値は、2026-11-16 から 11-30 の実行履歴を 2026-12 に数えた別の集計で、[検出の導入手順](#検出の導入手順)の手順 2 に期間を書いた。
+
+第 1 の柱の導入の状態は、Hub の集約ジョブと Renovate の共有プリセットが動いており、パイロットの観察を延長中で、Spoke への採用は済んでいない（2026-12-08 時点。[3 本の柱の全体方針](cyber-resilience-programme.md#現在の状態)と同じ）。
 
 - Hub の main には、`supply-chain-aggregator`（6 時間ごと）、`supply-chain-watchdog`（毎時）、`vex-validate`、`sbom-generate` のワークフローが公開済みで、有効である（2026-11-17 に `gh workflow list` で確認）。2026-11-15 03:07Z に Hub へマージした変更は、`tools/supply_chain/` の写しの同期、当時のしきい値 8 時間（現在は 24 時間。[検出と優先順位付け](#検出と優先順位付け)の手順 2）、`--policy-file`・`--chain-ack`・`--report-file`、`chain_to_previous` を含む。ブランチ `supply-chain-runs` は存在する。集約ジョブの実行（`workflow_dispatch` と `schedule`）は、2026-11-13 以降の 22 回のうち 17 回が成功し、5 回が失敗した。直近 5 回（2026-11-16 18:15Z〜2026-11-17 09:11Z）は成功である。見張りの直近 3 回は、2026-11-16 17:29Z が失敗、2026-11-17 01:06Z と 09:45Z が成功である。Renovate の共有プリセットは、Hub のタグ `supply-chain-preset-v1.0.0`（immutable、2026-11-16 14:58Z 公開）として存在する。この文書の参照先は `<40 桁の SHA>` と `<タグ>` のプレースホルダで、Spoke での採用が済むまで置き換えない。
 - 起票の判定、VEX による除外の判定、見張りの判定は、このリポジトリの `solutions/supply-chain/` に純粋な関数としてあり、単体テストで確かめている。
 - 検証ゲートは `make check-supply-chain` で動く。ポリシーファイルとこの文書の数値の一致は、ゲートの 1 つ（`guide-values`）が確かめる。
-- `.vex/` の変更が作成者以外の人に承認されたかの確認は Hub 側で動く部品である。Hub に `vex-validate` は公開済みだが、それが `.vex/` を読むことと、作成者以外の承認を確かめることは、実行して確かめていない（open）。
+- `.vex/` の変更が作成者以外の人に承認されたかの確認は Hub 側のワークフロー（`vex-validate`）が行う。`vex-validate` は公開済みだが、それが `.vex/` を読むことと、作成者以外の承認を確かめることは、実行して確かめていない。
 - Lambda のカナリアデプロイでトラフィックが移り、新版のエラーのアラームで巻き戻ることは、2026-11-17 に ap-northeast-1 で各 1 回確かめた（範囲は[ユースケース文書](supply-chain-use-cases.md)の B3）。Renovate の共有プリセットの参照形（`github>…#<タグ>`）については、次の 1 回の実行を観測した。このリポジトリでは 2026-11-15 から、テスト用の fixture の `package.json` に置いた Renovate の設定を Renovate が設定の誤りとして扱い、更新の PR を止めていた。fixture を `ignorePaths` に足したあとの 2026-11-17 14:02 UTC の実行で、Renovate は設定の誤りの Issue を閉じ、新しい設定の誤りを出さずに Dependency Dashboard を更新した（1 回の観測）。プリセットの値（Cooldown の 3 日など）が実際に適用されたかは、Renovate の実行ログを読んでいないので確かめていない。
 - 見張りの週 1 回の確認（`watchdog_cli`）と、記録の連鎖の分岐の復旧（`chain_recovery`）は、このリポジトリの `solutions/supply-chain/` にあり、手順は 2026-11-15 に使い捨てのディレクトリで実行して確かめた。確かめたのは、`PYTHONPATH` の要否、作業ディレクトリを変えた実行、Hub の実際のワークフロー一覧（`gh api`）の読み取り、分岐の検出・登録・再接続である。launchd からの起動は、使い捨ての plist を `launchctl bootstrap` して `kickstart` で起動し、ジョブ内で `--overdue-check` が終了コード 1 を返し、`osascript display notification` が終了コード 0 で呼ばれたことまで、同日に確かめた。2026-11-16〜17 に、保守者の機械（macOS 27.0）で本番の plist 2 本から週次確認を実行し、`supply-chain-runs` ブランチの取得から報告まで通ること（`healthy: true`）、通知バナーが画面に出ること（保守者の目視）、`StartCalendarInterval` の時刻がスリープ中に過ぎたジョブが復帰時に実行されること（1 回の観測）を確かめた。確かめていないのは、Hub の集約ジョブと見張りが台帳に登録した分岐を読むこと（分岐が起きていない）である。
 - 第 2 と第 3 の柱の手順は、[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)と[証跡と証拠保全のガイド](forensics-evidence-guide.md)にある。
@@ -90,7 +94,7 @@
 
 ### 範囲外と固定の限界
 
-範囲外は次のとおり。AIBOM / ML-BOM の形式は作らず、エージェント構成要素の記録は SBOM の外の独自の JSON のままにする。.NET（NuGet）、Terraform、Dockerfile の `FROM` のダイジェスト固定は、この柱の検査の対象に含めない。第 2 段で扱う対象として記録している。
+範囲外は次のとおり。AIBOM / ML-BOM の形式は作らず、エージェント構成要素の記録は SBOM の外の独自の JSON のままにする。.NET（NuGet）、Terraform、Dockerfile の `FROM` のダイジェスト固定は、この柱の検査の対象に含めない。対応する場合は、この導入の後の別の段階で扱う。
 
 固定には限界がある。次の 3 点は、固定済みと表示されても残るリスクである。
 
@@ -121,22 +125,22 @@ MCP クライアントの設定例は、多くが版を指定しない `uvx <pkg
 
 ## 棚卸し
 
-対応する Well-Architected のベストプラクティスは SEC11-BP02 と SEC11-BP05 である。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) にあり、ここには写さない。
+対応する Well-Architected のベストプラクティスは、現行の ID で SEC11-BP03 と SEC11-BP06 である（旧版の ID は SEC11-BP02 と SEC11-BP05）。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) にあり、ここには写さない。
 
 目的は、脆弱性が公開された時点で「自分のどのリポジトリのどの版が該当するか」を、人が探し回らずに答えられる状態にすることである。
 
-### 導入手順
+### 棚卸しの導入手順
 
 1. 自分のリポジトリ用のポリシーファイルを用意する。このリポジトリの `docs/agent/supply-chain-policy.json` を写し、`target_repositories` を自分のリポジトリの一覧に書き換える。このリポジトリの一覧は 12 件で、`excluded_repositories` の 4 件（AWS の Baseline Environment on AWS の上流 2 件とそのフォーク 2 件）は走査しない。
-2. 層 A（GitHub の依存関係グラフ）を有効にする。集約ジョブが API で SBOM を取る。GitHub の同期 SBOM エクスポート API は、2026-11-13 の後はアクセスできなくなると GitHub が告知した（参照日 2026-11-13）[E-044][G8]。2026-11-14 時点で、廃止後の応答は確かめていない（それ以降も確認していない）。非同期の `generate-report` と `fetch-report` の経路を使う。
+2. 層 A（GitHub の依存関係グラフ）を有効にする。集約ジョブが API で SBOM を取る。GitHub の同期 SBOM エクスポート API は、2026-11-13 の後はアクセスできなくなると GitHub が告知した（参照日 2026-11-13）[E-044][G8]。廃止後の応答は確かめていない（最後に確認を試みたのは 2026-11-14）。非同期の `generate-report` と `fetch-report` の経路を使う。
 3. 層 B（CI でのスキャン）として、呼び出し側のワークフローで Hub の `sbom-generate` を呼ぶ。参照は最初から 40 桁の SHA にする。成果物 `sbom-<commit-sha>` は 90 日残る。90 日は公開リポジトリの上限で、非公開リポジトリを足すときは保存期間を 400 日まで選べる。
 4. リリースを出すリポジトリは、リリースを作ったコミットの SBOM をリリースの添付ファイルにする。添付した SBOM は、リリースと同じ期間残る。添付しなかったリリースは、90 日を過ぎると SBOM が残らず、構成を作り直して答えることになる。作り直した SBOM は、ツールの版が当時と違いうる。
 5. エージェント構成要素（MCP サーバー、エージェント設定、インストール手順）を `docs/agent/agent-components.json` に記録し、未固定の箇所を 0 件にする。
 6. ONTAP の版、Amazon FSx for NetApp ONTAP（以降 FSx for ONTAP）のファイルシステム、TrendAI と Deep Instinct のエージェントの版は、SBOM に載せず [`infrastructure-component-ledger.json`](../agent/infrastructure-component-ledger.json) に人が記録する。照合日から 90 日を超えた行（91 日目から）が再照合の対象に挙がる。
 
-### 対応するポリシーファイルの項目と参照の記述例
+### 棚卸しのポリシーファイルの項目と参照の記述例
 
-対応する項目は `target_repositories`、`excluded_repositories`、`dependency_scope.non_production_paths`（本番の依存の判定から外すパス。初期値は `tests/` と `docs/`）である。呼び出し側ワークフローの記述例を示す。`<40 桁の SHA>` は、Hub で再利用可能ワークフローが公開された時点の Hub の既定ブランチのコミットの値に置き換える。再利用可能ワークフローの `uses:` は、最初から 40 桁の SHA で書く。GitHub は、`jobs.<id>.uses` の ref に SHA を使えると文書化し、安定性とセキュリティの面で SHA が最も安全だと書く [G30]。Hub にタグが付く前でも、SHA は Hub の既定ブランチのコミットから取れる。タグでの参照を暫定で許すのは、Renovate の共有プリセットの参照（`renovate.json` の `extends`）だけである（[取り込み時の防御](#取り込み時の防御)の手順 1）。Hub のタグ `supply-chain-preset-v1.0.0` は 2026-11-16 に公開済みである（[現在の状態](#現在の状態)）。参照の値の取り方は次の小節に書く。
+対応する項目は `target_repositories`、`excluded_repositories`、`dependency_scope.non_production_paths`（本番の依存の判定から外すパス。初期値は `tests/` と `docs/`）である。呼び出し側ワークフローの記述例を示す。`<40 桁の SHA>` は、次の小節の方法で取った Hub のコミットの SHA に置き換える。再利用可能ワークフローの `uses:` は、最初から 40 桁の SHA で書く。GitHub は、`jobs.<id>.uses` の ref に SHA を使えると文書化し、安定性とセキュリティの面で SHA が最も安全だと書く [G30]。Hub にタグが付く前でも、SHA は Hub の既定ブランチのコミットから取れる。タグでの参照を暫定で許すのは、Renovate の共有プリセットの参照（`renovate.json` の `extends`）だけである（[取り込み時の防御](#取り込み時の防御)の手順 1）。Hub のタグ `supply-chain-preset-v1.0.0` は 2026-11-16 に公開済みである（[現在の状態](#現在の状態)）。参照の値の取り方は次の小節に書く。
 
 ```yaml
 jobs:
@@ -201,14 +205,14 @@ SBOM が覆う範囲は、層で違う。層 A（宣言された依存、Actions
 
 ## 検出と優先順位付け
 
-対応する Well-Architected のベストプラクティスは SEC11-BP02 と SEC11-BP05 である。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) を参照する。
+対応する Well-Architected のベストプラクティスは、現行の ID で SEC11-BP03 と SEC11-BP06 である（旧版の ID は SEC11-BP02 と SEC11-BP05）。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) を参照する。
 
 目的は、公開された脆弱性のうち、悪用されているものと悪意のあるパッケージから先に Issue にすることである。CVSS の重大度だけで並べると、悪用の証拠がある Medium 以下の脆弱性が後回しになる。
 
-### 導入手順
+### 検出の導入手順
 
 1. ポリシーファイルの `opening_threshold` を確かめる。既定は、CVSS 重大度が `HIGH` 以上、KEV 掲載、悪意のあるパッケージの 3 条件のどれかを満たせば Issue を起票する。EPSS [G24] は起票の判定に使わず、表示だけにする（`epss_used_for_opening` は `false`）。KEV は CISA の Known Exploited Vulnerabilities Catalog である [G23]。
-2. Hub の保守者が集約ジョブを有効にする。定期実行の間隔は 6 時間以下にする。Hub 側の実装の状態は[現在の状態](#現在の状態)を参照する。集約ジョブとは別の見張りが、最新の実行結果の時刻と直近の実行の成否を確かめる。最新の実行結果が見張りのしきい値（<!-- policy:watchdog.limit_hours -->24 時間）より古いとき、直近 2 回の実行がともに失敗したとき、実行結果の連鎖が切れているときに、見張りは失敗する。しきい値はポリシーファイルの `watchdog.limit_hours` にあり、省略すると 8 時間になる。24 時間にしたのは、GitHub Actions の `schedule` が cron どおりに起動しないことがあるためである。Hub の集約ジョブは 6 時間ごとの cron で、2026-11-16 から 11-30 の 14 日間に 31 回起動し（cron どおりなら 56 回）、実行の間隔は最大 16.2 時間だった。しきい値が 8 時間のとき、この期間に見張りは 42 回中 11 回、集約ジョブが失敗していないのに失敗した。
+2. Hub の保守者が集約ジョブを有効にする。定期実行の間隔は 6 時間以下にする。Hub 側の実装の状態は[現在の状態](#現在の状態)を参照する。集約ジョブとは別の見張りが、最新の実行結果の時刻と直近の実行の成否を確かめる。最新の実行結果が見張りのしきい値（<!-- policy:watchdog.limit_hours -->24 時間）より古いとき、直近 2 回の実行がともに失敗したとき、実行結果の連鎖が切れているときに、見張りは失敗する。しきい値はポリシーファイルの `watchdog.limit_hours` にあり、省略すると 8 時間になる。24 時間にしたのは、GitHub Actions の `schedule` が cron どおりに起動しないことがあるためである。Hub の集約ジョブは 6 時間ごとの cron で、2026-11-16 から 11-30 の 14 日間（実行履歴を 2026-12 に数えた）に 31 回起動し（cron どおりなら 56 回）、実行の間隔は最大 16.2 時間だった。毎時のはずの見張りも、この期間に 42 回しか起動しなかった（毎時なら 336 回）。その 42 回のうち 11 回は、しきい値が 8 時間だったため、集約ジョブが失敗していないのに失敗した。
 3. 新規起票の上限を確かめる。1 回の実行で 1 リポジトリに新規起票する上限は <!-- policy:issue_limits.max_new_issues_per_repo_per_run -->10 件である。上限を超える場合は、KEV 掲載の所見と悪意のあるパッケージの所見を先に、残りを CVSS 重大度の高い順に起票し、超えた分はそのリポジトリの 1 件のまとめ Issue に列挙する。
 4. 重大度が付かない所見（CVSS 重大度がなく、KEV に載らず、悪意のあるパッケージでもないもの）は、所見ごとには起票しない。判定できる時点（アドバイザリの公開日時と、構成要素の版を最初に観測した日時のうち遅い方）から <!-- policy:unscored_review_days -->7 日を過ぎたものを、リポジトリごとに 1 件のまとめ Issue に列挙する。並びは EPSS の降順で、EPSS は並びと表示だけに使う。KEV を取得できなかった実行は、このまとめ Issue を作らず、更新も閉じることもしない。Issue の作成は Hub 側の実装で、2026-11-15 の集約ジョブの実行が Issue を起票した（[現在の状態](#現在の状態)）。まとめ Issue の挙動は、この文書では確かめていない。
 5. 悪意のあるパッケージ（`MAL-` の識別子）は、重大度に関係なく起票する。VEX で除外しない（`open_if_malicious` は常に `true`）。重複排除の単位は (リポジトリ, purl, 版) で、同じ purl と版に GHSA（type=malware）と `MAL-` の両方があれば 1 件にまとめ、代表の識別子は `MAL-` を優先する。
@@ -222,7 +226,7 @@ SBOM が覆う範囲は、層で違う。層 A（宣言された依存、Actions
 | KEV | KEV 掲載による起票。KEV を取得できなかった実行は、重大度のない所見のまとめ Issue も作らず、更新も閉じることもしない | しない | CISA の KEV のカタログを手で引く |
 | OSV（`MAL-` のフィード） | 悪意のあるパッケージの起票と、取り下げられた `MAL-` の Issue を閉じる処理 | しない | OpenSSF Malicious Packages のフィードを手で引く |
 | EPSS | EPSS の表示と、まとめ Issue の並び（起票の判定には使わない） | しない | 判定に影響しないので不要 |
-| Hub の定期実行 | すべての起票 | する。`schedule` の自動無効化は、週 1 回の確認で拾う | [保守者の機械での週 1 回の確認](#保守者の機械での週-1-回の確認) |
+| Hub の定期実行 | すべての起票 | 集約ジョブだけが止まったときは、する（最新の実行結果が古くなる）。見張りも同じ `schedule` の自動無効化や GitHub Actions の障害で止まるときは、しない。その停止は週 1 回の確認で拾う | [保守者の機械での週 1 回の確認](#保守者の機械での週-1-回の確認) |
 
 CVE のデータベースに依存するスキャナーは、CVE が付く前の悪意のあるパッケージを検出しない。AWS Security Blog がこの趣旨を述べている [G20]（ガイダンスで、仕様ではない）。そのため、悪意のあるパッケージは OpenSSF Malicious Packages のフィード [G21] を OSV [G22] 経由で別に引く。
 
@@ -231,7 +235,7 @@ CVE のデータベースに依存するスキャナーは、CVE が付く前の
 見張りは集約ジョブと同じ Hub の GitHub Actions 上で動くので、2 つの停止を拾えない。1 つは、公開リポジトリで 60 日間コミットがないと、`schedule` のワークフローが自動で無効になること[G33]である。もう 1 つは、GitHub Actions 自体の障害である。この 2 つは、保守者が自分の機械から週 1 回行う確認で拾う。次の手順は、2026-11-15 にこのリポジトリの作業ツリーで、使い捨てのディレクトリに報告を書いて実行し、結果を確かめた。当時は `supply-chain-runs` ブランチがなかったので、手順 2 は同じ名前のブランチを持つ使い捨てのローカルリポジトリで確かめ、手順 3 以降はそのクローンの `runs/` に記録を 1 件置いて確かめた（手順 1 は実在の Hub に実行した）。確かめていない点は[現在の状態](#現在の状態)に書く。
 
 1. `gh api 'repos/<Hub の所有者>/<Hub のリポジトリ>/actions/workflows?per_page=100' > <gh api の出力を保存したファイル>` を実行する。
-2. 実行結果を保存している `supply-chain-runs` ブランチを、Hub のリポジトリのクローン（以下 `<ブランチの複製>`）に取り込む。クローンは最初の 1 回だけ `git clone --no-checkout --single-branch --branch supply-chain-runs <Hub のリポジトリの URL> <ブランチの複製>` で作る。毎回、`git -C <ブランチの複製> fetch origin supply-chain-runs && git -C <ブランチの複製> checkout --detach FETCH_HEAD` を実行して最新にする。`<ブランチの複製>` はこの確認だけに使い、作業ツリーとして使わない。`supply-chain-runs` ブランチは、Hub の保守者が作るまで存在しない（2026-11-15 に `git ls-remote` で確認）。存在しない間は、この手順が失敗するので、手順 3 以降は行えない。
+2. 実行結果を保存している `supply-chain-runs` ブランチを、Hub のリポジトリのクローン（以下 `<ブランチの複製>`）に取り込む。クローンは最初の 1 回だけ `git clone --no-checkout --single-branch --branch supply-chain-runs <Hub のリポジトリの URL> <ブランチの複製>` で作る。毎回、`git -C <ブランチの複製> fetch origin supply-chain-runs && git -C <ブランチの複製> checkout --detach FETCH_HEAD` を実行して最新にする。`<ブランチの複製>` はこの確認だけに使い、作業ツリーとして使わない。`supply-chain-runs` ブランチは Hub に存在する（[現在の状態](#現在の状態)）。この手順の取得が失敗したら、ブランチが削除されていないかを `git ls-remote` で確かめる。ブランチがなければ手順 3 以降は行えない。
 3. このリポジトリの根で、`PYTHONPATH=solutions/supply-chain python -m supply_chain.watchdog_cli --runs-dir <ブランチの複製>/runs --workflows-json <gh api の出力を保存したファイル> --chain-ack docs/agent/supply-chain-chain-ack.json --report-file <報告ファイル> --previous-report <報告ファイル>` を実行する。`--report-file` と `--previous-report` には同じパスを渡す。`<報告ファイル>` は保守者が決める固定の 1 つのパスで、この手順と、下の毎日の確認が同じファイルを使う。パスが変わると、期限の超過が検出されないか、毎日の確認が毎回失敗する。
 4. 終了コードが 0 で、報告ファイルの `healthy` が `true` なら終わる。
 5. 終了コードが 1 のときは、報告ファイルの `state` を読み、次の表の行に従う。`unhealthy` の理由は標準出力に出る。
@@ -246,7 +250,7 @@ CVE のデータベースに依存するスキャナーは、CVE が付く前の
 
 手順 3 の補足である。`supply_chain` はインストールされていないので `PYTHONPATH` が要る。付けないと `No module named 'supply_chain'` で終わる。`--policy-file` を省略すると、`git` が示すこのリポジトリの根の `docs/agent/supply-chain-policy.json` を読み、作業ディレクトリは問わない。相対パスで渡した `--policy-file` が作業ディレクトリになければ、リポジトリの根から探す。`--chain-ack` は、分岐を登録した台帳で、省略すると登録なしとして読む。
 
-報告ファイルには、実行時刻、`healthy`、`state`（`ok`、`unhealthy`、`error`）、次回の期限 `next_check_due`（実行の 8 日後）が残る。前回の期限を過ぎてからの実行は終了コード 1 になり、報告に `previous_check_overdue: true` が残る。確認自身が止まったときのために、`PYTHONPATH=solutions/supply-chain python -m supply_chain.watchdog_cli --overdue-check <報告ファイル>` を、このリポジトリの根で、週次確認とは別の launchd ジョブ（毎日 09:00 JST）として実行する。期限を過ぎているとき、または報告がないときは終了コード 1 になる。通知は、この終了コードを受けて launchd のジョブが出す（コマンド自身が出すのは、終了コードと標準出力のメッセージだけである）。機械全体が止まったときのために、この確認を毎週行う予定を、保守者のカレンダーに繰り返しで入れる。予定が通知されたのに確認していなければ、機械が止まっていることに気づける。
+報告ファイルには、実行時刻、`healthy`、`state`（`ok`、`unhealthy`、`error`）、次回の期限 `next_check_due`（実行の 8 日後）が残る。前回の期限を過ぎてからの実行は終了コード 1 になり、報告に `previous_check_overdue: true` が残る。確認自身が止まったときのために、`PYTHONPATH=solutions/supply-chain python -m supply_chain.watchdog_cli --overdue-check <報告ファイル>` を、このリポジトリの根で、週次確認とは別の launchd ジョブ（毎日 09:00 JST）として実行する。期限を過ぎているとき、または報告がないときは終了コード 1 になる。通知は、この終了コードを受けて launchd のジョブが出す（コマンド自身が出すのは、終了コードと標準出力のメッセージだけである）。機械全体が止まったときのために、この確認を毎週行う予定を、保守者のカレンダーに繰り返しで入れる。予定の時刻に、報告ファイルの実行時刻が直近の週のものか見る。古いままなら機械が止まっていたので、保守者が手で確認を実行する。
 
 起動には保守者の機械の launchd を使い、失敗したとき（終了コード 1）は、ジョブが通知を表示する。通知の出し方は、たとえば `osascript` の `display notification` である。plist の `ProgramArguments` と `EnvironmentVariables` の `PATH` に `gh`、`git`、`python` の絶対パスを書き、`StandardOutPath` と `StandardErrorPath` でログの置き場を決める。cron は、スリープ中と電源オフの間のジョブを実行せず、次の指定時刻まで待つ。スリープする機械では launchd を使う。launchd の `StartCalendarInterval` は、スリープ中に時刻を過ぎても復帰時に実行される。Apple の文書はアーカイブだが、macOS 27.0 で、時刻がスリープ中に過ぎたジョブが復帰時に実行されることを 2026-11-17 に 1 回観測した（再現は確かめていない）。2026-11-15 に、使い捨ての plist を `launchctl bootstrap` して `kickstart` で起動し、ジョブ内で `--overdue-check` が終了コード 1 を返し、`osascript display notification` が終了コード 0 で呼ばれることを確かめ、2026-11-16 に通知バナーが画面に出ることを保守者が目視で確かめた。Hub 側の実装が動き出したあと、Hub の見張りの停止を拾う手段は、この確認だけである。設定例はリポジトリに置かない。
 
@@ -255,38 +259,38 @@ CVE のデータベースに依存するスキャナーは、CVE が付く前の
 見張りが記録の連鎖の破れを報告し、同じ月に連鎖の先端（子を持たない記録）が 2 件あるとき、または集約ジョブが `the month has 2 chain tips` で失敗したときの手順である。先端が 2 件になるのは、2 つの書き込みが同じ直前の記録を指して競合したとき、または記録を手で置いたときである（実装の説明による。実際の分岐を観察したことはない）。記録を削除も編集もしない。削除や編集は、連鎖が改ざんを検出する役目を失わせる。放棄する側の記録は、削除せず連鎖の外に置く。
 
 1. 検出する。このリポジトリの根で、`PYTHONPATH=solutions/supply-chain python -m supply_chain.chain_recovery --runs-dir <ブランチの複製>/runs --ledger docs/agent/supply-chain-chain-ack.json detect` を実行する。先端の SHA-256 とパスが出て、台帳に登録のない分岐があれば終了コード 1 になる。
-2. 手順 1 が出した 2 件のパスの記録を開き、それぞれの `prev_record_sha256`（2 件とも同じ直前の記録を指す）、実行の開始日時（`started_at`）、本文を比べる。どちらを連鎖の外に置くかの基準は、Hub 側の記録の書き手が決める（`open`）。決まっていないときは、保守者が Hub の実行の履歴を見て、先に書かれた側を残し、決めた理由を手順 3 の `--decision` に書く Issue か PR に書く。
+2. 手順 1 が出した 2 件のパスの記録を開き、それぞれの `prev_record_sha256`（2 件とも同じ直前の記録を指す）、実行の開始日時（`started_at`）、本文を比べる。どちらを連鎖の外に置くかの基準は、Hub 側の記録の書き手が決める（`open`）。決まっていないときは、保守者が Hub の実行の履歴を見て、先に書かれた側を残し、決めた理由を Issue か PR に書き、その番号か URL を手順 3 の `--decision` に渡す。
 3. 登録する。同じコマンドの末尾を `isolate --abandon <放棄する先端の SHA-256> --decision <Issue か PR の番号、またはその URL>` にして実行すると、台帳に 1 件足される。`--decision` には `Issue 123`、`PR 45`、または GitHub の Issue か pull request の URL を書く。自由な文は拒否される。子を持つ記録、未知の SHA-256、分岐のない月の記録、重複した登録、月の先端をすべて放棄する登録も拒否される。台帳の変更を PR で出し、保守者が目視で確かめてからマージする。
 4. 再接続を確かめる。末尾を `reconnect --month <YYYY-MM>` にして実行し、SHA-256 が 1 件出れば、先端は 1 件になっている。次の記録は、この値を `prev_record_sha256` に入れる。
 
 登録した記録は、書き込み、月末の封印、見張りのどれからも連鎖の外として読まれる。この手順の 3 つの操作は、2026-11-15 に使い捨てのディレクトリで、同じ月に 2 件の先端を作って確かめた（検出は終了コード 1、登録後の再接続は 1 件の SHA-256 を出し、台帳つきの見張りは終了コード 0）。自由な文の `--decision` と、月の先端をすべて放棄する登録が拒否されることも、同じ日に確かめた。集約ジョブが台帳を読んで書き込みを再開する部分は Hub 側にあり、2026-11-15 に Hub へマージした変更に含まれる。分岐が起きていないので、実行して確かめていない。先端の記録の本文の書き換えは、次の書き込みで連鎖に取り込まれ、月末の封印まで検出されない。
 
-### 対応するポリシーファイルの項目
+### 検出のポリシーファイルの項目
 
 - `opening_threshold.min_cvss_severity`、`open_if_kev_listed`、`open_if_malicious`、`epss_used_for_opening`
 - `issue_limits.max_new_issues_per_repo_per_run`、`unscored_review_days`
 - `vex.exclude_statuses`、`vex.malicious_never_suppressed`、`vex.max_age_days`（[VEX の運用](#vex-の運用)の節）
 - `response_target.*`（[対応時間の目標](#対応時間の目標)の節）
 
-### ツールの選び方
+### 検出のツールの選び方
 
 脆弱性の見つけ方は、見たい対象で選ぶ。次の表は 3 つの手段を、向いている状況とトレードオフの 2 列で並べる。順位は付けない。
 
 | 手段 | 向いている状況 | トレードオフ |
 |---|---|---|
-| 集約ジョブ（採用） | 12 リポジトリを同じ閾値で横断し、リポジトリごとに Issue で追いたい | Hub の定期ジョブと外部フィード（KEV、EPSS、OSV）に依存する。Issue はリポジトリ単位なので、アカウントとリソース単位の Inspector の所見は起票の対象に含めない。ランタイム同梱のライブラリのような、リポジトリに対応しないデプロイ後の脆弱性は Issue にならない |
-| GitHub の Dependabot アラートだけ | 追加の仕組みを置かず、リポジトリの画面でアラートを見たい | 閾値と期限をリポジトリごとの設定に頼る。Dependabot アラートが無効なリポジトリには、アラートも、アラートを読む Renovate の修正 PR も作られない見込み（hypothesis）[E-055]。悪意のあるパッケージの扱いは別に設ける必要がある |
+| 集約ジョブ（採用） | 12 リポジトリを同じしきい値で横断し、リポジトリごとに Issue で追いたい | Hub の定期ジョブと外部フィード（KEV、EPSS、OSV）に依存する。Issue はリポジトリ単位なので、アカウントとリソース単位の Inspector の所見は起票の対象に含めない。ランタイム同梱のライブラリのような、リポジトリに対応しないデプロイ後の脆弱性は Issue にならない |
+| GitHub の Dependabot アラートだけ | 追加の仕組みを置かず、リポジトリの画面でアラートを見たい | しきい値と期限をリポジトリごとの設定に頼る。Dependabot アラートが無効なリポジトリには、アラートも、アラートを読む Renovate の修正 PR も作られない見込み（hypothesis）[E-055]。悪意のあるパッケージの扱いは別に設ける必要がある |
 | Amazon Inspector の所見（AWS Security Hub CSPM に集約）[G10] | デプロイ後の Lambda、ECR のイメージ、EC2 を、アカウントとリージョン単位で見たい | Inspector と Security Hub の有効化と課金が前提。Issue はリポジトリに作られない。Code Security の所見は Security Hub CSPM に送られない [E-046]。AWS Security Hub（OCSF）は第三者の所見を受けず、独自の所見は CSPM にだけ出る [E-050]。Lambda のランタイム同梱の AWS SDK [E-047]、カスタマーマネージドキーで暗号化した関数 [E-048]、90 日以内に呼び出しも更新もない関数 [E-049] はスキャンの対象外 |
 
 同じ脆弱性が SBOM 由来の所見と Inspector の所見の両方に現れた場合、Issue は SBOM 由来の所見からだけ作る。Inspector の所見は Security Hub CSPM の側で扱い、修正はリポジトリ側の Issue で行う。Inspector でスキャンされない範囲は、集約ジョブでも見えない。「Issue にならない」を「Inspector で拾える」と読まない。
 
 ## 取り込み時の防御
 
-対応する Well-Architected のベストプラクティスは SEC11-BP05、SEC11-BP06、SEC11-BP07 である。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) を参照する。
+対応する Well-Architected のベストプラクティスは、現行の ID で SEC11-BP06、SEC11-BP07、SEC11-BP08 である（旧版の ID は SEC11-BP05、SEC11-BP06、SEC11-BP07）。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) を参照する。
 
 目的は、公開された直後の版、版を固定していない参照、来歴の確かめられない成果物を、リポジトリに入れないことである。
 
-### 導入手順
+### 取り込み時の防御の導入手順
 
 1. リポジトリの `renovate.json` の `extends` に Renovate の共有プリセットを足す。参照は 40 桁の SHA かタグで固定し、ブランチ名で参照せず、参照を省かない。参照先は Hub の共有プリセット（`renovate/supply-chain`、自動マージ用の `renovate/supply-chain-automerge`）に限る。Hub 以外の `github>` や `local>` のプリセットは `extends` に置かない。Hub のプリセットは `extends` の最後に置く。Renovate の組み込みプリセットは、ゲートの許可リストにあるものだけを使える。
    - 許可リストにあるもの: `config:recommended`、`config:best-practices`、`helpers:pinGitHubActionDigests`、`helpers:pinGitHubActionDigestsToSemver`。
@@ -295,12 +299,17 @@ CVE のデータベースに依存するスキャナーは、CVE が付く前の
    - 許可リストにないもの: それ以外の組み込みプリセット（例: `:disableRenovate`、`security:minimumReleaseAgeNpm`）。Hub のプリセットが定める設定を変えうるので、ゲートが失敗にする。
    - 入れ子の `extends` は、配列でも文字列でも、`packageRules` の中を含めて同じ許可リストで検査する（Renovate が入れ子の `extends` を解決するかは未確認で、open。解決するものとして守る）。許可リストは、各 Spoke の `renovate.json` に当ててから見直す。
    - ゲートは、Renovate が設定ファイルを探す順（`renovate.json`、`renovate.jsonc`、`renovate.json5`、`.github/` と `.gitlab/` の同じ 3 つ、`.renovaterc`、`.renovaterc.json`、`.renovaterc.jsonc`、`.renovaterc.json5`、`package.json` の `renovate` の 14 か所）で最初に見つかった 1 つを検査する。2 つ以上あれば失敗にする（Renovate は最初の 1 つしか読まず、どれを検査したかが曖昧になるため）。JSON として読めない JSONC、JSON5、拡張子なしのファイルを選んだ場合も失敗にする。自己ホストの `configFileNames` はリポジトリから見えないので、検査の範囲外である。
-   - Hub は `supply-chain-preset-v*` のタグを、プリセットの JSON を添えた immutable release として公開する設計である（公開後にタグを別のコミットへ動かせない [G31]）。Hub のプリセットにタグが付くまでは、`extends` を足さない。仮のタグや推測した SHA を書かない。タグでの参照は、`github>…#<SHA>` の形が Renovate で解決されることをパイロットで 1 回確かめるまでの暫定として認める。
-2. リポジトリ側の設定で `minimumReleaseAge`、`minimumReleaseAgeBehaviour`、`minimumReleaseAgePackageManager`、`automerge`、`platformAutomerge`、`internalChecksFilter`、`internalChecksAsSuccess`、`ignoreTests`、`prCreation`、`registryUrls`、`hostRules`、`ignorePresets` を上書きしない。`vulnerabilityAlerts` の `minimumReleaseAge`、`prCreation`、`ignoreTests` と、`enabled: false`、`osvVulnerabilityAlerts: false` も同じである。ゲートは、設定の木のどの深さに書かれていても検出して失敗にする。検査するのは、最上位、`packageRules` の各要素、manager ごとのオブジェクト（`npm` など）、更新種別のオブジェクト（`major` など）、`lockFileMaintenance` と `vulnerabilityAlerts` の中と、それらの入れ子である。名前が `minimumReleaseAge` で始まるキーは、`minimumReleaseAgeBuffer` と `minimumReleaseAgePackageManagerSync` を含め、すべて上書き禁止である。`hostRules`、`customManagers`、`regexManagers`、`customDatasources` の下は、設定の値ではなく定義なので対象にしない（`customManagers` が設定の値を持つかは未確認で、hypothesis）。`lockFileMaintenance` の直下の `enabled: false` は既定値と同じで、更新の停止ではないので違反にしない。`vulnerabilityAlerts` の直下は、専用の検査が見る。既存の `vulnerabilityAlerts`（有効、`security` ラベル）と `osvVulnerabilityAlerts`（有効）は同じ値で残す。
+   - Hub は `supply-chain-preset-v*` のタグを、プリセットの JSON を添えた immutable release として公開する設計である（公開後にタグを別のコミットへ動かせない [G31]）。Hub のタグ `supply-chain-preset-v1.0.0` は公開済みなので、`extends` にこのタグで固定した参照を足す。仮のタグや推測した SHA を書かない。タグでの参照は、`github>…#<SHA>` の形が Renovate で解決されることをパイロットで 1 回確かめるまでの暫定として認める。
+2. リポジトリ側の設定で、次のキーを上書きしない。ゲートは、設定の木のどの深さに書かれていても検出して失敗にする。
+   - 上書きしないキー: `minimumReleaseAge`、`minimumReleaseAgeBehaviour`、`minimumReleaseAgePackageManager`、`automerge`、`platformAutomerge`、`internalChecksFilter`、`internalChecksAsSuccess`、`ignoreTests`、`prCreation`、`registryUrls`、`hostRules`、`ignorePresets`。名前が `minimumReleaseAge` で始まるキーは、`minimumReleaseAgeBuffer` と `minimumReleaseAgePackageManagerSync` を含め、すべて上書き禁止である。
+   - `vulnerabilityAlerts` の中も同じで、`minimumReleaseAge`、`prCreation`、`ignoreTests`、`enabled: false`、`osvVulnerabilityAlerts: false` を書かない。既存の `vulnerabilityAlerts`（有効、`security` ラベル）と `osvVulnerabilityAlerts`（有効）は同じ値で残す。
+   - ゲートが検査する場所: 最上位、`packageRules` の各要素、manager ごとのオブジェクト（`npm` など）、更新種別のオブジェクト（`major` など）、`lockFileMaintenance` と `vulnerabilityAlerts` の中と、それらの入れ子。
+   - ゲートが検査しない場所: `hostRules`、`customManagers`、`regexManagers`、`customDatasources` の下。設定の値ではなく定義なので対象にしない（`customManagers` が設定の値を持つかは未確認で、hypothesis）。
+   - 違反にしないもの: `lockFileMaintenance` の直下の `enabled: false`。既定値と同じで、更新の停止ではない。`vulnerabilityAlerts` の直下は、専用の検査が見る。
 3. Cooldown の値を確かめる。メジャー更新は <!-- policy:cooldown_days.major -->7 日、pin を除くそれ以外の更新（マイナー、パッチ、digest を含む）は <!-- policy:cooldown_days.default -->3 日である。どちらも慣行の値で、実測に基づかない。pin（`pinDigest`）の更新は待たせない。すでに解決している内容を固定するだけの更新で、待たせると、リリースの頻繁なパッケージで pin が付かない期間が延びるためである [G1]。
 4. 脆弱性修正の PR には Cooldown が働かないので、自動マージを使わず、人の承認レビューを必須にする。Renovate の文書によれば、脆弱性修正の PR は Cooldown を経ずに作られる [G1]。
 5. GitHub の Dependabot アラートを有効にする。Renovate の脆弱性修正の経路は Dependabot アラートを読むので、無効なリポジトリでは修正 PR が作られない見込みである（hypothesis）[E-055]。
-6. Renovate が Cooldown を適用しない更新（`lockFileMaintenance`）と推移的な依存には、パッケージマネージャー側の待ち時間を置く。値は Cooldown の通常の更新と同じ <!-- policy:package_manager_wait.default_days -->3 日で、ポリシーファイルには書かず `cooldown_days` から導出する（直前のマーカーは、検証ゲートが `cooldown_days` の値と比べる印である。ポリシーファイルのスキーマは `package_manager_wait` を任意の項目として受けるが、持てるのは `default_days` だけで、`cooldown_days.default` と同じ値でなければならない。`major_days` は拒否される。書かなくてよい）。パッケージマネージャーの待ち時間はロックファイルの全パッケージに一律に適用されるので、メジャー更新だけ別の値にはならない。ツールごとの設定名と単位は、次の表のとおりである。
+6. Renovate が Cooldown を適用しない更新（`lockFileMaintenance`）と推移的な依存には、パッケージマネージャー側の待ち時間を置く。値は Cooldown の通常の更新と同じ <!-- policy:package_manager_wait.default_days -->3 日で、ポリシーファイルには通常書かず `cooldown_days` から導出する（直前のマーカーは、検証ゲートが `cooldown_days` の値と比べる印である。ポリシーファイルのスキーマは `package_manager_wait` を任意の項目として受ける。書くなら `default_days` だけで、`cooldown_days.default` と同じ値にする。`major_days` は拒否される）。パッケージマネージャーの待ち時間はロックファイルの全パッケージに一律に適用されるので、メジャー更新だけ別の値にはならない。ツールごとの設定名と単位は、次の表のとおりである。
 
    | ツール | 設定名 | 単位 | 確認状況 |
    |---|---|---|---|
@@ -334,20 +343,19 @@ Renovate の悪意のあるパッケージの検出は、文書上 experimental 
 
 ### 公開日時を返さないレジストリのイメージ
 
-リリース日時を返さないレジストリ（GHCR、Quay、ECR）にあるイメージの digest と pin の更新は、`minimumReleaseAgeBehaviour` の既定（`timestamp-required`）では保留され続ける [E-045]。このプロジェクトは `timestamp-required` を保ち、そのイメージの更新は、自動マージの対象外のまま PR の作成までにとどめる。保守者が PR で公開日時を確認する。外す場合は、個別のルールで `timestamp-optional` を設定する。外すと、そのイメージには Cooldown が働かない。
+リリース日時を返さないレジストリ（GHCR、Quay、ECR）にあるイメージの digest と pin の更新は、`minimumReleaseAgeBehaviour` の既定（`timestamp-required`）では保留され続ける [E-045]。このプロジェクトは `timestamp-required` を保ち、そのイメージの更新は、自動マージの対象外のまま PR の作成までにとどめる。保守者が PR で公開日時を確認する。保留を解除する場合は、個別のルールで `timestamp-optional` を設定する。解除すると、そのイメージには Cooldown を適用しない。
 
 ### GitHub Actions の Cooldown の限界
 
 Renovate は、SHA で固定した Actions の更新が使う `github-tags` の公開日時を、コミットの `committedDate`（push の時刻ではない）とする。既存のタグを強制 push しても、digest 更新は元のリリース日で判定される（documented）[G1]。この機構から、Actions に対する <!-- policy:cooldown_days.default -->3 日の Cooldown は、タグの付け替え型の侵害に対する防御として数えない。次の観測は、この機構の記述と合っていた。2026-11-17 に使い捨てのリポジトリで 1 回確かめた。過去の日付（2026-01-02）のコミットを指す新しいタグ（push した直後）への更新は、`minimumReleaseAge` が 3 日の設定でも、Renovate（Mend の Renovate App、最小の設定）が PR をすぐに作り、`renovate/stability-days` が success になった。同じ時刻に付けた現在の日付のタグは保留され、PR の Pending 欄に出た。1 回の観測で、再現と、注釈付きタグ（Renovate はタグ付けした人の日付を読む。Renovate のソースの記述で、実行は未確認）は確かめていない。第三者の Actions の更新は自動マージしない（ポリシーファイルの `automerge.exclude` の `third_party_action`）。
 
-Actions のワークフローの依存関係を固定する lockfile（`.github/workflows/actions.lock`）を採用するリポジトリでも、`uses:` の SHA 固定は lockfile の存在で置き換えない。lockfile で SHA 固定を置き換えてよいかは、機能の成熟度を確認できていないので `open` とし、パイロットの後に決める。それまでは SHA 固定を求める。
 
 ### Cooldown の値の根拠と限界
 
-採用は、通常の更新が 3 日、メジャー更新が 7 日である。比べた案は、7 日と 14 日である。ここでいう「窓」は、悪意のある版が公開されてから取り下げられるまでの時間である。
+このガイドが置く値は、通常の更新が 3 日、メジャー更新が 7 日である。比べた案は、通常の更新が 7 日、メジャー更新が 14 日である。ここでいう「窓」は、悪意のある版が公開されてから取り下げられるまでの時間である。
 
-- 3 日と 7 日: 通常の更新の遅れが小さい。窓が 3 日より短い侵害は防げるが、窓が同じかそれより長い侵害は防げない。
-- 7 日と 14 日: 取り下げまでの窓が 3 日を超えて 7 日以下の侵害も、通常の更新で防げる場合がある。通常の更新が 1 週間遅れ、機能の更新が遅れる。脆弱性修正は Cooldown を飛ばすので、修正の遅れは増えない。
+- 通常の更新 3 日、メジャー更新 7 日（このガイドの値）: 通常の更新の遅れが小さい。窓が 3 日より短い侵害は防げるが、窓が同じかそれより長い侵害は防げない。
+- 通常の更新 7 日、メジャー更新 14 日（比べた案）: 取り下げまでの窓が 3 日を超えて 7 日以下の侵害も、通常の更新で防げる場合がある。通常の更新が 1 週間遅れ、機能の更新が遅れる。脆弱性修正は Cooldown を飛ばすので、修正の遅れは増えない。
 
 どちらの値も、公開から取り下げまでの窓の実測に基づかない。窓の長さを集計した公開の記事（二次情報で、標本が小さい）はあるが、一次情報を読んでいないので、この文書は根拠にしない。値を決めるのは保守者である。見る数値は 2 つで、待ち時間のために遅れた PR の件数と日数、取り込んだ版が公開から取り下げられるまでの日数（自分の依存で数える）である。パイロットで、違反件数と更新の遅れを測ってから、値を見直す。
 
@@ -355,9 +363,9 @@ Actions のワークフローの依存関係を固定する lockfile（`.github/
 
 サードパーティの Actions は、40 桁のコミット SHA で固定し、版のコメント（`# v4.2.2` の形）を残す。コメントがあると、Renovate がタグと SHA を合わせて更新できる。SHA は、fork ではなく Action のリポジトリのものかを確かめて選ぶ [G32]。
 
-`make check-pinned-sha-exist`（ネットワークが要るので `make test` に入らない）は、SHA が参照先に実在することに加えて、そのコミットが既定ブランチの祖先か、版のコメントのタグが指すコミットと一致することを GitHub に問う。fork にだけあるコミットは、コミットの取得 API が成功しても見抜けないからである。GitHub が文書化する workflow dependency lockfile は、成熟度を確認できていないので、SHA 固定の代わりにしてよいかは `open` とし、パイロットの後に決める。それまでは SHA 固定を求める。
+`make check-pinned-sha-exist`（ネットワークが要るので `make test` に入らない）は、SHA が参照先に実在することに加えて、そのコミットが既定ブランチの祖先か、版のコメントのタグが指すコミットと一致することを GitHub に問う。fork にだけあるコミットは、コミットの取得 API が成功しても見抜けないからである。GitHub が文書化する workflow dependency lockfile（`.github/workflows/actions.lock`）を採用するリポジトリでも、`uses:` の SHA 固定は lockfile の存在で置き換えない。機能の成熟度を確認できていないので、SHA 固定の代わりにしてよいかは `open` とし、パイロットの後に決める。それまでは SHA 固定を求める。
 
-### 対応するポリシーファイルの項目と参照の記述例
+### 取り込み時の防御のポリシーファイルの項目と参照の記述例
 
 対応する項目は `cooldown_days.default`、`cooldown_days.major`、`dependency_scope.non_production_paths`、`renovate_preset`（任意。Hub がタグを公開した後に、タグと 40 桁の `commit` を記録する）である。パッケージマネージャー側の待ち時間は `cooldown_days` から導出する。`renovate.json` の記述例を示す。`<タグ>` は Hub でプリセットにタグが付いた時点の値に置き換える。
 
@@ -374,9 +382,9 @@ Actions のワークフローの依存関係を固定する lockfile（`.github/
 
 この参照の形を置いたリポジトリで、Renovate は 1 回、設定の誤りを出さずに実行された。プリセットの値が適用されたかは確かめていない（[現在の状態](#現在の状態)）。プリセットを解決できないときは、参照を直前の SHA かタグに戻す。ポリシーファイルに `renovate_preset` を記録した場合、Spoke の参照の `#` 以降はその `tag` か `commit` と一致させる。`make check-pinned-sha-exist` は、Hub のタグがその `commit` を指すかを確かめ、指さなければ `tag-moved` として失敗する。
 
-### ツールの選び方
+### 取り込み時の防御のツールの選び方
 
-Cooldown の置き場所は 3 つの選択肢がある。順位は付けず、組み合わせてよい。
+Cooldown の置き場所には 3 つの選択肢がある。順位は付けず、組み合わせてよい。
 
 | 選択肢 | 向いている状況 | トレードオフ |
 |---|---|---|
@@ -384,39 +392,39 @@ Cooldown の置き場所は 3 つの選択肢がある。順位は付けず、�
 | パッケージマネージャー側の待ち時間 | 推移的な依存と、Renovate を通らない `install` も覆いたい。ポリシーファイルの `cooldown_days` と同じ日数にそろえる | 単位と設定名がツールごとに違い、ゲートが読むファイルが増える。npm では待ち時間のために `npm audit fix` が修正版を入れられない場合がある [E-056] |
 | 待ち時間を置かない | 修正を最短で取り込みたい。更新の数が少なく、人が全件を見られる | 悪意のあるリリースが取り下げられる前に取り込まれうる。公開直後の版を人が毎回確かめる手間がかかる |
 
-固定の方式にも選択肢がある。コミット SHA またはダイジェストでの固定は、参照先の差し替えを防ぐ一方、更新を Renovate の PR で受ける運用が前提になる。タグでの固定は読みやすいが、タグが付け替えられうる。ロックファイルとハッシュ付きの取り込み（`npm ci`、`--require-hashes`）は推移的な依存まで固定する一方、必須にするかはパイロットで違反件数を測ってから決める。
+固定の方式にも選択肢がある。コミット SHA またはダイジェストでの固定は、参照先の差し替えを防ぐ一方、更新を Renovate の PR で受ける運用が前提になる。タグでの固定は読みやすいが、タグが付け替えられうる。ロックファイルとハッシュ付きの取り込み（`npm ci`、`--require-hashes`）は推移的な依存まで固定できる。ただし、必須にするかはパイロットで違反件数を測ってから決める。
 
 ### インストール前のパッケージ確認（AWS Continuum for software supply chain、プレビュー）
 
-AWS は 2026-12 に AWS Continuum for software supply chain をプレビューとして発表した。ブロック機能は、オープンソースのパッケージと MCP サーバーをインストールの前に確認し、許可か拒否かの判定を返す。拒否するのは、enforce モードのルールが一致した場合と、サービスが管理する悪意のあるパッケージのベースラインに一致した場合で、どちらも例外が適用されないときである（[発表](https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-software-supply-chain-preview/)、[ユーザーガイド](https://docs.aws.amazon.com/continuum/latest/userguide/software-supply-chain.html)）。これは集約ジョブとは別の層である。Continuum はインストールの前に働き、集約ジョブは OpenSSF Malicious Packages（`MAL-` の識別子）を読んで、依存がすでにリポジトリに入った後で Issue を起票する。このリポジトリでは Continuum を使っておらず、測ってもいない。インストールの前に確認する手段は、ほかに、レジストリの前に置くプロキシ型のリポジトリ管理、パッケージマネージャーの待ち時間（[取り込み時の防御](#取り込み時の防御)の手順 6）、スキャナーの CI での事前確認がある。これらは製品と版を確かめていないので、種類だけを挙げ、比較しない。
+AWS は 2026-12 に AWS Continuum for software supply chain をプレビューとして発表した。ブロック機能は、オープンソースのパッケージと MCP サーバーをインストールの前に確認し、許可か拒否かの判定を返す。拒否するのは、enforce モードのルールが一致した場合と、サービスが管理する悪意のあるパッケージのベースラインに一致した場合で、どちらも例外が適用されないときである（[発表](https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-software-supply-chain-preview/)、[ユーザーガイド](https://docs.aws.amazon.com/continuum/latest/userguide/software-supply-chain.html)）。Continuum は集約ジョブとは別の時点に働く。Continuum はインストールの前に働き、集約ジョブは OpenSSF Malicious Packages（`MAL-` の識別子）を読んで、依存がすでにリポジトリに入った後で Issue を起票する。このリポジトリでは Continuum を使っておらず、測ってもいない。インストールの前に確認する手段は、ほかに、レジストリの前に置くプロキシ型のリポジトリ管理、パッケージマネージャーの待ち時間（[取り込み時の防御](#取り込み時の防御)の手順 6）、スキャナーの CI での事前確認がある。これらは製品と版を確かめていないので、種類だけを挙げ、比較しない。
 
 | 項目 | Continuum for software supply chain（プレビュー） | 集約ジョブ（採用） |
 |---|---|---|
-| 働く時点 | インストールの前。CLI、コンソール、SDK、AWS CLI から接続したインストールが対象。ユーザーガイドは、サンドボックスではなく、別の方法で実行したインストールは確認しないと書いている | 依存がリポジトリに入った後の定期実行 |
+| 働く時点 | インストールの前。CLI、コンソール、SDK、AWS CLI から接続したインストールが対象。ユーザーガイドは、CLI が確認するのは CLI を通して実行したコマンドだけで、CLI はサンドボックスではなく、接続していない方法で実行したインストールは確認しないと書いている | 依存がリポジトリに入った後の定期実行 |
 | 前提 | AWS アカウントと、開発者のワークステーション・ビルドパイプライン・コーディングエージェントごとの接続。`continuum` API への SigV4 署名つき呼び出し | Hub の定期ジョブと外部フィード（KEV、EPSS、OSV） |
 | リージョン | プレビュー中は米国東部（バージニア北部）、米国西部（オレゴン）、欧州（フランクフルト）。欧州（フランクフルト）に FIPS エンドポイントはない | AWS のリージョンに依存しない |
 | 費用の基準 | パッケージの評価ごとの課金（発表）。単価は AWS Continuum の料金ページにあり、ここには写さない | 評価ごとの課金はない。費用はジョブの実行時間と保守者が読む時間（測っていない） |
 | 出力 | 判定と、その根拠の記録 | リポジトリごとの Issue と、ポリシーファイルの期限 |
 | 制約 | プレビューで、変更されうる。接続したインストールにだけ働く | インストールの前には働かない。Issue はリポジトリ単位 |
 
-選び方: リポジトリ横断で 1 つの閾値と 1 つの記録を持ちたく、悪意のあるパッケージがリポジトリに入った後で見つかることを許容できるなら、集約ジョブだけを使う。ワークステーション、パイプライン、コーディングエージェントがパッケージをインストールし、インストールの前に判定がほしく、上の表のリージョンを使え、プレビューの条件と評価ごとの課金を受け入れられるなら、Continuum を加える。両者は併用できる。Continuum が見ないインストールは集約ジョブが覆い、Continuum が許可したパッケージも集約ジョブが読む。
+選び方: リポジトリ横断で 1 つのしきい値と 1 つの記録を持ちたく、悪意のあるパッケージがリポジトリに入った後で見つかることを許容できるなら、集約ジョブだけを使う。ワークステーション、パイプライン、コーディングエージェントがパッケージをインストールし、インストールの前に判定がほしく、上の表のリージョンを使え、プレビューの条件と評価ごとの課金を受け入れられるなら、Continuum を加える。両者は併用できる。Continuum が見ないインストールは集約ジョブが覆い、Continuum が許可したパッケージも集約ジョブが読む。
 
 ## 疎結合な更新
 
-対応する Well-Architected のベストプラクティスは SEC11-BP06 である。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) を参照する。
+対応する Well-Architected のベストプラクティスは、現行の ID で SEC11-BP07 である（旧版の ID は SEC11-BP06）。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) を参照する。
 
 目的は、依存やワークフローの更新を、小さく、戻せる形で入れることである。更新が壊れたときの影響範囲を、更新を取り込んだリポジトリに限る。
 
-### 導入手順
+### 疎結合な更新の導入手順
 
 1. 1 つのリポジトリでは、更新 PR を作るボットを Renovate だけにする。Dependabot のバージョン更新 PR とは併用しない。Dependabot アラートは、[取り込み時の防御](#取り込み時の防御)の手順 5 のとおり有効のままにする。
 2. Hub の再利用可能ワークフローの呼び出しを、40 桁の SHA で固定し、版のコメント（`# <タグ>`）を付ける。版のコメントがあると、Renovate が SHA とタグを合わせて更新できる。
 3. Hub のワークフローが壊れたときは、参照 SHA を直前の SHA に戻す PR を作り、CI が通ればマージする。Hub の修正を待たずに実行できる。参照 SHA を壊れた版へ更新した Spoke だけが止まり、直前の SHA を参照し続ける Spoke は影響を受けない。戻ったことは、呼び出し側のジョブが成功で終わることで確かめる。
 4. Hub のワークフローを参照する更新は自動マージしない（ポリシーファイルの `automerge.exclude` の `hub_reusable_workflow`）。自動マージすると、検証ゲートの変更が Cooldown の後に全 Spoke へ自動で入る。
-5. Lambda 関数の更新は、段階的なデプロイとアラームによる自動ロールバックを使う。このリポジトリの [`templates/event-driven.yaml`](../../templates/event-driven.yaml) の `EventTransformerLambda` が参照実装である。`AutoPublishAlias: live`、`DeploymentPreference` の `Canary10Percent10Minutes`、`RuntimeManagementConfig` の `UpdateRuntimeOn: FunctionUpdate` を持つ。巻き戻しの条件は、4 つのアラーム（新しい版のエラー数、新しい版がキューへ返したレコード数、新しい版の実行時間がタイムアウトの半分を超えること、関数単位のスロットリング）と、トラフィックを移す前に実ハンドラへ試験メッセージを送る `PreTraffic` フックの失敗である。エイリアス全体（旧版と新版の合計）のエラー数のアラームは通知専用で、巻き戻しには使わない。旧版のエラーで、正常な新版を巻き戻さないためである。CodeDeploy のデプロイが失敗または停止したときは、EventBridge のルールが既存のセキュリティ通知トピックへ送る。アラームのしきい値は実測に基づかない（hypothesis）。テンプレートを読んで構成を確かめ、cfn-lint、cfn-guard、Checkov を通しただけで、デプロイしてトラフィックの移行とロールバックを観測してはいない。実デプロイでの確認は第 2 の柱で行う。
+5. Lambda 関数の更新は、段階的なデプロイとアラームによる自動ロールバックを使う。このリポジトリの [`templates/event-driven.yaml`](../../templates/event-driven.yaml) の `EventTransformerLambda` が参照実装である。`AutoPublishAlias: live`、`DeploymentPreference` の `Canary10Percent10Minutes`、`RuntimeManagementConfig` の `UpdateRuntimeOn: FunctionUpdate` を持つ。巻き戻しの条件は、4 つのアラーム（新しい版のエラー数、新しい版がキューへ返したレコード数、新しい版の実行時間がタイムアウトの半分を超えること、関数単位のスロットリング）と、トラフィックを移す前に実ハンドラへ試験メッセージを送る `PreTraffic` フックの失敗である。エイリアス全体（旧版と新版の合計）のエラー数のアラームは通知専用で、巻き戻しには使わない。旧版のエラーで、正常な新版を巻き戻さないためである。CodeDeploy のデプロイが失敗または停止したときは、EventBridge のルールが既存のセキュリティ通知トピックへ送る。アラームのしきい値は実測に基づかない（hypothesis）。このテンプレートの構成は、cfn-lint、cfn-guard、Checkov を通した。トラフィックの移行と、新版のエラーのアラームによる巻き戻しは、2026-11-17 に ap-northeast-1 で、テンプレートからカナリアに関わるリソースを切り出してデプロイし、各 1 回確かめた（[現在の状態](#現在の状態)）。FailedRecords・Duration・Throttles の各アラーム単独での巻き戻し、PreTraffic フックの失敗、SQS 経由のトラフィックは試していない（範囲は[ユースケース文書](supply-chain-use-cases.md)の B3）。
 6. セルフマネージドの ONTAP のバージョンアップは、[ONTAP のバージョンアップ手順](../ontap-native/ontap-upgrade-for-security-advisories.md)に従う。
 
-### 対応するポリシーファイルの項目と参照の記述例
+### 疎結合な更新のポリシーファイルの項目と参照の記述例
 
 対応する項目は `automerge.exclude`、`automerge.include`、`automerge.enabled_repositories` である。呼び出し側ワークフローの記述例を示す。`<40 桁の SHA>` は Hub の再利用可能ワークフローが公開された時点の値、`policy-ref` はこのリポジトリの 40 桁の SHA に置き換える。
 
@@ -432,9 +440,9 @@ jobs:
 
 `policy-ref` を使う構成では、検証の本体をこのリポジトリのチェックアウトから実行する。このリポジトリに到達できない場合や、`policy-ref` のコミットが消えた場合は、呼び出しジョブが止まる。
 
-### ツールの選び方
+### 疎結合な更新のツールの選び方
 
-更新を作るボットは 3 つの選択肢がある。順位は付けない。
+更新を作るボットには 3 つの選択肢がある。順位は付けない。
 
 | 選択肢 | 向いている状況 | トレードオフ |
 |---|---|---|
@@ -484,7 +492,7 @@ jobs:
 
 ### 方式の選び方
 
-自動マージの方式は 3 つの選択肢がある。順位は付けない。
+自動マージの方式には 3 つの選択肢がある。順位は付けない。
 
 | 方式 | 向いている状況 | トレードオフ |
 |---|---|---|
@@ -502,7 +510,7 @@ VEX は、特定の版の構成要素について「その脆弱性は影響し�
 - AI エージェントが作る判断案は補助信号で、最終判断ではない。判断案の作成者が AI であることを、判断ごとに記録する。
 - 承認されていない判断は、Issue を止める根拠に使わない。承認とは、VEX の承認者が Code Owners として PR をレビューし、その PR が既定ブランチにマージされることをいう。
 - 判断が対象とする構成要素の版と、所見の版が一致しないときは、その判断を使わない。構成要素の版が変われば、判断は効力を失う。
-- 判断が Issue を止められるのは、所見の主の識別子が、statement 自身の `vulnerability.name` または `aliases` に書かれているときだけである。所見が持つ別名は照合に使わない。複数の CVE が共有する GHSA を名前とする statement は、自身の `aliases` にその CVE を書かない限り、どの CVE の所見も止めない。同じ GHSA を持つ別の CVE の所見が消えても、この扱いは変わらない。所見の別名だけと一致した statement は、除外に使わない。Issue を開く閾値を満たす所見については、実行結果の `rejected_vex` に理由 `vex_names_finding_alias_only` で記録し、計画の `vex_name_only_ghsa`（リポジトリ、所見の主の識別子、statement のパス）に載せ、その所見の Issue の状態ブロックに `vex_names_alias_only` としてパスを書く。`vulnerability.name` には Issue の題名に出る識別子（CVE があれば CVE）を書く。GHSA で判断したいときは、`aliases` に CVE を書く。悪意のあるパッケージの所見だけは別名も照合し、一致した statement を `malicious_package_not_suppressible` として記録する（除外はしない）。1 つの statement は、`name` と `aliases` を合わせて、異なる CVE を 2 つ以上名指ししない（識別子は、前後の空白を除き大文字にそろえてから数える）。
+- 判断が Issue を止められるのは、所見の主の識別子が、statement 自身の `vulnerability.name` または `aliases` に書かれているときだけである。所見が持つ別名は照合に使わない。複数の CVE が共有する GHSA を名前とする statement は、自身の `aliases` にその CVE を書かない限り、どの CVE の所見も止めない。同じ GHSA を持つ別の CVE の所見が消えても、この扱いは変わらない。所見の別名だけと一致した statement は、除外に使わない。Issue を開くしきい値を満たす所見については、実行結果の `rejected_vex` に理由 `vex_names_finding_alias_only` で記録し、計画の `vex_name_only_ghsa`（リポジトリ、所見の主の識別子、statement のパス）に載せ、その所見の Issue の状態ブロックに `vex_names_alias_only` としてパスを書く。`vulnerability.name` には Issue の題名に出る識別子（CVE があれば CVE）を書く。GHSA で判断したいときは、`aliases` に CVE を書く。悪意のあるパッケージの所見だけは別名も照合し、一致した statement を `malicious_package_not_suppressible` として記録する（除外はしない）。1 つの statement は、`name` と `aliases` を合わせて、異なる CVE を 2 つ以上名指ししない（識別子は、前後の空白を除き大文字にそろえてから数える）。
 - 判断の時刻は、statement の `timestamp`、なければ文書の `timestamp` である。同じ脆弱性と構成要素の版に複数の判断があるときは、時刻が最も新しいものだけを使う。除外する状態の statement が、より新しい除外しない状態の statement に負けたときは、その statement が名指しするどの識別子でも除外に使われない場合だけ、`vex_superseded` を記録する。一部の識別子でだけ負けた statement は、残りの識別子で除外に使うので記録しない。OpenVEX v0.2.0 に上書きを示す欄はなく、新旧は時刻で決まる。判断を再確認したときは、新しい `timestamp` で出し直す。
 - <!-- policy:vex.max_age_days -->180 日より古い判断と、実行時刻より 5 分を超えて先の時刻の判断は使わない。判断の後で脆弱性が KEV に載ったときも、その判断は使わず、再レビューを求める。所見の識別子（主の識別子と別名）のうち、最も新しい KEV の掲載日を使い、判断と同じ日の掲載も後とみなす。使わなかった判断は、実行結果の `rejected_vex` に理由（`vex_expired`、`vex_superseded`、`vex_timestamp_in_future`、`vex_predates_kev`、`vex_names_finding_alias_only`）とともに記録する。
 - `not_affected` と `fixed` の判断には、空でない `impact_statement` を付ける。`not_affected` は確認した事実とその場所、`fixed` は修正された版と確認の方法を書く。`justification` のラベルだけでは根拠として足りない。付いていない判断は使わず、`vex_missing_impact_statement` を記録する。
@@ -604,7 +612,7 @@ KEV だけで満たす場合は、起点を下限と上限の 2 つの日時で�
 
 1. SLI は、評価期間内に起票または修正の期限を迎えた Issue のうち、期限内に起票または修正が完了した件数の割合とする。検出と修正は別の SLI にする。分母は、期限を迎えた時点で開いていた Issue のうち、クローズ理由が `resolved` または未クローズのものとし、`vex_not_affected` と `withdrawn` を入れない。検出の SLI は起票した Issue だけを数え、起票されなかった所見を数えない。起票の漏れは、月 1 回の確認で別に見る。
 2. 評価期間は、暦日 28 日の移動窓とする。
-3. 評価期間に期限を迎えた Issue が、検出と修正のそれぞれ 20 件以上あることを、昇格の最低条件とする。20 件は目安で、hypothesis である。件数が足りない間は、割合ではなく、件数と個別の理由を記録する。
+3. 評価期間に期限を迎えた Issue が、検出と修正のそれぞれ 20 件以上あることを、昇格の最低条件とする。20 件は暫定の値で、実測の根拠はない。1 件の増減で割合が 5 ポイント動くので、割合を判断に使う最低の件数とした。件数が足りない間は、割合ではなく、件数と個別の理由を記録する。
 4. 昇格する前は、期限超過の Issue を実行結果に記録するのに加えて、Issue に `response-target-overdue` ラベルを付け、保守者の確認の対象にする。ラベルを付ける実装は Hub 側にあり、公開済みの版が付けるかは確かめていない。
 5. 昇格後に置く目標の割合（たとえば検出 95%、修正 90%）は、パイロットの実績で決める。測る前に値を固定しない。
 6. 昇格後に目標の割合を 2 評価期間続けて下回ったときは、20 件の最低条件に戻って SLO と呼ぶことをやめ、昇格前の運用に戻す。
@@ -618,7 +626,7 @@ KEV だけで満たす場合は、起点を下限と上限の 2 つの日時で�
 | CVSS の基本値またはベンダーの重大度で区分する公的な例（2 件） | High 以上（CVSS 7 以上）で 14 日 | 更新のリリース | 認証や評価の制度に参加する組織 | [G27]、[G28] |
 | 公開の有無、KEV 掲載、攻撃者の自動化の可否、技術的な影響の 4 つの変数で区分する公的な指令（CVSS は使わない） | 3 日、14 日、60 日、次のシステム更新時 | KEV への追加と、資産での特定の早い方 | その指令が定める行政機関 | [G29] |
 
-この取り組みの修正の起点は Issue の起票である。起票の前に、検出の起点から起票までの検出の目標（24 時間）がある。そのため、表の期限と同じ起点では比べられない。KEV 掲載の 7 日は、表の 2 行目の 3 日と 14 日の間にある。
+この取り組みの修正の起点は Issue の起票である。起票の前に、検出の起点から起票までの検出の目標（24 時間）がある。そのため、表の期限と同じ起点では比べられない。KEV 掲載の 7 日は、米国の行政機関向けの指令の行にある 3 日と 14 日の間にある。
 
 対応時間の目標はガバナンス上の指針であり、法務、コンプライアンス、規制上の判断ではない。
 
@@ -641,22 +649,52 @@ KEV だけで満たす場合は、起点を下限と上限の 2 つの日時で�
 5. 版や日付を持つ参考文献の現行の版を確かめる。Well-Architected Framework の版、SLSA の版、OpenVEX の版、EPSS のモデルの版、Renovate の版である。
 6. 承認済みの VEX 文書を見直す（[VEX の運用](#月-1-回の見直し)）。
 
-Check は Well-Architected の OPS09-BP01（運用の目標を指標で測る）、Act は OPS11-BP02（インシデント後の分析で予防策を特定する）に当たる。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) を参照し、ここには写さない。
+Check は Well-Architected の OPS02-BP01（旧版の OPS09-BP01 に近い現行の項目）、Act は OPS07-BP01（旧版の ID は OPS11-BP02）に当たる。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) を参照し、ここには写さない。
 
 ### パイロットで確かめる項目
 
-パイロットの期間は、2 件の両方で集約ジョブが初めて所見の一覧を作った実行の日時から、14 暦日を既定とする。期間のあいだ、適用先はこのリポジトリと Hub の 2 件だけである。誤検知率は、検出器が誤ったと判断された Issue の件数を、起票した Issue の件数で割って出す。起票した Issue が 20 件に届かないまま期間が終わるときは、同じ期間を延長できる（14 暦日ずつ最大 2 回、合計 42 暦日まで）。
+パイロットの期間は、2 件の両方で集約ジョブが初めて所見の一覧を作った実行の日時から、14 暦日を既定とする。期間のあいだ、適用先はこのリポジトリと Hub の 2 件だけである。誤検知率は、検出器が誤ったと判断された Issue の件数を、起票した Issue の件数で割って出す。起票した Issue が 20 件未満のまま期間が終わるときは、同じ期間を延長できる（14 暦日ずつ最大 2 回、合計 42 暦日まで）。
 
 分子は、VEX の承認者が `justification` を `component_not_present` として `not_affected` と判断した件数と、保守者が検出器の誤りと分類した件数の合計である。`fixed` または `affected` と判断した Issue と、それ以外の理由で `not_affected` と判断した Issue は誤検知に数えず、別の件数として記録する。重複した Issue（別の Issue の重複として扱った側）は分母にも数えず、件数だけを別に記録する。判断が済んでいない件数（`under_investigation` の statement しかない Issue を含む）も別に記録し、分母には含める。
 
-判断が済んでいない Issue が起票した Issue の 20% を超える間は、判断してから率を出す（20% は暫定の値で、hypothesis）。起票した Issue が 20 件に届かない間は、率を算出せず件数だけを記録する。あわせて、High 以上の修正の目標を 14 日のまま使うか 30 日に延ばすかを決める。
+判断が済んでいない Issue の扱いは、起票した Issue の件数で変わる。20 件以上のときは、判断が済んでいない Issue が起票した Issue の 20% を超える間、率を出さず、判断を済ませてから率を出す（20% は暫定の値で、hypothesis）。20 件未満のときは、率を算出せず件数だけを記録し、判断が済んでいない Issue が 1 件でも残れば次のバッチへ進まない（下の手順 3 の 2 点目）。あわせて、High 以上の修正の目標を 14 日のまま使うか 30 日に延ばすかを決める。
 
-延長しても 20 件に届かないときは、率ではなく、手順 3 の条件で、手順 1 の件数と手順 2 の目視をもとに、次のリポジトリの組（バッチ）へ進むかを決める。
-判断の記録は、保守者が決める固定の 1 か所に、日付を付けて追記する記録である。置き場はこのガイドでは決めていない（`open`）。次のバッチへ進むか、適用済みのリポジトリを維持するかロールバックするか、検出器を作り直すかの判断と、その理由を書く。次のバッチへ進む判断基準は、誤検知率の上限値、取得失敗として記録されたリポジトリの件数の上限値、呼び出し側ワークフローの CI 失敗の有無の 3 つで、取得失敗の上限値と CI 失敗の有無の条件は、値をパイロットの前に判断の記録へ書く。誤検知率の上限値は値を未決のまま、決め方と記録先を事前に書き、値はパイロットで決める。取得失敗の上限値または CI 失敗の条件が決まっていないとき、および誤検知率の上限値が未決のまま起票した Issue が 20 件以上になったときは、次のバッチへ進まない。事前に書かなかったときは、値を書いた時点以降に起票した Issue だけで観察をやり直し、書いた日時を判断の記録に残す。保守者の操作の一覧は、ルールセット、Code Owners、Dependabot アラートが無効と確認したリポジトリでの有効化、自動マージの許可、VEX の PR を作る VEX 用の身元の用意、Hub の既定ブランチへ 30 日を超えない間隔でコミットを push すること、確認コマンド `gh api 'repos/<Hub の所有者>/<Hub のリポジトリ>/actions/workflows?per_page=100' --jq '.workflows[] | select(.state != "active" and .state != "deleted") | .name'` の実行である。
+延長しても 20 件未満のときは、率ではなく、下の「進む条件の確認手順」の手順 3 の条件を、手順 1 で数えた件数と手順 2 の目視判定に当てて、次のバッチ（リポジトリの組）へ進むかを決める。決めた内容と理由は、判断の記録（[用語の表](#想定する読者)）に書く。
+
+次のバッチへ進む判断基準は 3 つある。
+
+- 誤検知率の上限値
+- 取得失敗として記録されたリポジトリの件数の上限値
+- 呼び出し側ワークフローの CI 失敗の有無
+
+取得失敗の上限値と CI 失敗の条件は、値をパイロットの前に判断の記録へ書く。誤検知率の上限値は値を未決のまま、決め方と記録先を事前に書き、値はパイロットで決める。取得失敗の上限値または CI 失敗の条件が決まっていないとき、および誤検知率の上限値が未決のまま起票した Issue が 20 件以上になったときは、次のバッチへ進まない。事前に書かなかったときは、値を書いた時点以降に起票した Issue だけで観察をやり直し、書いた日時を判断の記録に残す。
+
+保守者の操作は次のとおりである。
+
+- ルールセットと Code Owners の設定: `.vex/` の PR を、作成者以外の承認なしにマージできないようにする
+- Dependabot アラートの有効化（無効と確認したリポジトリだけ）: Renovate の脆弱性修正の経路がアラートを読むため
+- 自動マージの許可: 自動マージの条件を満たした PR を、マージできる状態にする
+- VEX の PR を作る VEX 用の身元の用意: 作成者と承認者を別にする
+- Hub の既定ブランチへ 30 日を超えない間隔でコミットを push する: 60 日間コミットがないと、`schedule` のワークフローが自動で無効になるため
+- 次の確認コマンドの実行: 無効になったワークフローの名前を一覧する
+
+```
+gh api 'repos/<Hub の所有者>/<Hub のリポジトリ>/actions/workflows?per_page=100' --jq '.workflows[] | select(.state != "active" and .state != "deleted") | .name'
+```
+
+進む条件の確認手順は次のとおりである。
+
 
 1. 次の 6 つの件数を記録する。起票した Issue、検出器の誤りと分類した Issue、`component_not_present` 以外の理由で `not_affected` と判断した Issue、`fixed` と判断した Issue、`affected` と判断した Issue、判断が済んでいない Issue である。検出器の誤りと分類した Issue は、statement の状態によらず、誤りに 1 回だけ数える。起票した Issue の件数は、ほかの 5 つの件数の和に等しくなる。重複した Issue はこの 6 つの件数に含めない。
 2. 起票した Issue を、保守者が 1 件ずつ目視で判定する。
-3. 起票した Issue が 20 件未満のあいだ、次のバッチへ進めるのは、次の 6 点をすべて満たすときだけである。検出器の誤りが 2 件以下であること、判断が済んでいない Issue が 0 件であること、検出器の誤りが起票した Issue の半数に届かないこと（半数ちょうどを含めて進めない）、取得失敗として記録されたリポジトリの件数が上限以内であること、呼び出し側ワークフローの CI 失敗がないこと、保守者の操作の一覧にある設定が確認済みであること。2 件は暫定の値で（hypothesis）、パイロットで決める。1 つでも満たさないときは進まない。誤検知率の上限値は、率を算出しない 20 件未満のあいだは使わない。この 6 点のそれぞれが成り立ったかと、判断が済んでいない Issue の件数を、判断の記録に書く。率を算出するツールの結果では、半数以上の条件が `errors_are_majority` に表示される。これが true のときは、検出器の誤りが 2 件以下でも進まない。
+3. 起票した Issue が 20 件未満のあいだ、次のバッチへ進めるのは、次の 6 点をすべて満たすときだけである。
+   - 検出器の誤りが 2 件以下であること。2 件は暫定の値で（hypothesis）、パイロットで決める
+   - 判断が済んでいない Issue が 0 件であること
+   - 検出器の誤りが起票した Issue の半数未満であること（半数ちょうどを含めて進めない）
+   - 取得失敗として記録されたリポジトリの件数が上限以内であること
+   - 呼び出し側ワークフローの CI 失敗がないこと
+   - 保守者の操作の一覧にある設定が確認済みであること
+   - 結果の読み方: 6 点のうち 1 つでも満たさないときは進まない。誤検知率の上限値は、率を算出しない 20 件未満のあいだは使わない。この 6 点のそれぞれが成り立ったかと、判断が済んでいない Issue の件数を、判断の記録に書く。率を算出するツールの結果では、半数以上の条件が `errors_are_majority` に表示される。これが true のときは、検出器の誤りが 2 件以下でも進まない
    - 判断が済んでいない Issue の件数は、観察期間の終了の時刻で打ち切った Issue について数える。終了の後に起票された Issue は、この判断の件数に数えず、次の観察の最初の記録に、起票した件数として持ち越す。
    - 判断が済んでいない Issue が残ることだけが進めない理由のときは、期間を延長せず、保守者が判断を済ませてから、手順 3 の判断の記録を更新する。更新までは次のバッチへ進まない。この待機は延長の回数に数えない。待つ間も、Hub の既定ブランチへの 30 日を超えない間隔の push と確認コマンドを続ける。Hub が 60 日止まると集約ジョブが自動で無効になり、観察が黙って止まる。
    - `under_investigation` の statement は、上流の応答を待つ間も、判断が済んでいない Issue に数える。待つ間に決められる状態（`affected` として期限を付ける）にするか、決まるまで進まない。上流の応答を待つ間も、上と同じ push と確認コマンドを続ける。
@@ -666,17 +704,18 @@ Check は Well-Architected の OPS09-BP01（運用の目標を指標で測る）
    - やり直しの観察期間は、直した検出器を集約ジョブが最初に使った実行の時刻から数え、長さはパイロットで 14 暦日、バッチで 7 暦日である。分母は、その時刻以降に起票した Issue だけである。直前の観察で起票した Issue は、開いたままでも数えない。バッチの観察では、起票した Issue をそのバッチのリポジトリに起票されたものに限り、それ以前のリポジトリの Issue は件数を別に記録する。やり直しの記録に、直前の観察の件数と、分母に数えなかった Issue の件数を書く。
    - やり直した観察で起票が 0 件のときは、直した検出器を確かめた証拠がないので、手順 3 の 0 件の扱いに従い、進まない。0 件の延長は使えるが、延長の回数に数える（パイロットは最大 2 回、バッチは起票が 0 件のときだけ）。使い切った後は、手順 3 の偽陰性の検査に従う。
    - やり直しは延長の回数に数えず、延長もやり直しの回数に数えない。やり直しは 3 回までで（暫定の値で、hypothesis。パイロットで決める）、3 回目でも進めないときは、観察を打ち切る。保守者が、適用済みのリポジトリを維持するか、ロールバック（適用したリポジトリの設定を元に戻すこと）するかと、検出器を作り直すかを判断し、その理由を判断の記録に書く。作り直した検出器は新しい検出器として、やり直しの回数を 0 から数える。数え直したことも判断の記録に書く。
-5. 延長しても 20 件に届かなかったとき（起票が 0 件のままのときを含む）は、率を算出せず、20 件に届かなかったことを判断の記録に書く。起票が 0 件のまま延長を使い切ったときは、手順 3 の偽陰性の検査の結果を判断の記録に書いてから、進むか止めるかを決める。
-1 回の実行で 1 つのリポジトリへの新規起票が上限に達して、次のバッチを止めたときは、原因が初回の一括起票か、継続的な起票かを分類して記録する。初回の一括起票は、そのリポジトリの最初の実行で上限に達した場合で、それ以外は継続的な起票である（暫定の分類で、hypothesis）。初回の一括起票のときは、上限を超えてまとめ Issue に載った Finding が次の実行以降にすべて個別に起票された後に、手順 3 を判定する。起票した Issue の件数には、個別に起票した Issue だけを数える。継続的な起票のときは、手順 3 を判定せず、適用済みのリポジトリを維持するかロールバックするかの判断を、判断の記録に書く。
+5. 延長しても 20 件に満たなかったとき（起票が 0 件のままのときを含む）は、率を算出せず、20 件に満たなかったことを判断の記録に書く。起票が 0 件のまま延長を使い切ったときは、手順 3 の偽陰性の検査の結果を判断の記録に書いてから、進むか止めるかを決める。
+6. 1 回の実行で 1 つのリポジトリへの新規起票が上限に達して、次のバッチを止めたときは、原因が初回の一括起票か、継続的な起票かを分類して記録する。初回の一括起票は、そのリポジトリの最初の実行で上限に達した場合で、それ以外は継続的な起票である（暫定の分類で、hypothesis）。初回の一括起票のときは、上限を超えてまとめ Issue に載った所見が次の実行以降にすべて個別に起票された後に、手順 3 を判定する。起票した Issue の件数には、個別に起票した Issue だけを数える。継続的な起票のときは、手順 3 を判定せず、適用済みのリポジトリを維持するかロールバックするかの判断を、判断の記録に書く。
+
 ## Well-Architected との関係
 
-この文書の Well-Architected のベストプラクティス ID との対応は、AWS Well-Architected のレビューの結果ではなく、AWS による承認でもない。ベストプラクティスのページを読み、構成要素が同じ話題を扱うと読んだものである。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) にだけ置き、この文書は写さない。参照した版は v13（2024-11-06）である [G18]、[G19]。
+この文書の Well-Architected のベストプラクティス ID との対応は、AWS Well-Architected のレビューの結果ではなく、AWS による承認でもない。ベストプラクティスのページを読み、構成要素が同じ話題を扱うと読んだものである。対応表は [framework mapping](cyber-resilience-framework-mapping.md#ベストプラクティス-id-との対応) にだけ置き、この文書は写さない。ID は、AWS が 2026-11-16 に柱別の白書を 1 つのフレームワーク文書にまとめた後の現行のページ（2026-12-08 に確認）に合わせた。旧版（v13、2024-11-06）の ID は括弧で添えた [G18]、[G19]。
 
 サービス提供者は、自分のワークロードを [AWS Well-Architected Tool](https://aws.amazon.com/well-architected-tool/) でレビューし、決定と改善を記録できる。NIST CSF 2.0 への対応も、同じ mapping の[節](cyber-resilience-framework-mapping.md#pdca-と説明責任の-csf-20-への対応)にあり、NIST による認定ではない。どちらの対応も、法務、コンプライアンス、規制上の判断ではなく、ガバナンス上の指針である。
 
 ## 参考文献
 
-この文書が依拠する文献を、名称（発行主体が付けた原題）、発行主体、公開日と版、URL、参照日（その URL の内容を確認した日）、根拠の種別の順に並べる。日付が表示されていない文献は、その旨を書く。名称は日英どちらの版でも原題のままである。日付は日本時間で、公開日は各ページに表示された日付である。番号は本文の `[Gn]` に対応する。G はこの導入ガイドの番号で、3 本の柱の全体方針の `[n]` とは別の番号体系である。`[E-nnn]` で引いた文献は、[evidence-ledger.json](../agent/evidence-ledger.json) の出典の欄にも同じ URL がある。
+この文書が依拠する文献を、名称（発行主体が付けた原題）、発行主体、公開日と版、URL、参照日（その URL の内容を確認した日）、根拠の種別の順に並べる。日付が表示されていない文献は、その旨を書く。名称は日英どちらの版でも原題のままである。参照日と確認日は日本時間、公開日は各ページに表示された日付、「現在の状態」の節は UTC で書く。番号は本文の `[Gn]` に対応する。G はこの導入ガイドの番号で、3 本の柱の全体方針の `[n]` とは別の番号体系である。`[E-nnn]` で引いた文献は、[evidence-ledger.json](../agent/evidence-ledger.json) の出典の欄にも同じ URL がある。
 
 | 番号 | 名称 | 発行主体 | 公開日・版 | URL | 参照日 | 根拠の種別 |
 |---|---|---|---|---|---|---|
