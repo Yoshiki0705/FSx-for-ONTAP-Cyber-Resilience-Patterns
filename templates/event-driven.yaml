@@ -632,7 +632,7 @@ Resources:
               "Parameters": {
                 "action": "create_forensic_clone",
                 "volumeId.$": "$.detail.volumeId",
-                "snapshotId.$": "$.snapshot.Snapshot.SnapshotId"
+                "snapshotName.$": "$.snapshot.Snapshot.Name"
               },
               "Retry": [
                 {

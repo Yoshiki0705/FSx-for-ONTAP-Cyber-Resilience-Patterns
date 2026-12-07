@@ -283,6 +283,7 @@ class OntapClient:
         parent_volume_uuid: str,
         clone_name: str,
         snapshot_uuid: str | None = None,
+        snapshot_name: str | None = None,
     ) -> dict[str, Any]:
         """Create a FlexClone volume.
 
@@ -291,6 +292,8 @@ class OntapClient:
             parent_volume_uuid: Source volume UUID.
             clone_name: Name for the clone volume.
             snapshot_uuid: Base snapshot UUID (optional).
+            snapshot_name: Base snapshot name (optional). Takes precedence over
+                ``snapshot_uuid`` when both are given.
 
         Returns:
             Created clone volume record.
@@ -303,7 +306,9 @@ class OntapClient:
                 "is_flexclone": True,
             },
         }
-        if snapshot_uuid:
+        if snapshot_name:
+            body["clone"]["parent_snapshot"] = {"name": snapshot_name}
+        elif snapshot_uuid:
             body["clone"]["parent_snapshot"] = {"uuid": snapshot_uuid}
 
         return self._request("POST", "/storage/volumes", body=body)
