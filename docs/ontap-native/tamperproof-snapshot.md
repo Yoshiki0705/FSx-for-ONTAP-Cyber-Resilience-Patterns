@@ -89,6 +89,58 @@ curl -X POST "https://<management-ip>/api/storage/volumes/{volume-uuid}/snapshot
 Snapshot の `expiry_time` は通常の有効期限で、ロックの期限は `snaplock_expiry_time` で指定する（documented、ONTAP REST API の `POST /storage/volumes/{volume.uuid}/snapshots`）。
 On a snapshot, `expiry_time` is the ordinary expiry; the lock expiry is set with `snaplock_expiry_time` (documented, ONTAP REST API `POST /storage/volumes/{volume.uuid}/snapshots`).
 
+## Amazon FSx API と CloudFormation での作成 / Creating through the Amazon FSx API and CloudFormation
+
+ロック付き Snapshot を作る経路は、ONTAP の CLI と REST のほかに、Amazon FSx API がある。2026-11 の発表で、Snapshot、ボリュームのクローン、SnapMirror のレプリケーションを Amazon FSx コンソール、Amazon FSx API、AWS CloudFormation から管理できるようになった（[What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-fsx-for-netapp-ontap-additional-resources/)）。
+Besides the ONTAP CLI and REST API, the Amazon FSx API is a second path for creating a locked snapshot. A 2026-11 announcement added management of snapshots, volume clones and SnapMirror replication from the Amazon FSx console, the Amazon FSx API and AWS CloudFormation ([What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-fsx-for-netapp-ontap-additional-resources/)).
+
+### Amazon FSx API の `CreateSnapshot`
+
+`CreateSnapshot` のリクエストは、`OntapConfiguration` に `ExpiryTime`、`SnaplockExpiryTime`、`SnapmirrorLabel` を取る。応答の Snapshot の `OntapConfiguration` には `SnaplockExpiryTime`、`UUID`、`SizeInMegabytes` がある。作成直後の Lifecycle は `CREATING` で、状態は `DescribeSnapshots` で読む（documented、[CreateSnapshot](https://docs.aws.amazon.com/fsx/latest/APIReference/API_CreateSnapshot.html)）。
+The `CreateSnapshot` request takes `ExpiryTime`, `SnaplockExpiryTime` and `SnapmirrorLabel` in `OntapConfiguration`. The `OntapConfiguration` of the returned Snapshot has `SnaplockExpiryTime`, `UUID` and `SizeInMegabytes`. The initial lifecycle state is `CREATING`, and you read the state with `DescribeSnapshots` (documented, [CreateSnapshot](https://docs.aws.amazon.com/fsx/latest/APIReference/API_CreateSnapshot.html)).
+
+`ExpiryTime` と `SnaplockExpiryTime` は別の項目である。ユーザーガイドが `ExpiryTime` について書くのは、期限までスナップショットが保持され、期限は後から更新で延長・短縮・解除できる、という点である（[Creating a snapshot](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/creating-snapshots.html)）。ロックの期限は `SnaplockExpiryTime` で指定する。ONTAP の REST で `expiry_time` ではなく `snaplock_expiry_time` を使うのと同じ区別で、期限の項目を取り違えない。
+`ExpiryTime` and `SnaplockExpiryTime` are different fields. For `ExpiryTime`, the user guide says that the snapshot is retained until that time and that you can extend, shorten or clear it later by updating the snapshot ([Creating a snapshot](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/creating-snapshots.html)). Set the lock expiry with `SnaplockExpiryTime`. This is the same distinction as `expiry_time` versus `snaplock_expiry_time` in the ONTAP REST API; do not swap the two fields.
+
+```bash
+# Lock expiry through the Amazon FSx API (placeholders; not run in this repository)
+aws fsx create-snapshot \
+  --volume-id fsvol-0123456789abcdef0 \
+  --name tamperproof-manual \
+  --ontap-configuration SnaplockExpiryTime=2026-09-25T00:00:00Z
+```
+
+この API の経路は、このリポジトリでは実行していない（測っていない）。コマンドは、リクエストの項目名を示す例である。
+This repository has not run the Amazon FSx API path (not measured). The command only shows the request field names.
+
+### CloudFormation の `AWS::FSx::Snapshot`
+
+リソースの文書に載るプロパティは `Name`（必須）、`VolumeId`（必須、変更すると置き換え）、`Tags` である。`OntapConfiguration`、`ExpiryTime`、`SnaplockExpiryTime` はプロパティの一覧にない（[AWS::FSx::Snapshot](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapshot.html)、読んだ時点）。このため、この文書は CloudFormation でロック付き Snapshot を作る例を載せない。SnapMirror 関係のリソースは `AWS::FSx::SnapmirrorRelationship` である（[リソースの文書](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapmirrorrelationship.html)）。
+The properties listed in the resource documentation are `Name` (required), `VolumeId` (required; a change replaces the resource) and `Tags`. `OntapConfiguration`, `ExpiryTime` and `SnaplockExpiryTime` are not in the property list ([AWS::FSx::Snapshot](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapshot.html), as read). For that reason this document shows no CloudFormation example of a locked snapshot. The SnapMirror relationship resource is `AWS::FSx::SnapmirrorRelationship` ([resource documentation](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapmirrorrelationship.html)).
+
+### 経路の比較と選び方 / Comparing the paths and how to choose
+
+| 観点 / Aspect | ONTAP の CLI・REST / ONTAP CLI and REST | Amazon FSx API | CloudFormation（`AWS::FSx::Snapshot`） |
+|---|---|---|---|
+| 認証 / Authentication | ONTAP の認証情報（`fsxadmin` など）と管理エンドポイントへの到達性 / ONTAP credentials (such as `fsxadmin`) and reachability to the management endpoint | IAM | IAM（スタックを操作するプリンシパル）/ IAM (the principal operating the stack) |
+| 記録 / Record | ONTAP の管理の監査ログ（[フォレンジック証跡ガイド](../ja/forensics-evidence-guide.md)）/ ONTAP management audit log ([forensics evidence guide](../en/forensics-evidence-guide.md)) | CloudTrail のイベント（AWS の文書に記述あり）/ CloudTrail events (stated in AWS documentation) | CloudTrail のイベント（AWS の文書に記述あり）/ CloudTrail events (stated in AWS documentation) |
+| ロック期限の項目 / Lock expiry field | `snaplock_expiry_time`、`-snaplock-expiry-time` | `OntapConfiguration.SnaplockExpiryTime` | プロパティの一覧に項目なし / no field in the property list |
+| このリポジトリでの実行 / Run in this repository | 上に手順を記載。この追記のために実行してはいない / steps documented above; not run for this addition | 測っていない / not measured | 測っていない / not measured |
+
+選び方は次のとおり。
+How to choose:
+
+- ONTAP の認証情報で運用し、ボリュームごとのポリシーも ONTAP 側で管理しているなら、CLI か REST が既存の手順に合う。管理エンドポイントへ到達できる場所から実行する。
+  If you operate with ONTAP credentials and manage per-volume policy on the ONTAP side, the CLI or REST fits the existing procedure. Run it from a place that can reach the management endpoint.
+- 呼び出し元を IAM で認可し、CloudTrail に残したいなら、Amazon FSx API が合う。自動化のロールのように、IAM の権限だけで動く実行主体にも向く。
+  If you want to authorize the caller with IAM and leave a CloudTrail record, the Amazon FSx API fits. It also suits an executor that works with IAM permissions alone, such as an automation role.
+- Snapshot をスタックの資源として宣言したいなら、CloudFormation が合う。ロック期限は、上のとおりプロパティの一覧にないので、ロックが要る場合は別の経路を併用する。
+  If you want to declare snapshots as stack resources, CloudFormation fits. The lock expiry is not in the property list, so use another path when you need the lock.
+- どの経路でも、ロックは期限の前に外せない。経路を選ぶ前に、[不可逆な決定の確認先](#不可逆な決定の確認先--where-the-irreversible-decisions-are-discussed)を読む。
+  On every path, a lock cannot be removed before its expiry. Read [where the irreversible decisions are discussed](#不可逆な決定の確認先--where-the-irreversible-decisions-are-discussed) before choosing.
+- 一方の経路で付けたロックが、もう一方の経路から同じ値で見えるかは、測っていない。経路を混ぜる前に、1 回の確認をする。
+  Whether a lock set through one path shows the same value through the other path is not measured. Check once before you mix paths.
+
 ## 推奨 Snapshot ポリシー（Cyber Resilience）
 
 | Schedule | Count | Retention (Lock) | Purpose |
