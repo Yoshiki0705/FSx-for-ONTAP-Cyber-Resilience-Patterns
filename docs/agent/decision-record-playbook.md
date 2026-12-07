@@ -113,6 +113,10 @@ tier が動いたら ledger を直す。**新しい監査インベントリは�
 - [ ] 結果の置き場所を決めたか（生の観測は Observability-integrations、設計影響は本リポジトリ、
       主張の帰属は `docs/agent/evidence-ledger.json`）
 - [ ] 「ベンダーが〜できない / 対象外」の主張を ledger に登録し `[E-nnn]` で引用したか
+- [ ] 測定の資源を手で消したら、同じ時点で Teardown_Manifest にその削除（と復旧キューの purge）を記録したか。
+      記録がないと、ハーネスは生きている資源として扱い、同じ名前の作成を飛ばす
+- [ ] 無人で段をつなぐときは、段のログにエラーの行が 1 行でもある（`failed`、`still there` などを含む）か、
+      unit の結果が success でなければ、撤去と削除の前で止まる作りにしたか
 
 ### C. ドキュメント変更（JA/EN parity + evidence）
 
