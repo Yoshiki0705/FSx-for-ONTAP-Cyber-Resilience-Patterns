@@ -117,7 +117,8 @@ aws secretsmanager create-secret \
   --region ap-northeast-1
 ```
 
-## Step 4: Network Stack デプロイ（既存 VPC を使う場合はスキップ）
+## Step 4: Network Stack のデプロイ
+既存 VPC を使う場合は Option A、新規 VPC を作る場合は Option B を実行する。どちらも、Step 5 の前に Network Stack を作る。
 
 ### Option A: 既存 VPC と既存リソースを使う
 FSx for ONTAP と同じ VPC に Lambda を置きたいときに選ぶ。Network Stack を作ったあと、Step 5 で Event-Driven Stack を作る。

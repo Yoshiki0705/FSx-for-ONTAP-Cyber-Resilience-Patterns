@@ -36,7 +36,7 @@
 
 状態は次のとおり（第 1 の柱は 2026-12-08 時点、第 2 と第 3 の柱は 2026-12-05 時点）。実行回数や PR 番号のような日々変わる値は、この文書に固定せず、各ガイドの状態の節と Actions の実行履歴を見る。
 
-- 第 1 の柱: 導入ガイドと検証ゲートがある。Hub の集約ジョブと Renovate の共有プリセットは、Hub で動いている。パイロットの観察を延長中（観察の期間は [`docs/agent/supply-chain-observation.json`](../agent/supply-chain-observation.json) の `window_start` から `window_end`）で、Spoke への採用は済んでおらず、パイロットの結果を見てから始める。実行の結果と詳細は[導入ガイドの「現在の状態」](supply-chain-adoption-guide.md#現在の状態)にある。導入ガイドの節は 2026-11-17 時点の記録で、延長の記述はまだない
+- 第 1 の柱: 導入ガイドと検証ゲートがある。Hub の集約ジョブと Renovate の共有プリセットは、Hub で動いている。パイロットの観察を延長中（観察の期間は [`docs/agent/supply-chain-observation.json`](../agent/supply-chain-observation.json) の `window_start` から `window_end`）で、Spoke への採用は済んでおらず、パイロットの結果を見てから始める。実行の結果と詳細は[導入ガイドの「現在の状態」](supply-chain-adoption-guide.md#現在の状態)にある。導入ガイドの「現在の状態」の節は、個々の実行結果を 2026-11-17 時点で記録している。パイロットを延長中であることは、同節の冒頭の段落（2026-12-08 時点）に書いてあるが、延長の期間は書いていない
 - 第 2 の柱: 着手済み。[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)と[復旧の測定結果](recovery-measurement-results.md)を、このリポジトリの文書として公開している。測定は検証用ファイルシステム 1 台の sample run で、測定の日付と条件は測定結果の文書にある
 - 第 3 の柱: 着手済み。[証跡と証拠保全のガイド](forensics-evidence-guide.md)と[フォレンジックの測定結果](forensics-measurement-results.md)を、このリポジトリの文書として公開している。測定は検証用ファイルシステム 1 台（ONTAP 9.19.1P4）の sample run で、日付と条件は測定結果の文書にある
 
@@ -85,7 +85,6 @@
 - 第 2 の柱（復旧目標）: [復旧時間と復旧点の目標のガイドの「決めるパラメーター」](recovery-objectives-guide.md#決めるパラメーター)
 - 第 3 の柱（フォレンジック）: [証跡と証拠保全のガイドの「決めるパラメーター」](forensics-evidence-guide.md#決めるパラメーター)
 - 隔離パイプライン（Event-Driven スタック）: [クイックスタートの「決めるパラメーター」](../quickstart-deployment.md#決めるパラメーター)
-
 
 次の表は、複数の柱と運用の組織にまたがる項目である。決める人の役割は、組織が当てる。
 
@@ -150,7 +149,7 @@
 | Fargate での到達形態 | Fargate のタスクと Pod は、ボリュームのマウントではなく、S3 Access Points 経由のオブジェクト API でデータを読み書きする。アプリを S3 の SDK に合わせる改修が要る。EC2 系はファイルのマウント（NFS、iSCSI）で使える | [Container-Datastore の検証](https://github.com/Yoshiki0705/FSx-for-ONTAP-Container-Datastore-Patterns/blob/main/docs/ja/atx-containerization-fsxn-storage-verification.md)の 1 |
 | 障害ドメイン | Snapshot は同じボリューム、SnapMirror の宛先は別のファイルシステム、論理エアギャップボールトは AWS Backup のサービス所有アカウントにある。分離の強さは、選んだ層で変わる | [論理エアギャップボールトのガイド](../data-protection/aws-backup-logically-air-gapped-vault.md)の比較表 |
 | ONTAP 機能への依存 | SnapMirror、FlexClone、SnapLock は ONTAP どうしの機能である。別の構成で同等の分離を作れる場合は、そちらが合うことがある | 比較は [Hub のデータ保護方式の比較](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/reference/comparison/data-protection-methods.md) |
-| 整合した復旧点 | データベースのように書き込み中の整合が要るデータは、静止やデータベースの機能で整合した復旧点を別に作る必要がある | 推論（hypothesis） |
+| 整合した復旧点 | データベースのように書き込み中の整合が要るデータは、静止やデータベースの機能で整合した復旧点を別に作る必要がある | このリポジトリは、データベースの整合した復旧点を作る手順を測っていない（範囲外）。静止やデータベース自身の機能が要るかは、使うデータベースと ONTAP の文書で確かめる |
 
 ### 合う場面と他の選択肢を見る場面
 
@@ -242,11 +241,14 @@ PDCA の 4 段階を、AWS Prescriptive Guidance の Resilience lifecycle framew
 - 第 1 の柱: [SEC11-BP08](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec11-bp08.html)（旧版は SEC11-BP07）
 - 第 2 の柱: [REL13-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html)
 - 第 2 の柱: [REL13-BP02](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html)
+- 第 2 の柱: [REL09-BP04](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html)
+- 第 2 の柱: [REL09-BP05](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp05.html)
 - 第 3 の柱: SEC10-BP03（旧版のみ。[歴史的参照版のページ](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_prepare_forensic.html)。現行の [SEC10](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec10.html) は、フォレンジックの環境をインシデント対応の土台として述べる）
 - PDCA の Check: OPS09-BP01（旧版のみ。現行で近いのは [OPS02-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops02-bp01.html)）
 - PDCA の Check と Act: OPS09-BP03（旧版のみ。現行で近いのは [OPS02-BP03](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops02-bp03.html)）
 - PDCA の Act: [OPS07-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops07-bp01.html)（旧版は OPS11-BP02）
-第 2 の柱が追加で扱うベストプラクティスは、第 2 の柱の範囲が固まった時点でこの表に足す。現行のページの記述は 2026-12-08 に読み、framework mapping の表の記述と照合した。
+
+第 2 の柱のガイドが引く REL09-BP04 と REL09-BP05 は、framework mapping の表にある。現行のページの記述は 2026-12-08 に読み、framework mapping の表の記述と照合した。
 
 NIST SP 800-218 の SSDF との対応は、framework mapping の[SSDF との対応](cyber-resilience-framework-mapping.md#ssdf-との対応)にだけ置く。SSDF の確定版 Version 1.1 の本文を 2026-11-15 に読んだ。Rev. 1 は 2026-11-15 時点で草案で、この文書は草案に依拠しない。
 

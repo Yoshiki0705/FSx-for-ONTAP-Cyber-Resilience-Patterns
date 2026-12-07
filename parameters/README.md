@@ -10,7 +10,7 @@ CloudFormation テンプレートのパラメータ値を環境別に管理す�
 |------|---------|------------|
 | `dev.json` | 新規 VPC + 検証環境 (東京リージョン) | AZ をリージョンに合わせて変更 |
 | `staging.json` | ステージング (NAT Gateway 有効) | AZ + VpcCidr |
-| `existing-fsxn.json` | 既存 FSx for ONTAP 環境 (プレースホルダー)。`storage.yaml` 用 | 5 つの ID とエンドポイントを実環境に合わせて変更。`FsxAdminPassword` は実際のパスワードに置き換えない（下の注意事項） |
+| `existing-fsxn.json` | 既存 FSx for ONTAP 環境 (プレースホルダー)。`storage.yaml` 用 | ファイルシステム ID、管理エンドポイント、SVM ID、ボリューム ID の 4 つを実環境に合わせて変更。`FsxAdminPassword` は実際のパスワードに置き換えない（下の注意事項） |
 
 `scripts/deploy.sh` が `parameters/<ENV>.json` を読むのは Network スタックだけである。Event-Driven と Storage のスタックには読まない。`deploy.sh` が受け付ける `ENV` は `dev`、`staging`、`production` の 3 つで、`parameters/dev.json` と `parameters/staging.json` はこのうち 2 つに対応する。
 

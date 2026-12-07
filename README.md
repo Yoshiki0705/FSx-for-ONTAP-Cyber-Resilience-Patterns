@@ -125,7 +125,7 @@ flowchart TB
 | NTFS volumes: name-mapping deny ineffective | Must use AD account disable or NACL | See [operational considerations](docs/en/operational-considerations.md) |
 | Domain Admins bypass blocking | Members of `FileSystemAdministratorsGroup` are unaffected | Test with non-admin users |
 | Same-subnet NACL has no effect | Only export-policy deny works for same-subnet | Place clients and FSx for ONTAP ENIs in separate subnets |
-| NFS client-side caching (up to 60s) | Already-mounted clients may perform I/O briefly | Use NACL for cross-subnet immediate block |
+| NFS client-side caching (up to 60s, depending on the `actimeo` setting) | Already-mounted clients may perform I/O briefly | Use NACL for cross-subnet immediate block |
 | ARP is not relied on for read-only exfiltration | Its documented inputs are write-side behaviour, so no documented condition fires on reads alone [E-012]; whether a read-only workload triggers ARP has not been tested | Use file access auditing and a SIEM; see the [Data Exfiltration Response Runbook](docs/runbooks/data-exfiltration-response.md) |
 
 Full details: [Operational Considerations (EN)](docs/en/operational-considerations.md) | [運用上の注意事項 (JA)](docs/ja/operational-considerations.md)
