@@ -26,6 +26,8 @@ Amazon FSx for NetApp ONTAP 向けの多層サイバーレジリエンスパタ�
 | どの管理面で操作できるか調べる | [Management Planes for Cyber Resilience](../management-planes-cyber-resilience.md) | 10 min |
 | NIST CSF 2.0 で全体像と限界を把握する | [Framework Mapping](cyber-resilience-framework-mapping.md) | 15 min |
 | ソフトウェアサプライチェーンの可視化と対応を導入する | [サプライチェーン導入ガイド](supply-chain-adoption-guide.md)（3 本の柱の位置づけは [3 本の柱の全体方針](cyber-resilience-programme.md)） | 未測定 |
+| 復旧時間と復旧点の目標（RTO/RPO、SLO）を実測から決める | [復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)（測定は[復旧の測定結果](recovery-measurement-results.md)） | 未測定 |
+| 侵害の調査で残る証跡と、データ側の証拠保全を確認する | [証跡と証拠保全のガイド](forensics-evidence-guide.md)（測定は[フォレンジックの測定結果](forensics-measurement-results.md)） | 未測定 |
 | セルフマネージドの ONTAP をセキュリティアドバイザリに合わせてバージョンアップする | [ONTAP のバージョンアップ手順](../ontap-native/ontap-upgrade-for-security-advisories.md) | 未測定 |
 | 情報漏洩（持ち出し）を疑ったときに対応する | [Data Exfiltration Response Runbook](../runbooks/data-exfiltration-response.md) | 10 min |
 | 管理面の侵害に備えて隔離バックアップを設計する | [Logically Air-Gapped Vault Guide](../data-protection/aws-backup-logically-air-gapped-vault.md) | 15 min |

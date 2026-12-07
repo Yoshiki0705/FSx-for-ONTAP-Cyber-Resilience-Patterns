@@ -1,0 +1,5 @@
+# Client package lock for M4 (task 8.1): one dependency-free, pure-Python package, exact version and hash.
+# Installed on every rebuilt Measurement_Client with: pip install --require-hashes --no-deps --target /opt/p5m/lib -r requirements.lock
+# Source of the hash: PyPI JSON API, wheel packaging-26.1-py3-none-any.whl (read 2026-11-20).
+packaging==26.1 \
+    --hash=sha256:5d9c0669c6285e491e0ced2eee587eaf67b670d94a19e94e3984a481aba6802f

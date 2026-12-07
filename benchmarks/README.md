@@ -65,3 +65,16 @@ python3 benchmarks/run_benchmark.py \
   ]
 }
 ```
+
+## Recovery measurements
+
+Timing of recovery operations (snapshot restore, FlexClone, backup restore, AWS Backup restore
+testing, clean rebuild, SnapMirror) uses a separate toolset with its own record format, safety
+guards and teardown rules. See [`recovery/README.md`](recovery/README.md).
+
+Evidence left by each access path, clock offsets between evidence sources, and evidence preservation on the
+data side use another separate toolset that builds on the recovery one. See [`forensics/README.md`](forensics/README.md).
+
+Public aggregates of the recovery measurements (one file per measurement, sample runs on one verification file system) are in [`recovery/results/`](recovery/results/). They include the aggregates written by `recovery/extra_summarize.py`: the gate for AWS Backup with a logically air-gapped vault (`phase5-gate-<date>.json`) and the M2 "readable" restore measurement (`phase5-m2-readable-<date>.json`). The numbers in [the recovery measurement results](../docs/en/recovery-measurement-results.md) are checked against them with `python3 -m benchmarks.recovery.summarize --check`.
+
+Public aggregates of the forensics measurements (FM1 to FM5, sample runs on one verification file system) are in [`forensics/results/`](forensics/results/). The numbers in [the forensics measurement results](../docs/en/forensics-measurement-results.md) are checked against them with `python3 -m benchmarks.forensics.summarize --check`.

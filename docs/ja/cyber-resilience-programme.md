@@ -4,7 +4,7 @@
 
 ## この文書の目的
 
-3 本の柱の全体方針を 1 か所に置き、各柱の位置づけと順序を取り違えないようにする。柱ごとの手順は、各柱の公開文書が持つ。第 1 の柱の導入手順は導入ガイド（`supply-chain-adoption-guide.md`。[ja](supply-chain-adoption-guide.md)）にある。第 2 の柱の手順は[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)にあり、第 3 の柱の手順はまだ公開していない。
+3 本の柱の全体方針を 1 か所に置き、各柱の位置づけと順序を取り違えないようにする。柱ごとの手順は、各柱の公開文書が持つ。第 1 の柱の導入手順は導入ガイド（`supply-chain-adoption-guide.md`。[ja](supply-chain-adoption-guide.md)）にある。第 2 の柱の手順は[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)に、第 3 の柱の手順は[証跡と証拠保全のガイド](forensics-evidence-guide.md)にある。
 
 この文書が引く指針は、すべてガバナンス上の指針である。法務、コンプライアンス、規制上の判断ではない。サービスレベルの契約上の約束はサービス提供者自身が決めることで、このプロジェクトは法務・契約上の判断を示さない。
 
@@ -34,11 +34,11 @@
 
 ## 現在の状態
 
-2026-11-17 時点の状態は次のとおり。
+状態は次のとおり（第 1 の柱は 2026-11-17 時点、第 2 と第 3 の柱は 2026-12-05 時点）。
 
 - 第 1 の柱: 導入ガイドと検証ゲートがある。Hub の集約ジョブは、2026-11-13 以降の 22 回の実行のうち 17 回が成功し、直近 5 回（2026-11-16 18:15Z〜2026-11-17 09:11Z）は成功した。Renovate の共有プリセットは Hub のタグとして公開済みである。Spoke への採用は済んでいない。詳細は[導入ガイドの「現在の状態」](supply-chain-adoption-guide.md#現在の状態)にある。spec は `cyber-resilience-phase4-supply-chain` で、完了している
-- 第 2 の柱: 着手済み（2026-11-20 時点）。[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)と[測定結果](recovery-measurement-results.md)がある。測定は進行中で、Snapshot の復元とクローン作成（M1）だけ結果が出ている。FSx のバックアップの復元（M2）は測定中で、他は未着手
-- 第 3 の柱: 未着手である。spec は `cyber-resilience-phase6-forensics` の名前で予定している。公開する文書は未作成
+- 第 2 の柱: 着手済み。[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)と[復旧の測定結果](recovery-measurement-results.md)を、このリポジトリの文書として公開している。測定は検証用ファイルシステム 1 台の sample run で、測定の日付と条件は測定結果の文書にある。spec は `cyber-resilience-phase5-recovery-objectives`
+- 第 3 の柱: 着手済み。[証跡と証拠保全のガイド](forensics-evidence-guide.md)と[フォレンジックの測定結果](forensics-measurement-results.md)を、このリポジトリの文書として公開している。測定は検証用ファイルシステム 1 台（ONTAP 9.19.1P4）の sample run で、日付と条件は測定結果の文書にある。spec は `cyber-resilience-phase6-forensics`
 
 ## 背景となる傾向
 
@@ -51,11 +51,11 @@
 
 ## 3 本の柱
 
-| 柱 | 目的 | 範囲 | 導入手順 | 状態（2026-11-17 時点） |
+| 柱 | 目的 | 範囲 | 導入手順 | 状態（第 1 の柱は 2026-11-17、第 2 と第 3 の柱は 2026-12-05 時点） |
 |---|---|---|---|---|
 | 第 1: ソフトウェアサプライチェーンの可視化と対応 | 使っている構成要素を把握し、脆弱性と悪意のあるパッケージへの対応を、目標時間つきで回す | 対象リポジトリの SBOM、集約ジョブによる Issue 化、Renovate による更新、VEX、来歴証明、ONTAP の[アップグレード手順](../ontap-native/ontap-upgrade-for-security-advisories.md)。SBOM の最小要素は [1]、[2] を、保管と脆弱性管理の手順は [3] の 6.2 と第 7 章を参照する | [導入ガイド](supply-chain-adoption-guide.md) | 着手済み（spec `cyber-resilience-phase4-supply-chain` は完了） |
-| 第 2: RTO/RPO と SLA/SLO/SLI | サービス提供者が復旧時間と復旧点の目標を定め、満たせているかを測る | 目標の設定方法、参照構成（Snapshot、SnapMirror、AWS Backup などの組み合わせ）、リストア訓練 | [ガイド](recovery-objectives-guide.md)、[測定結果](recovery-measurement-results.md) | 着手済み（2026-11-20 時点。測定は進行中で、M1 の結果だけ公開） |
-| 第 3: フォレンジック | 侵害のあとに、何が起きたかを再構成できる証跡を残す | 証跡の取得手順、インシデント後のレビュー | 未作成 | 未着手（spec `cyber-resilience-phase6-forensics` は未作成） |
+| 第 2: RTO/RPO と SLA/SLO/SLI | サービス提供者が復旧時間と復旧点の目標を定め、満たせているかを測る | 目標の設定方法、参照構成（Snapshot、SnapMirror、AWS Backup などの組み合わせ）、リストア訓練 | [復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)、[復旧の測定結果](recovery-measurement-results.md) | 着手済み（spec `cyber-resilience-phase5-recovery-objectives`） |
+| 第 3: フォレンジック | 侵害のあとに、何が起きたかを再構成できる証跡を残す | 証跡の取得手順、インシデント後のレビュー | [証跡と証拠保全のガイド](forensics-evidence-guide.md)、[フォレンジックの測定結果](forensics-measurement-results.md) | 着手済み（spec `cyber-resilience-phase6-forensics`） |
 
 第 1 の柱が参照する資料は次のとおり。
 
@@ -81,7 +81,7 @@
 |---|---|---|
 | 第 1 | コンピュート側の構成要素の SBOM、版の固定、来歴証明を、作り直しの入力にする。ストレージ層の ONTAP の版は FSx の API で選べず、返ってもこない [E-058]。ONTAP の脆弱性への対応は、ONTAP 側で版を確認する[アップグレード手順](../ontap-native/ontap-upgrade-for-security-advisories.md)で行う | spec は完了。導入ガイドが手順を持ち、Spoke への採用は未了 |
 | 第 2 | 「クリーンな作り直し」を測る。第 1 の柱が固定した版でコンピュートを作り、同じボリュームを接続して、起動からデータを読めるまでの時間を測る。復旧点からの復元時間（Snapshot、SnapMirror、AWS Backup）とは別の測定として記録する。第 3 の柱との受け渡しの形も、先に着手するこの柱が定義する。復旧点の一覧と承認付きの復元の画面は、S3 Access Points のサーバーレスパターンのリポジトリのファイルポータルに[実装がある](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns/blob/main/solutions/amplify-portal/docs/data-protection-recovery-design.md)。実アカウントで確認した範囲は、[ラボの記録](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns/blob/main/infrastructure/shared-backup-vault-lab/docs/verification-record.md)に分けて書かれている | 着手済み |
-| 第 3 | 侵害されたコンピュートを作り直す前に、データ側で証跡を保全する。手順は [Ransomware Recovery Runbook の証拠保全](../runbooks/ransomware-recovery.md)にある。データの置き場が別の層なので、証跡の取得元（ONTAP の監査ログ、CloudTrail の FSx API の記録、AWS Backup の記録）をアクセスの経路ごとに分けて数えられる（推論） | 未着手 |
+| 第 3 | 侵害されたコンピュートを作り直す前に、データ側で証跡を保全する。手順の本体は [Ransomware Recovery Runbook の証拠保全](../runbooks/ransomware-recovery.md)にあり、ランブックとの差分と測定した所要時間は[証跡と証拠保全のガイドのデータ側の証拠保全の手順](forensics-evidence-guide.md#データ側の証拠保全の手順)にある。データの置き場が別の層なので、証跡の取得元（ONTAP の監査ログ、CloudTrail の FSx API の記録、AWS Backup の記録）をアクセスの経路ごとに分けて数えられる（推論）。経路ごとの記録の有無は[ガイドの経路ごとの証跡](forensics-evidence-guide.md#アクセスの経路ごとの証跡)にある | 着手済み |
 
 ### 根拠の区分
 
@@ -96,8 +96,8 @@
 | 稼働中の環境を更新せず、新しい環境を作って切り替える | documented | [REL08-BP04](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_tracking_change_management_immutable_infrastructure.html)。ページは FSx for ONTAP に触れない |
 | バックアップと復元の自動化には、本番のデータと同じアクセス権を与えない | documented | [REL09-BP02](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_secured_backups_data.html)。同じアクセス権と、本番とバックアップで同じセキュリティドメインを使うことを、アンチパターンに挙げている |
 | 元の環境の外に、変更できないコピーを保管する | documented | [SEC08-BP03](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_protect_data_rest_automate_protection.html)。望ましい結果の記述 |
-| 固定した版でコンピュートを作り直し、同じボリュームを接続して復旧できる | hypothesis | 通しで測った記録は、Hub と Spoke を含む 13 リポジトリに見つからなかった（2026-11-17 に `clean rebuild` と「クリーンな作り直し」で検索し、どちらも一致なし）。第 2 の柱の最初の測定で確かめる |
-| データを分けると、層ごとに見える、版を上げられる、守れる | hypothesis | ボリューム単位の Snapshot、バックアップ、SnapMirror、FlexClone は文書にある。層ごとの一覧性や更新のしやすさを測った記録はない。VMware 移行の調査も、OS 起動とデータ層の分離を[確かめる仮説の 1 つ](https://github.com/Yoshiki0705/VMware-Migration-EC2-ONTAP/blob/main/docs/ja/research.md)と書く。ソフトウェアの一覧は第 1 の柱の SBOM の仕事で、データの置き場が直接与えるものではない |
+| 固定した版でコンピュートを作り直し、同じボリュームを接続して復旧できる | verified（範囲は次の条件に限る） | 通しで測った先行記録は、Hub と Spoke を含む 13 リポジトリに見つからなかった（2026-11-17 に `clean rebuild` と「クリーンな作り直し」で検索し、どちらも一致なし）。この表の 1 行目の Container-Datastore の検証は、計算資源を入れ替えたあとにデータが一致して読めたことまでを示し、固定した版からの作り直しの時間は測っていない。第 2 の柱の M4 が測った範囲は、検証用ファイルシステム 1 台（第 1 世代、SINGLE_AZ_1、ONTAP 9.19.1P4）、大きなファイルで 1 GiB、10 GiB、50 GiB、各 4 回以上である。作り直しは、CloudFormation でクライアントのスタックを新規に作り、同じ ONTAP のボリュームを再接続する操作で、アプリの応答と簡易確認の一致を終了の条件にした。50 GiB を超えるデータ、Multi-AZ、第 2 世代、ビルドの来歴証明の検証は測っていない。条件と数値は[復旧の測定結果の M4](recovery-measurement-results.md#m4-クリーンな作り直し) |
+| データを分けると、層ごとに見える、版を上げられる、守れる | hypothesis | ボリューム単位の Snapshot、バックアップ、SnapMirror、FlexClone は文書にある。層ごとの一覧性や更新のしやすさを測った記録はない。VMware 移行の調査も、OS 起動とデータ層の分離を[確かめる仮説の 1 つ](https://github.com/Yoshiki0705/VMware-Migration-EC2-ONTAP/blob/main/docs/ja/research.md)と書く。ソフトウェアの一覧は第 1 の柱の SBOM の仕事で、データの置き場が直接与えるものではない。第 2 の柱の M4 が与えた範囲は、1 台、50 GiB までの条件で、コンピュートを作り直して同じボリュームを読めるまでの時間にデータ量による差を読み取れなかったことだけである（[復旧の測定結果の M4](recovery-measurement-results.md#m4-クリーンな作り直し)）。層ごとの一覧性、版の上げやすさ、守りやすさは、M4 では測っていない |
 
 ### トレードオフ
 
@@ -137,7 +137,7 @@
 
 第 2 の柱と第 3 の柱は、受け渡しの項目を共有する。第 3 の柱から第 2 の柱へ渡すのは、どの復旧点に戻すかを判断した記録である。復旧点を決める時間を RTO に含めるかは、第 2 の柱が決める。どちらも他方の完了を前提にせず、先に着手する柱が受け渡しの形を定義する。
 
-CISA の KEV のカタログには、エントリーごとに `forensicTriage` の欄がある。`Yes` のエントリーは、第 3 の柱へ渡す入力の候補にする。2026-11-20 に取得したカタログ（`catalogVersion` 2026.11.18）では、1,786 件のうち 108 件が `Yes` だった（1 回の取得）。最初の `Yes` の追加日は 2026-06-25 で、それより前の 1,627 件はすべて `No` である。`Yes` の 108 件はすべて、追加日から 3 日が期限になっている。ただし `No` の中にも期限が 3 日のものが 23 件あるので、期限が 3 日であることは `Yes` の十分条件ではない。値の意味は CISA の指令（BOD 26-04）に従い、`Yes` はフォレンジックトリアージが必要、`No` は必要としない、である。`No` が「不要」の評価なのか「評価していない」を含むのかは、文書にない（遡って評価した形跡がないことからの推測）。`requiredAction` の文は `Yes` と `No` で同じなので、区別には使えない。第 3 の柱は `Yes` を、データ側の保全の最小の手順（保全用 Snapshot、監査ログの複写、FlexClone まで）を始める目印にする。`No` や欄なしを「保全は不要」とは読まない。判定や起票の条件にはしない。期限の 3 日はパッチや緩和の期限で、保全の期限ではない。指令が拘束するのは米国の連邦の文民行政機関で、それ以外の事業者には拘束力がない。第 1 の柱は、Issue の本文に値を表示するだけで、起票の判定には使わない。
+CISA の KEV のカタログには、エントリーごとに `forensicTriage` の欄がある。`Yes` のエントリーは、第 3 の柱へ渡す入力の候補にする。2026-11-20 に取得したカタログ（`catalogVersion` 2026.11.18）では、1,786 件のうち 108 件が `Yes` だった（1 回の取得）。最初の `Yes` の追加日は 2026-06-25 で、それより前の 1,627 件はすべて `No` である。`Yes` の 108 件はすべて、追加日から 3 日が期限になっている。ただし `No` の中にも期限が 3 日のものが 23 件あるので、期限が 3 日であることは `Yes` の十分条件ではない。値の意味は CISA の指令（BOD 26-04）に従い、`Yes` はフォレンジックトリアージが必要、`No` は必要としない、である。`No` が「不要」の評価なのか「評価していない」を含むのかは、文書にない（遡って評価した形跡がないことからの推測）。`requiredAction` の文は `Yes` と `No` で同じなので、区別には使えない。第 3 の柱は `Yes` を、データ側の保全の最小の手順（保全用 Snapshot、監査ログの複写、FlexClone まで）を始める目印にする。`No` や欄なしを「保全は不要」とは読まない。判定や起票の条件にはしない。期限の 3 日はパッチや緩和の期限で、保全の期限ではない。指令が拘束するのは米国の連邦の文民行政機関で、それ以外の事業者には拘束力がない。詳しい使い方は、証跡と証拠保全のガイドの[KEV の forensicTriage の使い方](forensics-evidence-guide.md#kev-の-forensictriage-の使い方)にある。第 1 の柱は、Issue の本文に値を表示するだけで、起票の判定には使わない。
 
 ## サービスレベルの考え方
 
@@ -151,14 +151,14 @@ SLA/SLO/SLI と RTO/RPO は、サービス提供者がエンドユーザーに�
 
 ## PDCA サイクル
 
-3 本の柱は、Plan、Do、Check、Act の繰り返しとして合わさる。第 2 と第 3 の柱の欄は、計画がない間は、方針の記述にとどめる。
+3 本の柱は、Plan、Do、Check、Act の繰り返しとして合わさる。第 2 と第 3 の柱の欄は、各柱の文書へのリンクを置く。手順と測定結果は、リンク先の文書が持つ。
 
 | 段階 | 第 1 の柱 | 第 2 の柱 | 第 3 の柱 | 柱の間のつながり |
 |---|---|---|---|---|
-| Plan | 対応時間の目標の参照値、Cooldown（Renovate の `minimumReleaseAge` [5]）、Issue を起票するしきい値を、サービス提供者が決める | SLO/RTO/RPO の設定方法（データ保護と復旧時間を含む可用性） | フォレンジックで残す証跡の範囲 | 第 3 の柱が決める証跡の範囲は、第 2 の柱の復旧点の判断の入力になる |
-| Do | Renovate の設定、再利用可能ワークフロー、集約ジョブの導入。版の固定と来歴証明は、クリーンな作り直し（第 2 の柱）の入力になる | 参照構成（Snapshot、SnapMirror、AWS Backup などを組み合わせた構成） | 証跡の取得手順 | 第 1 の柱の版の固定と来歴証明が、第 2 の柱の作り直しの入力になる |
-| Check | 対応時間の目標に対する実績（期限超過の件数、検出の実績）と CI/CD の記録 | SLI の測定、リストア訓練の結果（確認点と所要時間） | インシデント後のレビュー（記録の範囲） | 第 1 の柱の実行結果とリストア訓練の結果は、説明責任の記録になる（次の節） |
-| Act | 対応時間の目標と Cooldown の見直し | SLO と構成の見直し | Act に渡すフォレンジックの証跡と再発防止 | 第 3 の柱の証跡と再発防止が、第 2 の柱の復旧点の判断と第 1 の柱の目標の見直しに渡る |
+| Plan | 対応時間の目標の参照値、Cooldown（Renovate の `minimumReleaseAge` [5]）、Issue を起票するしきい値を、サービス提供者が決める | SLO/RTO/RPO の設定方法は[SLI/SLO の設定手順](recovery-objectives-guide.md#slislo-の設定手順) | フォレンジックで残す証跡の範囲は[アクセスの経路ごとの証跡](forensics-evidence-guide.md#アクセスの経路ごとの証跡) | 第 3 の柱が決める証跡の範囲は、第 2 の柱の復旧点の判断の入力になる |
+| Do | Renovate の設定、再利用可能ワークフロー、集約ジョブの導入。版の固定と来歴証明は、クリーンな作り直し（第 2 の柱）の入力になる | 参照構成（Snapshot、SnapMirror、AWS Backup などを組み合わせた構成）は[復旧の層ごとの特徴と実測の所在](recovery-objectives-guide.md#復旧の層ごとの特徴と実測の所在) | 証跡の取得手順は[証跡を有効にする手順と副作用](forensics-evidence-guide.md#証跡を有効にする手順と副作用)と[データ側の証拠保全の手順](forensics-evidence-guide.md#データ側の証拠保全の手順) | 第 1 の柱の版の固定と来歴証明が、第 2 の柱の作り直しの入力になる |
+| Check | 対応時間の目標に対する実績（期限超過の件数、検出の実績）と CI/CD の記録 | SLI の測定とリストア訓練の結果（確認点と所要時間）は[リストア訓練とリストア試験の実施](recovery-objectives-guide.md#リストア訓練とリストア試験の実施)。測定値は[復旧の測定結果](recovery-measurement-results.md) | 取り扱い記録と改ざんの検出は[取り扱い記録と改ざんの検出](forensics-evidence-guide.md#取り扱い記録と改ざんの検出)。インシデント後のレビューの手順は、このガイドに入っていない | 第 1 の柱の実行結果とリストア訓練の結果は、説明責任の記録になる（次の節） |
+| Act | 対応時間の目標と Cooldown の見直し | SLO と構成の見直しの契機は[PDCA での見直しの契機](recovery-objectives-guide.md#pdca-での見直しの契機) | Act に渡すフォレンジックの証跡は、[判断の記録の書き方](forensics-evidence-guide.md#判断の記録の書き方)で復旧点の判断として第 2 の柱へ渡す。再発防止の手順は、このガイドに入っていない | 第 3 の柱の証跡と再発防止が、第 2 の柱の復旧点の判断と第 1 の柱の目標の見直しに渡る |
 
 PDCA の 4 段階と説明責任の観点の NIST CSF 2.0 への対応は、framework mapping の[PDCA と説明責任の CSF 2.0 への対応](cyber-resilience-framework-mapping.md#pdca-と説明責任の-csf-20-への対応)にある。表はそこにだけ置き、この文書には写さない。解釈による対応で、NIST の認定ではない。
 
@@ -177,10 +177,10 @@ PDCA の 4 段階と説明責任の観点の NIST CSF 2.0 への対応は、fram
 | 柱 | 説明責任に提供する記録 | 説明の中での使い道 |
 |---|---|---|
 | 第 1 | 集約ジョブの実行結果（起票、更新、クローズ、VEX による除外とその理由、対応時間の目標の実績）、VEX の判断と承認の記録（OpenVEX [6]）、SBOM、来歴証明 | その時点で何が入っていて、いつ気づき、いつ直したか。作り直した構成が元と同じであることの根拠 |
-| 第 2（方針） | 復旧点の選定の理由と承認、復元の試験の結果と所要時間、RTO/RPO の目標と実績、受け入れたデータの損失の範囲 | どの時点に、なぜ戻したか。目標に対する実績はどうだったか |
-| 第 3（方針） | アクセスの経路ごとと管理面ごとの証跡、時系列の再構成、監査の記録が欠けた期間の記録、事後のレビュー | 何が起きたか、入口はどこか、再発をどう防ぐか |
+| 第 2 | 復旧点の選定の理由と承認、復元の試験の結果と所要時間、RTO/RPO の目標と実績、受け入れたデータの損失の範囲 | どの時点に、なぜ戻したか。目標に対する実績はどうだったか |
+| 第 3 | アクセスの経路ごとと管理面ごとの証跡、時系列の再構成、監査の記録が欠けた期間の記録、事後のレビュー | 何が起きたか、入口はどこか、再発をどう防ぐか |
 
-第 2 と第 3 の柱の行は、方針だけを書いている。それぞれの柱の計画ができたときに埋める。ストレージの種類ごとに残る記録の違いは、[ストレージの種類ごとのデータ保護](#ストレージの種類ごとのデータ保護)の節に挙げた Hub の文書を参照する。
+第 2 の柱の記録の形は[第 3 の柱への受け渡しの形式](recovery-objectives-guide.md#第-3-の柱への受け渡しの形式)に、第 3 の柱の記録の形は[判断の記録の書き方](forensics-evidence-guide.md#判断の記録の書き方)と[取り扱い記録と改ざんの検出](forensics-evidence-guide.md#取り扱い記録と改ざんの検出)にある。ストレージの種類ごとに残る記録の違いは、[ストレージの種類ごとのデータ保護](#ストレージの種類ごとのデータ保護)の節に挙げた Hub の文書を参照する。
 
 ## Resilience lifecycle との対応
 

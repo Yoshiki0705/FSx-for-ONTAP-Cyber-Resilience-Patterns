@@ -26,6 +26,8 @@ Why FSx for ONTAP appears in a whole-system security pattern, and how the three 
 | どの管理面で操作できるか調べる | [Management Planes for Cyber Resilience](docs/management-planes-cyber-resilience.md) | 10 min |
 | NIST CSF 2.0 で全体像と限界を把握する | [Framework Mapping](docs/en/cyber-resilience-framework-mapping.md) | 15 min |
 | ソフトウェアサプライチェーンの可視化と対応を導入する | [Supply-Chain Adoption Guide](docs/en/supply-chain-adoption-guide.md)（3 本の柱の位置づけは [Cyber Resilience Programme](docs/en/cyber-resilience-programme.md)） | 未測定 |
+| 復旧時間と復旧点の目標（RTO/RPO、SLO）を実測から決める | [Recovery Objectives Guide](docs/en/recovery-objectives-guide.md)（測定は [Recovery Measurement Results](docs/en/recovery-measurement-results.md)） | 未測定 |
+| 侵害の調査で残る証跡と、データ側の証拠保全を確認する | [Forensics Evidence Guide](docs/en/forensics-evidence-guide.md)（測定は [Forensics Measurement Results](docs/en/forensics-measurement-results.md)） | 未測定 |
 | セルフマネージドの ONTAP をセキュリティアドバイザリに合わせてバージョンアップする | [ONTAP Upgrade Procedure](docs/ontap-native/ontap-upgrade-for-security-advisories.md) | 未測定 |
 | 情報漏洩（持ち出し）を疑ったときに対応する | [Data Exfiltration Response Runbook](docs/runbooks/data-exfiltration-response.md) | 10 min |
 | 管理面の侵害に備えて隔離バックアップを設計する | [Logically Air-Gapped Vault Guide](docs/data-protection/aws-backup-logically-air-gapped-vault.md) | 15 min |

@@ -1,0 +1,150 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  FSx for ONTAP Cyber Resilience - Recovery-objective Measurement_Client.
+  One Linux (arm64) EC2 instance that mounts a test volume over NFS, writes and checks test data,
+  and is reached only through AWS Systems Manager Session Manager. It reuses an existing subnet and
+  security group and creates no network resource. Its role holds AmazonSSMManagedInstanceCore only:
+  it has no access to Secrets Manager or to ONTAP credentials. Not deployed by this template's
+  authoring change; validated with cfn-lint and cfn-guard only.
+# -------------------------------------------------------------------
+# Parameters
+# -------------------------------------------------------------------
+Parameters:
+  ProjectName:
+    Type: String
+    Default: fsxn-cyber-resilience-patterns
+    Description: Value of the Project tag.
+  MeasurementId:
+    Type: String
+    AllowedPattern: '^(p5-m|p6-fm)[1-6]-[0-9]{8}$'
+    ConstraintDescription: >
+      Use the form p5-m<1-6>-<YYYYMMDD> (recovery objectives, for example p5-m4-20261120) or
+      p6-fm<1-6>-<YYYYMMDD> (forensics, for example p6-fm1-20261120).
+    Description: Measurement series identifier (Measurement_Tag MeasurementId).
+  LayerTag:
+    Type: String
+    Default: recovery-objectives
+    AllowedValues:
+      - recovery-objectives
+      - forensics
+    Description: Value of the Layer tag. The forensics measurements pass forensics; the default keeps the recovery objectives.
+  ComponentTag:
+    Type: String
+    Default: phase5-measurement
+    AllowedValues:
+      - phase5-measurement
+      - phase6-measurement
+    Description: Value of the Component tag. The forensics measurements pass phase6-measurement; the default keeps the recovery objectives.
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Existing subnet in the VPC of the file system under test.
+  SecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: >
+      Existing security group of the client. The file system security group must allow NFS
+      (TCP/UDP 2049, 111, 635, 4045, 4046) from it.
+  AmiId:
+    Type: AWS::EC2::Image::Id
+    Description: >
+      Amazon Linux 2023 arm64 AMI ID, resolved on the measurement day and fixed for the
+      whole series (record the date and the ID).
+  InstanceType:
+    Type: String
+    Default: c7gn.large
+    # Baseline network bandwidth (EC2 DescribeInstanceTypes, ap-northeast-1, checked 2026-11-18):
+    # c7gn.large 6.25 Gbps, c7gn.xlarge 12.5, c6gn.large 3.0, c6gn.xlarge 6.3. Each is above the
+    # 128 MBps (about 1.02 Gbps) file system. Burstable types (t4g and similar) are left out on
+    # purpose: their network and CPU credits run out during a measurement.
+    AllowedValues: [c7gn.large, c7gn.xlarge, c6gn.large, c6gn.xlarge]
+    Description: >
+      Instance type whose baseline network bandwidth is at least the file system throughput
+      capacity. Burstable types are not allowed.
+  RootVolumeSizeGiB:
+    Type: Number
+    Default: 100
+    MinValue: 30
+    MaxValue: 200
+    Description: >
+      Root EBS size in GiB. The 50 GiB dataset and its manifest are kept on this disk, so the
+      default leaves room for them.
+# -------------------------------------------------------------------
+# Resources
+# -------------------------------------------------------------------
+Resources:
+  ClientRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore'
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Layer
+          Value: !Ref LayerTag
+        - Key: Component
+          Value: !Ref ComponentTag
+        - Key: MeasurementId
+          Value: !Ref MeasurementId
+        - Key: Teardown
+          Value: required
+  ClientInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref ClientRole
+  ClientInstance:
+    Type: AWS::EC2::Instance
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref InstanceType
+      SubnetId: !Ref SubnetId
+      SecurityGroupIds:
+        - !Ref SecurityGroupId
+      IamInstanceProfile: !Ref ClientInstanceProfile
+      EbsOptimized: true
+      Monitoring: true
+      MetadataOptions:
+        HttpTokens: required
+        HttpEndpoint: enabled
+        HttpPutResponseHopLimit: 1
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: !Ref RootVolumeSizeGiB
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${MeasurementId}-measurement-client'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Layer
+          Value: !Ref LayerTag
+        - Key: Component
+          Value: !Ref ComponentTag
+        - Key: MeasurementId
+          Value: !Ref MeasurementId
+        - Key: Role
+          Value: measurement-client
+        - Key: Teardown
+          Value: required
+# -------------------------------------------------------------------
+# Outputs
+# -------------------------------------------------------------------
+Outputs:
+  InstanceId:
+    Description: Measurement_Client instance ID (target of Session Manager and SSM Run Command).
+    Value: !Ref ClientInstance
+  RoleName:
+    Description: IAM role attached to the instance (AmazonSSMManagedInstanceCore only).
+    Value: !Ref ClientRole

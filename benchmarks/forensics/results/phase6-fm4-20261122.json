@@ -1,0 +1,945 @@
+{
+  "extra_points": [],
+  "groups": {
+    "fm4-clock-offset-ontap-client-cli": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM4",
+      "metric": null,
+      "metrics": {
+        "client_chrony_ms": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 1
+        },
+        "operator_vs_ontap_ms": {
+          "max": -54.6,
+          "median": -54.6,
+          "min": -54.6,
+          "n": 1
+        }
+      },
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1、再現未確認",
+      "variant": "clock-offset"
+    },
+    "fm4-clock-pair-fsx-tag-cloudtrail-morning": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 0.69,
+      "measurement": "FM4",
+      "median": 0.65,
+      "median_of": "operations",
+      "metric": "clock_difference_seconds",
+      "min": -0.33,
+      "n": 20,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1、再現未確認",
+      "variant": "clock-pair"
+    },
+    "fm4-clock-pair-mgmt-patch-mgmt-audit-evening": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": -1.080913,
+      "measurement": "FM4",
+      "median": -1.462453,
+      "median_of": "operations",
+      "metric": "clock_difference_seconds",
+      "min": -2.024613,
+      "n": 20,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1、再現未確認",
+      "variant": "clock-pair"
+    },
+    "fm4-clock-pair-mgmt-patch-mgmt-audit-morning": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": -1.044549,
+      "measurement": "FM4",
+      "median": -1.504578,
+      "median_of": "operations",
+      "metric": "clock_difference_seconds",
+      "min": -2.016951,
+      "n": 20,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1、再現未確認",
+      "variant": "clock-pair"
+    },
+    "fm4-clock-pair-nfs-write-file-mtime-evening": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 0.0005,
+      "measurement": "FM4",
+      "median": -0.0045,
+      "median_of": "operations",
+      "metric": "clock_difference_seconds",
+      "min": -0.009,
+      "n": 20,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1、再現未確認",
+      "variant": "clock-pair"
+    },
+    "fm4-clock-pair-nfs-write-file-mtime-morning": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 0.0025,
+      "measurement": "FM4",
+      "median": -0.00275,
+      "median_of": "operations",
+      "metric": "clock_difference_seconds",
+      "min": -0.007,
+      "n": 20,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1、再現未確認",
+      "variant": "clock-pair"
+    },
+    "fm4-clock-pair-nfs-write-ontap-audit-evening": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": -0.000969,
+      "measurement": "FM4",
+      "median": -0.0052285000000000005,
+      "median_of": "operations",
+      "metric": "clock_difference_seconds",
+      "min": -0.013943,
+      "n": 20,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1、再現未確認",
+      "variant": "clock-pair"
+    },
+    "fm4-clock-pair-nfs-write-ontap-audit-morning": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 0.001294,
+      "measurement": "FM4",
+      "median": -0.0032225,
+      "median_of": "operations",
+      "metric": "clock_difference_seconds",
+      "min": -0.008727,
+      "n": 20,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1、再現未確認",
+      "variant": "clock-pair"
+    },
+    "fm4-clock-pair-snapshot-snapshot-evening": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": -1.013068,
+      "measurement": "FM4",
+      "median": -1.5113284999999999,
+      "median_of": "operations",
+      "metric": "clock_difference_seconds",
+      "min": -1.965017,
+      "n": 20,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1、再現未確認",
+      "variant": "clock-pair"
+    },
+    "fm4-clock-pair-snapshot-snapshot-morning": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": -1.002328,
+      "measurement": "FM4",
+      "median": -1.4613505,
+      "median_of": "operations",
+      "metric": "clock_difference_seconds",
+      "min": -1.921483,
+      "n": 20,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1、再現未確認",
+      "variant": "clock-pair"
+    }
+  },
+  "reanalysis": {
+    "files": 1,
+    "records_changed": 1,
+    "sha256": "aa4049a5011f2c5612aa4a273a0609382d25968fd55539ea9624951f3e39fcd2"
+  },
+  "records": [
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "client_within_limit",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "ClockOffset",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "cli-passthrough",
+        "source_time_notation": {
+          "cloudtrail": {
+            "resolution_seconds": 1
+          },
+          "ontap_audit": {
+            "fraction_digits": 0
+          }
+        },
+        "time_differences_ms": {
+          "client_chrony": 0.0,
+          "operator_vs_ontap": -54.6
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "clock_offsets_ms": {
+          "client_chrony": 0.0,
+          "operator_vs_ontap": -54.6,
+          "operator_vs_ontap_rtt": 61.0
+        },
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm4-clock-offset-ontap-client-cli",
+      "measurement": "FM4",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "timings_error_ms": 3030.5
+      },
+      "variant": "clock-offset"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "file_mtime_observed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "ClockPair",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "nfs",
+        "source_time_notation": {
+          "file_mtime": {
+            "resolution_seconds": 0.001
+          }
+        },
+        "time_differences_ms": {
+          "file_mtime_max": 0.5,
+          "file_mtime_median": -4.5,
+          "file_mtime_min": -9.0
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5389866666666666,
+          "network_throughput_utilization_max_pct": 0.3897479
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm4-clock-pair-nfs-write-file-mtime-evening",
+      "measurement": "FM4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "timings_error_ms": 1000.0
+      },
+      "variant": "clock-pair"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ontap_audit_observed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "ClockPair",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "nfs",
+        "source_time_notation": {
+          "ontap_audit": {
+            "resolution_seconds": 1e-06
+          }
+        },
+        "time_differences_ms": {
+          "ontap_audit_max": -1.0,
+          "ontap_audit_median": -5.2,
+          "ontap_audit_min": -13.9
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5389866666666666,
+          "network_throughput_utilization_max_pct": 0.3897479
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm4-clock-pair-nfs-write-ontap-audit-evening",
+      "measurement": "FM4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "timings_error_ms": 1000.0
+      },
+      "variant": "clock-pair"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "snapshot_observed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "ClockPair",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch",
+        "source_time_notation": {
+          "snapshot": {
+            "resolution_seconds": 1.0
+          }
+        },
+        "time_differences_ms": {
+          "snapshot_max": -1013.1,
+          "snapshot_median": -1511.3,
+          "snapshot_min": -1965.0
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5389866666666666,
+          "network_throughput_utilization_max_pct": 0.3897479
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm4-clock-pair-snapshot-snapshot-evening",
+      "measurement": "FM4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "timings_error_ms": 1000.0
+      },
+      "variant": "clock-pair"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_observed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "ClockPair",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch",
+        "source_time_notation": {
+          "mgmt_audit": {
+            "resolution_seconds": 1.0
+          }
+        },
+        "time_differences_ms": {
+          "mgmt_audit_max": -1080.9,
+          "mgmt_audit_median": -1462.5,
+          "mgmt_audit_min": -2024.6
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5389866666666666,
+          "network_throughput_utilization_max_pct": 0.3897479
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm4-clock-pair-mgmt-patch-mgmt-audit-evening",
+      "measurement": "FM4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "timings_error_ms": 1000.0
+      },
+      "variant": "clock-pair"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "file_mtime_observed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "ClockPair",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "nfs",
+        "source_time_notation": {
+          "file_mtime": {
+            "resolution_seconds": 0.001
+          }
+        },
+        "time_differences_ms": {
+          "file_mtime_max": 2.5,
+          "file_mtime_median": -2.8,
+          "file_mtime_min": -7.0
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.8991466666666666,
+          "network_throughput_utilization_max_pct": 0.3276198777777778
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm4-clock-pair-nfs-write-file-mtime-morning",
+      "measurement": "FM4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "timings_error_ms": 1000.0
+      },
+      "variant": "clock-pair"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ontap_audit_observed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "ClockPair",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "nfs",
+        "source_time_notation": {
+          "ontap_audit": {
+            "resolution_seconds": 1e-06
+          }
+        },
+        "time_differences_ms": {
+          "ontap_audit_max": 1.3,
+          "ontap_audit_median": -3.2,
+          "ontap_audit_min": -8.7
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.8991466666666666,
+          "network_throughput_utilization_max_pct": 0.3276198777777778
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm4-clock-pair-nfs-write-ontap-audit-morning",
+      "measurement": "FM4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "timings_error_ms": 1000.0
+      },
+      "variant": "clock-pair"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "snapshot_observed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "ClockPair",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch",
+        "source_time_notation": {
+          "snapshot": {
+            "resolution_seconds": 1.0
+          }
+        },
+        "time_differences_ms": {
+          "snapshot_max": -1002.3,
+          "snapshot_median": -1461.4,
+          "snapshot_min": -1921.5
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5992533333333333,
+          "network_throughput_utilization_max_pct": 0.35831613333333334
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm4-clock-pair-snapshot-snapshot-morning",
+      "measurement": "FM4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "timings_error_ms": 1000.0
+      },
+      "variant": "clock-pair"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_observed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "ClockPair",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch",
+        "source_time_notation": {
+          "mgmt_audit": {
+            "resolution_seconds": 1.0
+          }
+        },
+        "time_differences_ms": {
+          "mgmt_audit_max": -1044.5,
+          "mgmt_audit_median": -1504.6,
+          "mgmt_audit_min": -2017.0
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5992533333333333,
+          "network_throughput_utilization_max_pct": 0.3629974222222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm4-clock-pair-mgmt-patch-mgmt-audit-morning",
+      "measurement": "FM4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "timings_error_ms": 1000.0
+      },
+      "variant": "clock-pair"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "cloudtrail_observed",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "ClockPair",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch",
+        "source_time_notation": {
+          "cloudtrail": {
+            "resolution_seconds": 1.0
+          }
+        },
+        "time_differences_ms": {
+          "cloudtrail_max": 690.0,
+          "cloudtrail_median": 650.0,
+          "cloudtrail_min": -330.0
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.8757333333333334,
+          "network_throughput_utilization_max_pct": 0.7583216444444443
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm4-clock-pair-fsx-tag-cloudtrail-morning",
+      "measurement": "FM4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "timings_error_ms": 1000.0
+      },
+      "variant": "clock-pair"
+    }
+  ],
+  "schema_version": "1",
+  "source_index_sha256": "3671493bf91ce86c9c14070aac71dbbca37fa48a93a27328f1a30d555be2a2d4"
+}

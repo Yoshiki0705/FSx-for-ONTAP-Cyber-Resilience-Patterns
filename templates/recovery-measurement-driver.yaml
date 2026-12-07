@@ -1,0 +1,1127 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  FSx for ONTAP Cyber Resilience - measurement driver (second pillar M2 onward, third pillar FM1 to FM6).
+  One stack per series (MeasurementId p5-m<N>-<date> or p6-fm<N>-<date>). One Linux (arm64) EC2
+  instance in the VPC of the file system under test. It runs the driver, talks to the ONTAP
+  management endpoint directly (no port forward) and commands the separate Measurement_Client
+  through SSM Run Command. Its role reads exactly one Secrets Manager secret (the fsxadmin
+  credentials, passed as an ARN) and holds the AWS actions the driver uses, scoped by ARN or tag.
+  The forensics permissions exist only when both ForensicsTrail parameters are set. A private S3
+  bucket carries the code package, state, records and logs. Reuses an existing subnet and security
+  group and creates no network resource.
+# -------------------------------------------------------------------
+# Parameters
+# -------------------------------------------------------------------
+Parameters:
+  ProjectName:
+    Type: String
+    Default: fsxn-cyber-resilience-patterns
+    Description: Value of the Project tag.
+  MeasurementId:
+    Type: String
+    AllowedPattern: '^p(5-m|6-fm)[1-6]-[0-9]{8}$'
+    ConstraintDescription: Use the form p5-m<1-6>-<YYYYMMDD> (second pillar) or p6-fm<1-6>-<YYYYMMDD> (third pillar), for example p5-m2-20261120 or p6-fm1-20261121.
+    Description: Measurement series identifier (Measurement_Tag MeasurementId). The role may start, stop and command only instances that carry the same value.
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Existing subnet in the VPC of the file system under test.
+  SecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: >
+      Existing security group of the driver. The file system security group must allow HTTPS
+      (TCP 443) to the management endpoint from it.
+  AmiId:
+    Type: AWS::EC2::Image::Id
+    Description: Amazon Linux 2023 arm64 AMI ID, resolved on the measurement day and fixed for the series.
+  InstanceType:
+    Type: String
+    Default: t4g.small
+    AllowedValues: [t4g.small, t4g.medium, c7g.large]
+    Description: >
+      The driver only issues API calls and waits; it moves no test data, so the network baseline
+      that limits the Measurement_Client does not apply to it.
+  RootVolumeSizeGiB:
+    Type: Number
+    Default: 30
+    MinValue: 20
+    MaxValue: 100
+    Description: Root EBS size in GiB (code, Python environment, state, records, logs).
+  FsxAdminSecretArn:
+    Type: String
+    AllowedPattern: '^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$'
+    ConstraintDescription: Use the full ARN of one Secrets Manager secret.
+    Description: >
+      ARN of the fsxadmin secret of the verification file system, resolved by its FileSystemId tag
+      or description (never by name, never the generic-named secret of another file system).
+      The only resource the role can read with secretsmanager:GetSecretValue.
+  FileSystemId:
+    Type: String
+    AllowedPattern: '^fs-[0-9a-f]{17}$'
+    Description: ID of the verification file system. FSx create and delete actions are limited to resources with the MeasurementId tag.
+  ArtifactExpirationDays:
+    Type: Number
+    Default: 14
+    MinValue: 1
+    MaxValue: 90
+    Description: Days after which objects in the artifact bucket expire.
+  ForensicsTrailArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws:cloudtrail:[a-z0-9-]+:[0-9]{12}:trail/[A-Za-z0-9._-]+$'
+    ConstraintDescription: Empty, or the full ARN of one existing CloudTrail trail.
+    Description: >
+      Third pillar only. The one existing trail whose log the driver reads (configuration, status and
+      validation). Set together with ForensicsTrailBucketName, or leave both empty.
+  ForensicsTrailBucketName:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[a-z0-9][a-z0-9.-]{2,62}$'
+    ConstraintDescription: Empty, or an S3 bucket name.
+    Description: Third pillar only. The bucket that holds that trail's log files. Read-only access, limited to this account's AWSLogs prefix.
+  ForensicsTrailLogPrefix:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*/$'
+    ConstraintDescription: Empty, or a key prefix that ends with a slash (the trail's own prefix, if it has one).
+    Description: Third pillar only. The trail's S3 key prefix, if it has one.
+  EnableRestoreTesting:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >
+      M3 only (MeasurementId p5-m3-...). When true the stack also creates a dedicated AWS Backup restore role, tagged and removed
+      with the stack, and grants the driver the AWS Backup actions of M3, each limited to that role, to restore testing plans named
+      p5m3_*, or to resources that carry this MeasurementId tag. Leave false for every other measurement.
+  EnableRebuild:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >
+      M4 only (MeasurementId p5-m4-...). When true the stack also creates a CloudFormation service role (RebuildStackRole) and lets the driver
+      create and delete the client stacks named p5m-m4-*, only through that role and only with this MeasurementId tag. The service role can
+      launch tagged instances and create the client's SSM-only IAM role; the driver itself gets none of those rights. Leave false otherwise.
+  EnableSnapMirror:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >
+      M5 only (MeasurementId p5-m5-...). When true the driver may create an SVM on this file system with the MeasurementId request tag and delete
+      SVMs that carry the tag (the SVM count goes from 5 to 6 for the measurement). It also gets a CloudFormation service role (SnapMirrorStackRole)
+      and may create, update, delete and describe the client stack named p5m-m5-*, only through that role and, for create, only with this MeasurementId
+      tag (the same pattern as EnableRebuild). Every tag condition of this stack uses its own MeasurementId, so the M5 stack, SVM and client carry the
+      M5 value only when this stack's MeasurementId is the M5 one. Leave false otherwise.
+  GateFileSystemId:
+    Type: String
+    Default: ''
+    AllowedPattern: '^(fs-[0-9a-f]{17})?$'
+    ConstraintDescription: Empty, or one file system id.
+    Description: >
+      Cross-file-system SnapMirror (M5X) only. The gate file system (the destination, in the same Region). Together with GateFsxAdminSecretArn it adds one managed
+      policy: volume creation on this one file system (still only with the MeasurementId request tag) and a read of one secret. Empty for every other stack.
+  GateFsxAdminSecretArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^(arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+)?$'
+    ConstraintDescription: Empty, or the full ARN of one Secrets Manager secret.
+    Description: >
+      Cross-file-system SnapMirror (M5X) only. ARN of the fsxadmin secret of the gate file system, chosen by its FileSystemId tag (never by name). The role may read
+      exactly this secret and the one of FsxAdminSecretArn.
+  AdditionalMeasurementIds:
+    Type: CommaDelimitedList
+    Default: ''
+    Description: >
+      Optional. Exact MeasurementId values, in addition to this stack's own, that every MeasurementId tag condition of the driver role accepts
+      (request tags and resource tags). One unattended driver can then run several series (for example the M5 and the third pillar's FM ids).
+      No wildcards; each entry is compared as an exact string. Empty for every stack that runs one series.
+  PeerMeasurementId:
+    Type: String
+    Default: ''
+    AllowedPattern: '^(p5-m[1-6]-[0-9]{8})?$'
+    ConstraintDescription: Empty, or the form p5-m<1-6>-<YYYYMMDD>.
+    Description: >
+      Optional. The MeasurementId of an earlier measurement whose FSx volumes and backups this driver may delete and whose client it may stop
+      (the unattended chain tears M2 down before M3 runs). Empty for every stack that has no such peer.
+  PeerBucketName:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([a-z0-9][a-z0-9.-]{1,61}[a-z0-9])?$'
+    ConstraintDescription: Empty, or one S3 bucket name.
+    Description: Optional. The artifact bucket of the peer driver; this role may read (never write) its objects. Set together with PeerMeasurementId.
+  ForensicsPeerBucketName:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([a-z0-9][a-z0-9.-]{1,61}[a-z0-9])?$'
+    ConstraintDescription: Empty, or one S3 bucket name.
+    Description: >
+      Third pillar only. The artifact bucket of the second pillar's M3 driver. The role may read (never write) objects under
+      private/measurements/phase5/ in that bucket, for the unattended chain that waits for M3 and takes over its cost ledger. Empty when the chain is not used.
+# -------------------------------------------------------------------
+# Rules and conditions
+# -------------------------------------------------------------------
+Rules:
+  ForensicsTrailParametersTogether:
+    Assertions:
+      - Assert:
+          Fn::Or:
+            - Fn::And:
+                - Fn::Equals: [!Ref ForensicsTrailArn, '']
+                - Fn::Equals: [!Ref ForensicsTrailBucketName, '']
+            - Fn::And:
+                - Fn::Not: [Fn::Equals: [!Ref ForensicsTrailArn, '']]
+                - Fn::Not: [Fn::Equals: [!Ref ForensicsTrailBucketName, '']]
+        AssertDescription: Set ForensicsTrailArn and ForensicsTrailBucketName together, or leave both empty.
+Conditions:
+  EnableForensics: !And
+    - !Not [!Equals [!Ref ForensicsTrailArn, '']]
+    - !Not [!Equals [!Ref ForensicsTrailBucketName, '']]
+  IsForensicsSeries: !Equals [!Select [0, !Split ['-', !Ref MeasurementId]], 'p6']
+  HasForensicsPeer: !Not [!Equals [!Ref ForensicsPeerBucketName, '']]
+  HasAdditionalMeasurementIds: !Not [!Equals [!Join ['', !Ref AdditionalMeasurementIds], '']]
+  RestoreTestingEnabled: !Equals [!Ref EnableRestoreTesting, 'true']
+  RebuildEnabled: !Equals [!Ref EnableRebuild, 'true']
+  SnapMirrorEnabled: !Equals [!Ref EnableSnapMirror, 'true']
+  CrossFsEnabled: !And
+    - !Not [!Equals [!Ref GateFileSystemId, '']]
+    - !Not [!Equals [!Ref GateFsxAdminSecretArn, '']]
+  HasPeer: !And
+    - !Not [!Equals [!Ref PeerMeasurementId, '']]
+    - !Not [!Equals [!Ref PeerBucketName, '']]
+# -------------------------------------------------------------------
+# Resources
+# -------------------------------------------------------------------
+Resources:
+  ArtifactBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+            BucketKeyEnabled: true
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireArtifacts
+            Status: Enabled
+            ExpirationInDays: !Ref ArtifactExpirationDays
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 1
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Layer
+          Value: !If [IsForensicsSeries, forensics, recovery-objectives]
+        - Key: Component
+          Value: !If [IsForensicsSeries, phase6-measurement-driver, phase5-measurement-driver]
+        - Key: MeasurementId
+          Value: !Ref MeasurementId
+        - Key: Teardown
+          Value: required
+  ArtifactBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ArtifactBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt ArtifactBucket.Arn
+              - !Sub '${ArtifactBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+  DriverRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore'
+      Policies:
+        - PolicyName: DriverSecretAndArtifacts
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadTheOneFsxAdminSecret
+                Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                  - secretsmanager:DescribeSecret
+                Resource: !Ref FsxAdminSecretArn
+              - Sid: ArtifactBucketObjects
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: !Sub '${ArtifactBucket.Arn}/*'
+              - Sid: ArtifactBucketList
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt ArtifactBucket.Arn
+        - PolicyName: DriverReadOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: DescribeOnly
+                Effect: Allow
+                Action:
+                  - fsx:DescribeVolumes
+                  - fsx:DescribeBackups
+                  - fsx:DescribeFileSystems
+                  - fsx:DescribeStorageVirtualMachines
+                  - ec2:DescribeInstances
+                  - ec2:DescribeInstanceStatus
+                  - ssm:DescribeInstanceInformation
+                  - ssm:GetCommandInvocation
+                  - ssm:ListCommandInvocations
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStackResources
+                  - cloudwatch:GetMetricStatistics
+                  - cloudwatch:GetMetricData
+                  - cloudwatch:ListMetrics
+                Resource: '*'
+              - Sid: ReadAmiParameter
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}::parameter/aws/service/ami-amazon-linux-latest/*'
+        - PolicyName: DriverFsxWrites
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: CreateTaggedOnly
+                Effect: Allow
+                Action:
+                  - fsx:CreateVolume
+                  - fsx:CreateBackup
+                  - fsx:CreateVolumeFromBackup
+                  - fsx:TagResource
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:volume/*'
+                  - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:backup/*'
+                Condition:
+                  StringEquals:
+                    aws:RequestTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+              # The request-tag condition applies to the resource being created only. The existing parents
+              # (the file system, an SVM) and the source of a restore or backup are authorised separately.
+              - Sid: AttachToTheFileSystemAndItsSvms
+                Effect: Allow
+                Action:
+                  - fsx:CreateVolume
+                  - fsx:CreateVolumeFromBackup
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:storage-virtual-machine/*'
+                  - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:file-system/${FileSystemId}'
+              - Sid: UseTaggedSourcesOnly
+                Effect: Allow
+                Action:
+                  - fsx:CreateBackup
+                  - fsx:CreateVolumeFromBackup
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:volume/*'
+                  - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:backup/*'
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+              - Sid: DeleteTaggedOnly
+                Effect: Allow
+                Action:
+                  - fsx:DeleteVolume
+                  - fsx:DeleteBackup
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:volume/*'
+                  - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:backup/*'
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+        - PolicyName: DriverClientControl
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: StartStopClient
+                Effect: Allow
+                Action:
+                  - ec2:StartInstances
+                  - ec2:StopInstances
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+                    aws:ResourceTag/Role: measurement-client
+              - Sid: RunCommandOnClient
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+                Condition:
+                  StringEquals:
+                    ssm:resourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+                    ssm:resourceTag/Role: measurement-client
+              - Sid: RunCommandDocument
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}::document/AWS-RunShellScript'
+              - Sid: NeverTouchTheDriverItself
+                Effect: Deny
+                Action:
+                  - ec2:StartInstances
+                  - ec2:StopInstances
+                  - ec2:TerminateInstances
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/Role: measurement-driver
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Layer
+          Value: !If [IsForensicsSeries, forensics, recovery-objectives]
+        - Key: Component
+          Value: !If [IsForensicsSeries, phase6-measurement-driver, phase5-measurement-driver]
+        - Key: MeasurementId
+          Value: !Ref MeasurementId
+        - Key: Teardown
+          Value: required
+  # M3: the role AWS Backup assumes to back the volume up and to run the restore tests. The AWS-managed default role
+  # (AWSBackupDefaultServiceRole) carries the same two managed policies, which allow FSx actions on every volume and backup
+  # of the account, so M3 uses its own role: tagged, named in the Teardown_Manifest, and deleted with this stack.
+  RestoreRole:
+    Type: AWS::IAM::Role
+    Condition: RestoreTestingEnabled
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: backup.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup'
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForRestores'
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Layer
+          Value: recovery-objectives
+        - Key: Component
+          Value: phase5-measurement-driver
+        - Key: MeasurementId
+          Value: !Ref MeasurementId
+        - Key: Teardown
+          Value: required
+  # M4: the driver deletes and creates the client stack in every repetition. The stack's resources are made by CloudFormation with this
+  # service role, so the driver role holds no EC2 or IAM rights of its own.
+  RebuildStackRole:
+    Type: AWS::IAM::Role
+    Condition: RebuildEnabled
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudformation.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: RebuildStackResources
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadForStackOperations
+                Effect: Allow
+                Action:
+                  - ec2:DescribeInstances
+                  - ec2:DescribeInstanceTypes
+                  - ec2:DescribeImages
+                  - ec2:DescribeSubnets
+                  - ec2:DescribeSecurityGroups
+                  - ec2:DescribeVolumes
+                  - ec2:DescribeNetworkInterfaces
+                  - ec2:DescribeTags
+                Resource: '*'
+              - Sid: LaunchTaggedClientInstances
+                Effect: Allow
+                Action: ec2:RunInstances
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+                Condition:
+                  StringEquals:
+                    aws:RequestTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+              - Sid: LaunchUsesExistingNetworkAndImage
+                Effect: Allow
+                Action: ec2:RunInstances
+                Resource:  # the volume and network interface are created by the launch and carry no request tag; the instance above must be tagged
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}::image/*'
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:subnet/*'
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group/*'
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:volume/*'
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:network-interface/*'
+              - Sid: TagOnLaunchOnly
+                Effect: Allow
+                Action: ec2:CreateTags
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:*/*'
+                Condition:
+                  StringEquals:
+                    ec2:CreateAction: RunInstances
+              - Sid: TerminateTaggedClientInstances
+                Effect: Allow
+                Action: ec2:TerminateInstances
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+              - Sid: ManageTheClientRoleAndProfileOfTheStack
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:GetRole
+                  - iam:TagRole
+                  - iam:CreateInstanceProfile
+                  - iam:DeleteInstanceProfile
+                  - iam:GetInstanceProfile
+                  - iam:TagInstanceProfile
+                  - iam:AddRoleToInstanceProfile
+                  - iam:RemoveRoleFromInstanceProfile
+                  - iam:DetachRolePolicy
+                  - iam:ListAttachedRolePolicies
+                  - iam:ListRolePolicies
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/p5m-m4-*'
+                  - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:instance-profile/p5m-m4-*'
+              - Sid: AttachOnlyTheSsmCorePolicy
+                Effect: Allow
+                Action: iam:AttachRolePolicy
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/p5m-m4-*'
+                Condition:
+                  ArnEquals:
+                    iam:PolicyARN: !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore'
+              - Sid: PassTheClientRoleToEc2Only
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/p5m-m4-*'
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: ec2.amazonaws.com
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Layer
+          Value: recovery-objectives
+        - Key: Component
+          Value: phase5-measurement-driver
+        - Key: MeasurementId
+          Value: !Ref MeasurementId
+        - Key: Teardown
+          Value: required
+  DriverRebuildManagedPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: RebuildEnabled
+    Properties:
+      ManagedPolicyName: !Sub "${AWS::StackName}-DriverRebuild"
+      Roles:
+        - !Ref DriverRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: CreateOnlyTaggedClientStacksThroughTheServiceRole
+            Effect: Allow
+            Action: cloudformation:CreateStack
+            Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/p5m-m4-*/*'
+            Condition:
+              StringEquals:
+                aws:RequestTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+                cloudformation:RoleARN: !GetAtt RebuildStackRole.Arn
+          - Sid: DeleteAndReadTheClientStacks
+            Effect: Allow
+            Action:
+              - cloudformation:DeleteStack
+              - cloudformation:DescribeStacks
+              - cloudformation:DescribeStackEvents
+              - cloudformation:DescribeStackResources
+            Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/p5m-m4-*/*'
+          - Sid: PassTheServiceRoleToCloudFormationOnly
+            Effect: Allow
+            Action: iam:PassRole
+            Resource: !GetAtt RebuildStackRole.Arn
+            Condition:
+              StringEquals:
+                iam:PassedToService: cloudformation.amazonaws.com
+  # M5: the client stack (p5m-m5-*), created by the driver through its own CloudFormation service role, the same pattern as M4. The tag condition is the
+  # stack's MeasurementId, so the stack tag the driver sends must equal this stack's MeasurementId (see the EnableSnapMirror description).
+  SnapMirrorStackRole:
+    Type: AWS::IAM::Role
+    Condition: SnapMirrorEnabled
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudformation.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: SnapMirrorStackResources
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadForStackOperations
+                Effect: Allow
+                Action:
+                  - ec2:DescribeInstances
+                  - ec2:DescribeInstanceTypes
+                  - ec2:DescribeImages
+                  - ec2:DescribeSubnets
+                  - ec2:DescribeSecurityGroups
+                  - ec2:DescribeVolumes
+                  - ec2:DescribeNetworkInterfaces
+                  - ec2:DescribeTags
+                Resource: '*'
+              - Sid: LaunchTaggedClientInstances
+                Effect: Allow
+                Action: ec2:RunInstances
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+                Condition:
+                  StringEquals:
+                    aws:RequestTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+              - Sid: LaunchUsesExistingNetworkAndImage
+                Effect: Allow
+                Action: ec2:RunInstances
+                Resource:  # the volume and network interface are created by the launch and carry no request tag; the instance above must be tagged
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}::image/*'
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:subnet/*'
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group/*'
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:volume/*'
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:network-interface/*'
+              - Sid: TagOnLaunchOnly
+                Effect: Allow
+                Action: ec2:CreateTags
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:*/*'
+                Condition:
+                  StringEquals:
+                    ec2:CreateAction: RunInstances
+              - Sid: TerminateTaggedClientInstances
+                Effect: Allow
+                Action: ec2:TerminateInstances
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+                Condition:
+                  StringEquals:
+                    aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+              - Sid: ManageTheClientRoleAndProfileOfTheStack
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:GetRole
+                  - iam:TagRole
+                  - iam:CreateInstanceProfile
+                  - iam:DeleteInstanceProfile
+                  - iam:GetInstanceProfile
+                  - iam:TagInstanceProfile
+                  - iam:AddRoleToInstanceProfile
+                  - iam:RemoveRoleFromInstanceProfile
+                  - iam:DetachRolePolicy
+                  - iam:ListAttachedRolePolicies
+                  - iam:ListRolePolicies
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/p5m-m5-*'
+                  - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:instance-profile/p5m-m5-*'
+              - Sid: AttachOnlyTheSsmCorePolicy
+                Effect: Allow
+                Action: iam:AttachRolePolicy
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/p5m-m5-*'
+                Condition:
+                  ArnEquals:
+                    iam:PolicyARN: !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore'
+              - Sid: PassTheClientRoleToEc2Only
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/p5m-m5-*'
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: ec2.amazonaws.com
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Layer
+          Value: recovery-objectives
+        - Key: Component
+          Value: phase5-measurement-driver
+        - Key: MeasurementId
+          Value: !Ref MeasurementId
+        - Key: Teardown
+          Value: required
+  DriverSnapMirrorStackManagedPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: SnapMirrorEnabled
+    Properties:
+      ManagedPolicyName: !Sub "${AWS::StackName}-DriverSnapMirrorStack"
+      Roles:
+        - !Ref DriverRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: CreateOnlyTaggedClientStacksThroughTheServiceRole
+            Effect: Allow
+            Action: cloudformation:CreateStack
+            Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/p5m-m5-*/*'
+            Condition:
+              StringEquals:
+                aws:RequestTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+                cloudformation:RoleARN: !GetAtt SnapMirrorStackRole.Arn
+          - Sid: UpdateOnlyThroughTheServiceRole
+            Effect: Allow
+            Action: cloudformation:UpdateStack
+            Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/p5m-m5-*/*'
+            Condition:
+              StringEquals:
+                cloudformation:RoleARN: !GetAtt SnapMirrorStackRole.Arn
+          - Sid: DeleteAndReadTheClientStacks
+            Effect: Allow
+            Action:
+              - cloudformation:DeleteStack
+              - cloudformation:DescribeStacks
+              - cloudformation:DescribeStackEvents
+              - cloudformation:DescribeStackResources
+            Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/p5m-m5-*/*'
+          - Sid: PassTheServiceRoleToCloudFormationOnly
+            Effect: Allow
+            Action: iam:PassRole
+            Resource: !GetAtt SnapMirrorStackRole.Arn
+            Condition:
+              StringEquals:
+                iam:PassedToService: cloudformation.amazonaws.com
+  # M5: the second SVM. Created only with the request tag and on this file system; deleted only when it carries the tag.
+  DriverSnapMirrorManagedPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: SnapMirrorEnabled
+    Properties:
+      ManagedPolicyName: !Sub "${AWS::StackName}-DriverSnapMirror"
+      Roles:
+        - !Ref DriverRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: CreateTaggedSvmOnly
+            Effect: Allow
+            Action:
+              - fsx:CreateStorageVirtualMachine
+              - fsx:TagResource
+            Resource: !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:storage-virtual-machine/*'
+            Condition:
+              StringEquals:
+                aws:RequestTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+          - Sid: AttachTheSvmToTheFileSystem
+            Effect: Allow
+            Action: fsx:CreateStorageVirtualMachine
+            Resource: !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:file-system/${FileSystemId}'
+          - Sid: DeleteTaggedSvmOnly
+            Effect: Allow
+            Action: fsx:DeleteStorageVirtualMachine
+            Resource: !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:storage-virtual-machine/*'
+            Condition:
+              StringEquals:
+                aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+  # M5X: the second file system of the cross-file-system SnapMirror. One secret, and DP-volume creation on that one file system (the request-tag condition
+  # applies to the volume; the SVM of the gate file system is already covered by the SVM parent statement of DriverFsxWrites). Nothing else.
+  DriverCrossFsManagedPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: CrossFsEnabled
+    Properties:
+      ManagedPolicyName: !Sub "${AWS::StackName}-DriverCrossFs"
+      Roles:
+        - !Ref DriverRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReadTheOneGateFsxAdminSecret
+            Effect: Allow
+            Action:
+              - secretsmanager:GetSecretValue
+              - secretsmanager:DescribeSecret
+            Resource: !Ref GateFsxAdminSecretArn
+          - Sid: AttachDpVolumesToTheGateFileSystem
+            Effect: Allow
+            Action: fsx:CreateVolume
+            Resource: !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:file-system/${GateFileSystemId}'
+          - Sid: DeleteTheGateFileSystemAfterM5x
+            # gate_delete.py: its volumes, its SVM, then the file system itself (maintainer approval 2026-11-23); this file system only
+            Effect: Allow
+            Action:
+              - fsx:DeleteVolume
+              - fsx:DeleteStorageVirtualMachine
+              - fsx:DeleteFileSystem
+            Resource:
+              - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:file-system/${GateFileSystemId}'
+              - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:volume/${GateFileSystemId}/*'
+              - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:storage-virtual-machine/${GateFileSystemId}/*'
+  DriverRestoreTestingManagedPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: RestoreTestingEnabled
+    Properties:
+      ManagedPolicyName: !Sub "${AWS::StackName}-DriverRestoreTesting"
+      Roles:
+        - !Ref DriverRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReadAwsBackupAndConfig
+            Effect: Allow
+            Action:
+              - backup:DescribeBackupJob
+              - backup:DescribeProtectedResource
+              - backup:DescribeRecoveryPoint
+              - backup:DescribeRestoreJob
+              - backup:GetRestoreJobMetadata
+              - backup:GetRestoreTestingInferredMetadata
+              - backup:ListBackupJobs
+              - backup:ListProtectedResources
+              - backup:ListRecoveryPointsByBackupVault
+              - backup:ListRecoveryPointsByResource
+              - backup:ListRestoreJobs
+              - backup:ListRestoreJobsByProtectedResource
+              - backup:ListRestoreTestingPlans
+              - config:DescribeConfigurationRecorders
+              - config:DescribeConfigurationRecorderStatus
+            Resource: '*'
+          - Sid: StartBackupJobInTheDefaultVaultOnly
+            Effect: Allow
+            Action: backup:StartBackupJob
+            Resource: !Sub 'arn:${AWS::Partition}:backup:${AWS::Region}:${AWS::AccountId}:backup-vault:Default'
+          - Sid: PassTheRestoreRoleToAwsBackupOnly
+            Effect: Allow
+            Action: iam:PassRole
+            Resource: !GetAtt RestoreRole.Arn
+            Condition:
+              # StartBackupJob passes the role to backup.amazonaws.com; CreateRestoreTestingSelection to restore-testing.backup.amazonaws.com (service authorization reference).
+              StringEquals:
+                iam:PassedToService:
+                  - backup.amazonaws.com
+                  - restore-testing.backup.amazonaws.com
+          - Sid: CreateOnlyTaggedP5m3Plans
+            Effect: Allow
+            Action: backup:CreateRestoreTestingPlan
+            Resource: !Sub 'arn:${AWS::Partition}:backup:${AWS::Region}:${AWS::AccountId}:restore-testing-plan:p5m3_*'
+            Condition:
+              StringEquals:
+                aws:RequestTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+          # CreateRestoreTestingPlan with --tags also needs backup:TagResource (observed: AccessDenied on it); only on a new p5m3_ plan that carries this MeasurementId.
+          - Sid: TagOnlyNewP5m3Plans
+            Effect: Allow
+            Action: backup:TagResource
+            Resource: !Sub 'arn:${AWS::Partition}:backup:${AWS::Region}:${AWS::AccountId}:restore-testing-plan:p5m3_*'
+            Condition:
+              StringEquals:
+                aws:RequestTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+          # Reads are limited by name only. With a tag condition, a read of a plan that was already deleted is AccessDenied (the tag cannot be
+          # evaluated on a missing resource) instead of ResourceNotFound, which broke the driver's "is the plan gone" check (observed 2026-11-21).
+          - Sid: ReadP5m3Plans
+            Effect: Allow
+            Action:
+              - backup:GetRestoreTestingPlan
+              - backup:GetRestoreTestingSelection
+              - backup:ListRestoreTestingSelections
+            Resource: !Sub 'arn:${AWS::Partition}:backup:${AWS::Region}:${AWS::AccountId}:restore-testing-plan:p5m3_*'
+          - Sid: ManageOnlyTaggedP5m3Plans
+            Effect: Allow
+            Action:
+              - backup:CreateRestoreTestingSelection
+              - backup:DeleteRestoreTestingSelection
+              - backup:DeleteRestoreTestingPlan
+              - backup:UpdateRestoreTestingPlan
+              - backup:UpdateRestoreTestingSelection
+            Resource: !Sub 'arn:${AWS::Partition}:backup:${AWS::Region}:${AWS::AccountId}:restore-testing-plan:p5m3_*'
+            Condition:
+              StringEquals:
+                aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+          # Whether the tag given to StartBackupJob (RecoveryPointTags) is the tag this condition reads on an FSx recovery point is not
+          # confirmed; if the delete is denied the driver stops and the recovery point is deleted from the maintainer's terminal.
+          - Sid: DeleteOnlyTaggedFsxRecoveryPoints
+            Effect: Allow
+            Action: backup:DeleteRecoveryPoint
+            Resource: !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:backup/*'
+            Condition:
+              StringEquals:
+                aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+          # The first CreateRestoreTestingPlan in an account creates this service-linked role (none exists in the verification account yet).
+          - Sid: CreateTheRestoreTestingServiceLinkedRoleOnly
+            Effect: Allow
+            Action: iam:CreateServiceLinkedRole
+            Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/aws-service-role/restore-testing.backup.amazonaws.com/AWSServiceRoleForBackupRestoreTesting'
+            Condition:
+              StringEquals:
+                iam:AWSServiceName: restore-testing.backup.amazonaws.com
+  # The unattended chain (benchmarks.recovery.chain) tears the peer measurement's FSx part down after the peer finished. Everything here is
+  # limited to the peer: its bucket (read only), and resources that carry the peer's MeasurementId tag. Stacks stay with the maintainer.
+  DriverPeerTeardownManagedPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: HasPeer
+    Properties:
+      ManagedPolicyName: !Sub "${AWS::StackName}-DriverPeerTeardown"
+      Roles:
+        - !Ref DriverRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReadThePeerBucketObjects
+            Effect: Allow
+            Action: s3:GetObject
+            Resource: !Sub 'arn:${AWS::Partition}:s3:::${PeerBucketName}/*'
+          - Sid: ListThePeerBucket
+            Effect: Allow
+            Action: s3:ListBucket
+            Resource: !Sub 'arn:${AWS::Partition}:s3:::${PeerBucketName}'
+          - Sid: DeleteThePeerTaggedFsxResources
+            Effect: Allow
+            Action:
+              - fsx:DeleteVolume
+              - fsx:DeleteBackup
+            Resource:
+              - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:volume/*'
+              - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:backup/*'
+            Condition:
+              StringEquals:
+                aws:ResourceTag/MeasurementId: !Ref PeerMeasurementId
+          # M3 teardown by a driver that is not the M3 series itself (EnableRestoreTesting false): remove the peer's restore testing plan and its selection.
+          # Reads are by name only, for the reason given at ReadP5m3Plans; deletes need the peer's tag.
+          - Sid: ListRestoreTestingPlansForThePeer
+            Effect: Allow
+            Action: backup:ListRestoreTestingPlans
+            Resource: '*'
+          - Sid: ReadPeerP5m3Plans
+            Effect: Allow
+            Action:
+              - backup:GetRestoreTestingPlan
+              - backup:GetRestoreTestingSelection
+              - backup:ListRestoreTestingSelections
+            Resource: !Sub 'arn:${AWS::Partition}:backup:${AWS::Region}:${AWS::AccountId}:restore-testing-plan:p5m3_*'
+          - Sid: DeleteThePeerTaggedP5m3Plans
+            Effect: Allow
+            Action:
+              - backup:DeleteRestoreTestingSelection
+              - backup:DeleteRestoreTestingPlan
+            Resource: !Sub 'arn:${AWS::Partition}:backup:${AWS::Region}:${AWS::AccountId}:restore-testing-plan:p5m3_*'
+            Condition:
+              StringEquals:
+                aws:ResourceTag/MeasurementId: !Ref PeerMeasurementId
+          - Sid: StopThePeerClient
+            Effect: Allow
+            Action: ec2:StopInstances
+            Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*'
+            Condition:
+              StringEquals:
+                aws:ResourceTag/MeasurementId: !Ref PeerMeasurementId
+                aws:ResourceTag/Role: measurement-client
+  # Third pillar (FM1 to FM6). Separate from the inline policies of the role so that a second-pillar stack is
+  # unchanged. Everything here is read-only or limited by the series tag or by a p6f- name, except the two
+  # CloudTrail actions that take no resource (LookupEvents, ListPublicKeys). Not granted: iam:*, kms:*,
+  # cloudtrail writes, s3 writes, any s3 action on the trail bucket other than Get/List.
+  ForensicsManagedPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: EnableForensics
+    Properties:
+      ManagedPolicyName: !Sub "${AWS::StackName}-DriverForensics"
+      Roles:
+        - !Ref DriverRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReadTheOneTrailConfiguration
+            Effect: Allow
+            Action:
+              - cloudtrail:GetTrail
+              - cloudtrail:GetTrailStatus
+              - cloudtrail:GetEventSelectors
+            Resource: !Ref ForensicsTrailArn
+          # LookupEvents and ListPublicKeys do not support a resource. Both only read.
+          - Sid: LookupEventsAndPublicKeys
+            Effect: Allow
+            Action:
+              - cloudtrail:LookupEvents
+              - cloudtrail:ListPublicKeys
+              - cloudtrail:DescribeTrails
+            Resource: '*'
+          - Sid: ReadTheTrailLogsOfThisAccount
+            Effect: Allow
+            Action: s3:GetObject
+            Resource: !Sub 'arn:${AWS::Partition}:s3:::${ForensicsTrailBucketName}/${ForensicsTrailLogPrefix}AWSLogs/${AWS::AccountId}/*'
+          - Sid: ListTheTrailLogsOfThisAccount
+            Effect: Allow
+            Action: s3:ListBucket
+            Resource: !Sub 'arn:${AWS::Partition}:s3:::${ForensicsTrailBucketName}'
+            Condition:
+              StringLike:
+                s3:prefix: !Sub '${ForensicsTrailLogPrefix}AWSLogs/${AWS::AccountId}/*'
+          - Sid: DescribeAccessPointAttachments
+            Effect: Allow
+            Action: fsx:DescribeS3AccessPointAttachments
+            Resource: '*'
+          # An access point attached to a volume that carries the series tag. Whether FSx evaluates the volume's tag
+          # for these two actions is unconfirmed (hypothesis); a refusal shows as an aws-error and is fixed then.
+          - Sid: AttachAndDetachAccessPointOnTaggedVolumes
+            Effect: Allow
+            Action:
+              - fsx:CreateAndAttachS3AccessPoint
+              - fsx:DetachAndDeleteS3AccessPoint
+            Resource: !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:volume/*'
+            Condition:
+              StringEquals:
+                aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+          # The documented permissions of FSx for ONTAP S3 access points are the s3: actions below
+          # (CreateAccessPoint, GetAccessPoint; DeleteAccessPoint for the delete). Names are limited to p6f-.
+          - Sid: ManageP6fAccessPointNames
+            Effect: Allow
+            Action:
+              - s3:CreateAccessPoint
+              - s3:GetAccessPoint
+              - s3:DeleteAccessPoint
+            Resource: !Sub 'arn:${AWS::Partition}:s3:${AWS::Region}:${AWS::AccountId}:accesspoint/p6f-*'
+          - Sid: CreateTaggedSvmOnly
+            Effect: Allow
+            Action:
+              - fsx:CreateStorageVirtualMachine
+              - fsx:TagResource
+            Resource: !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:storage-virtual-machine/*'
+            Condition:
+              StringEquals:
+                aws:RequestTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+          - Sid: AttachSvmToTheFileSystem
+            Effect: Allow
+            Action: fsx:CreateStorageVirtualMachine
+            Resource: !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:file-system/${FileSystemId}'
+          - Sid: DeleteTaggedSvmOnly
+            Effect: Allow
+            Action: fsx:DeleteStorageVirtualMachine
+            Resource: !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:storage-virtual-machine/*'
+            Condition:
+              StringEquals:
+                aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+          # FM3 tags and untags a p6f_ volume. The measurement's own tag keys cannot be touched, so the volume cannot
+          # be moved to another series or lose its teardown marker.
+          - Sid: TagProbeOnTaggedVolumes
+            Effect: Allow
+            Action:
+              - fsx:TagResource
+              - fsx:UntagResource
+            Resource: !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:volume/*'
+            Condition:
+              StringEquals:
+                aws:ResourceTag/MeasurementId: !If [HasAdditionalMeasurementIds, !Split [',', !Join [',', [!Ref MeasurementId, !Join [',', !Ref AdditionalMeasurementIds]]]], [!Ref MeasurementId]]
+              ForAllValues:StringNotEquals:
+                aws:TagKeys:
+                  - MeasurementId
+                  - Project
+                  - Layer
+                  - Component
+                  - Teardown
+  # Third pillar chain: read M3's state and cost ledger from the second pillar's bucket. Read only, and only under
+  # private/measurements/phase5/ (not the code, logs or any other prefix of that bucket).
+  ForensicsPeerReadManagedPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Condition: HasForensicsPeer
+    Properties:
+      ManagedPolicyName: !Sub "${AWS::StackName}-DriverForensicsPeerRead"
+      Roles:
+        - !Ref DriverRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReadThePeerPhase5Records
+            Effect: Allow
+            Action: s3:GetObject
+            Resource: !Sub 'arn:${AWS::Partition}:s3:::${ForensicsPeerBucketName}/private/measurements/phase5/*'
+          - Sid: ListThePeerPhase5Prefix
+            Effect: Allow
+            Action: s3:ListBucket
+            Resource: !Sub 'arn:${AWS::Partition}:s3:::${ForensicsPeerBucketName}'
+            Condition:
+              StringLike:
+                s3:prefix: private/measurements/phase5/*
+  DriverInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref DriverRole
+  DriverInstance:
+    Type: AWS::EC2::Instance
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref InstanceType
+      SubnetId: !Ref SubnetId
+      SecurityGroupIds:
+        - !Ref SecurityGroupId
+      IamInstanceProfile: !Ref DriverInstanceProfile
+      EbsOptimized: true
+      Monitoring: true
+      MetadataOptions:
+        HttpTokens: required
+        HttpEndpoint: enabled
+        HttpPutResponseHopLimit: 1
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: !Ref RootVolumeSizeGiB
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${MeasurementId}-measurement-driver'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Layer
+          Value: !If [IsForensicsSeries, forensics, recovery-objectives]
+        - Key: Component
+          Value: !If [IsForensicsSeries, phase6-measurement-driver, phase5-measurement-driver]
+        - Key: MeasurementId
+          Value: !Ref MeasurementId
+        - Key: Role
+          Value: measurement-driver
+        - Key: Teardown
+          Value: required
+# -------------------------------------------------------------------
+# Outputs
+# -------------------------------------------------------------------
+Outputs:
+  InstanceId:
+    Description: Driver instance ID (target of Session Manager and SSM Run Command from the maintainer's terminal).
+    Value: !Ref DriverInstance
+  ArtifactBucketName:
+    Description: Private bucket for the code package, state, records and logs. Empty it before deleting the stack.
+    Value: !Ref ArtifactBucket
+  RoleName:
+    Description: IAM role of the driver (GetSecretValue on one secret ARN only).
+    Value: !Ref DriverRole
+  RestoreRoleArn:
+    Condition: RestoreTestingEnabled
+    Description: M3 only. IAM role AWS Backup assumes for the backup job and the restore tests (pass it to the driver as --role-arn).
+    Value: !GetAtt RestoreRole.Arn
+  RebuildStackRoleArn:
+    Condition: RebuildEnabled
+    Description: M4 only. CloudFormation service role the driver passes to create-stack (pass it to the driver as --cfn-role-arn).
+    Value: !GetAtt RebuildStackRole.Arn
+  SnapMirrorStackRoleArn:
+    Condition: SnapMirrorEnabled
+    Description: M5 only. CloudFormation service role the driver passes to create-stack for the p5m-m5-* client stack (P5_M5_CFN_ROLE_ARN).
+    Value: !GetAtt SnapMirrorStackRole.Arn

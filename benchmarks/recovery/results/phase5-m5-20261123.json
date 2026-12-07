@@ -1,0 +1,2389 @@
+{
+  "extra_groups": {
+    "m5-cross-fs-10gib-large-file-rest-patch": {
+      "evidence_tier": "hypothesis",
+      "excluded": 0,
+      "max": 53.3,
+      "measurement": "M5",
+      "median": 52.1,
+      "metric": "initialize_seconds",
+      "metrics": {
+        "create_relationship_seconds": {
+          "max": 2.1,
+          "median": 2.1,
+          "min": 2.1,
+          "n": 4
+        },
+        "dp_create_seconds": {
+          "max": 51.3,
+          "median": 51.2,
+          "min": 41.1,
+          "n": 4
+        },
+        "update_seconds": {
+          "max": 26.9,
+          "median": 20.85,
+          "min": 14.8,
+          "n": 4
+        }
+      },
+      "min": 47.4,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "構成の一部を制御していない記録（caveat を参照）。基準の群とは比べない",
+      "variant": "cross-fs"
+    },
+    "m5-cross-fs-1gib-large-file-rest-patch": {
+      "evidence_tier": "hypothesis",
+      "excluded": 0,
+      "max": 44.8,
+      "measurement": "M5",
+      "median": 44.650000000000006,
+      "metric": "initialize_seconds",
+      "metrics": {
+        "create_relationship_seconds": {
+          "max": 2.1,
+          "median": 2.1,
+          "min": 2.1,
+          "n": 4
+        },
+        "dp_create_seconds": {
+          "max": 51.3,
+          "median": 51.25,
+          "min": 41.2,
+          "n": 4
+        },
+        "update_seconds": {
+          "max": 26.4,
+          "median": 25.65,
+          "min": 20.9,
+          "n": 4
+        }
+      },
+      "min": 28.5,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "構成の一部を制御していない記録（caveat を参照）。基準の群とは比べない",
+      "variant": "cross-fs"
+    }
+  },
+  "extra_points": [
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "uncontrolled-configuration"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 6,
+        "repetition": 1,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6779933333333333,
+          "network_throughput_utilization_max_pct": 0.3830731111111111
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-cross-fs-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.3,
+        "initialize_seconds": 28.5,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 24.9
+      },
+      "variant": "cross-fs"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "uncontrolled-configuration"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 7,
+        "repetition": 1,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6779933333333333,
+          "network_throughput_utilization_max_pct": 0.3830731111111111
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-cross-fs-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.2,
+        "initialize_seconds": 47.4,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 16.8
+      },
+      "variant": "cross-fs"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "uncontrolled-configuration"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 12,
+        "repetition": 2,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 5.047573333333332,
+          "network_throughput_utilization_max_pct": 4.9512641
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-cross-fs-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.2,
+        "initialize_seconds": 44.6,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 26.4
+      },
+      "variant": "cross-fs"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "uncontrolled-configuration"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 13,
+        "repetition": 2,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.0630933333333332,
+          "network_throughput_utilization_max_pct": 2.348923977777778
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-cross-fs-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 41.1,
+        "initialize_seconds": 51.1,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 26.9
+      },
+      "variant": "cross-fs"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "uncontrolled-configuration"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 18,
+        "repetition": 3,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.10608,
+          "network_throughput_utilization_max_pct": 1.7012015333333332
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-cross-fs-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 41.2,
+        "initialize_seconds": 44.7,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 26.4
+      },
+      "variant": "cross-fs"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "uncontrolled-configuration"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 19,
+        "repetition": 3,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.2061333333333333,
+          "network_throughput_utilization_max_pct": 3.9542116777777774
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-cross-fs-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.2,
+        "initialize_seconds": 53.1,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 14.8
+      },
+      "variant": "cross-fs"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "uncontrolled-configuration"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 24,
+        "repetition": 4,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.8675733333333335,
+          "network_throughput_utilization_max_pct": 2.262998533333333
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-cross-fs-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.3,
+        "initialize_seconds": 44.8,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 20.9
+      },
+      "variant": "cross-fs"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "uncontrolled-configuration"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 25,
+        "repetition": 4,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 4.167573333333333,
+          "network_throughput_utilization_max_pct": 0.5098846222222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-cross-fs-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.3,
+        "initialize_seconds": 53.3,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 24.9
+      },
+      "variant": "cross-fs"
+    }
+  ],
+  "groups": {
+    "m5-lag-24h-1gib-large-file-rest-patch": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 172.0,
+      "measurement": "M5",
+      "median": 172.0,
+      "metric": "lag_median_seconds",
+      "metrics": {
+        "lag_max_seconds": {
+          "max": 293.0,
+          "median": 293.0,
+          "min": 293.0,
+          "n": 1
+        },
+        "lag_min_seconds": {
+          "max": 38.0,
+          "median": 38.0,
+          "min": 38.0,
+          "n": 1
+        },
+        "lag_p95_seconds": {
+          "max": 293.0,
+          "median": 293.0,
+          "min": 293.0,
+          "n": 1
+        }
+      },
+      "min": 172.0,
+      "n": 1,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "tier_note": "n=1、再現未確認",
+      "variant": "lag-24h"
+    },
+    "m5-lag-24h-cross-fs-1gib-large-file-rest-patch": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 173.0,
+      "measurement": "M5",
+      "median": 173.0,
+      "metric": "lag_median_seconds",
+      "metrics": {
+        "lag_max_seconds": {
+          "max": 294.0,
+          "median": 294.0,
+          "min": 294.0,
+          "n": 1
+        },
+        "lag_min_seconds": {
+          "max": 11.0,
+          "median": 11.0,
+          "min": 11.0,
+          "n": 1
+        },
+        "lag_p95_seconds": {
+          "max": 293.0,
+          "median": 293.0,
+          "min": 293.0,
+          "n": 1
+        }
+      },
+      "min": 173.0,
+      "n": 1,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "tier_note": "n=1、再現未確認",
+      "variant": "lag-24h-cross-fs"
+    },
+    "m5-same-svm-10gib-large-file-rest-patch": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 73.7,
+      "measurement": "M5",
+      "median": 69.65,
+      "metric": "initialize_seconds",
+      "metrics": {
+        "create_relationship_seconds": {
+          "max": 2.1,
+          "median": 2.1,
+          "min": 2.1,
+          "n": 4
+        },
+        "dp_create_seconds": {
+          "max": 61.3,
+          "median": 56.2,
+          "min": 51.2,
+          "n": 4
+        },
+        "update_seconds": {
+          "max": 18.9,
+          "median": 17.6,
+          "min": 14.8,
+          "n": 4
+        }
+      },
+      "min": 65.6,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "same-svm"
+    },
+    "m5-same-svm-1gib-large-file-rest-patch": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 73.3,
+      "measurement": "M5",
+      "median": 49.849999999999994,
+      "metric": "initialize_seconds",
+      "metrics": {
+        "create_relationship_seconds": {
+          "max": 2.1,
+          "median": 2.1,
+          "min": 2.1,
+          "n": 4
+        },
+        "dp_create_seconds": {
+          "max": 61.3,
+          "median": 56.25,
+          "min": 51.1,
+          "n": 4
+        },
+        "update_seconds": {
+          "max": 16.9,
+          "median": 16.3,
+          "min": 4.7,
+          "n": 4
+        }
+      },
+      "min": 20.4,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "same-svm"
+    },
+    "m5-two-svm-10gib-large-file-rest-patch": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 75.8,
+      "measurement": "M5",
+      "median": 71.8,
+      "metric": "initialize_seconds",
+      "metrics": {
+        "create_relationship_seconds": {
+          "max": 2.1,
+          "median": 2.1,
+          "min": 2.1,
+          "n": 3
+        },
+        "dp_create_seconds": {
+          "max": 71.3,
+          "median": 51.1,
+          "min": 51.0,
+          "n": 3
+        },
+        "update_seconds": {
+          "max": 27.0,
+          "median": 26.5,
+          "min": 16.9,
+          "n": 3
+        }
+      },
+      "min": 69.6,
+      "n": 3,
+      "n_attempted": 3,
+      "n_ok": 3,
+      "tier_note": "",
+      "variant": "two-svm"
+    },
+    "m5-two-svm-1gib-large-file-rest-patch": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 67.2,
+      "measurement": "M5",
+      "median": 61.1,
+      "metric": "initialize_seconds",
+      "metrics": {
+        "break_seconds": {
+          "max": 10.3,
+          "median": 8.9,
+          "min": 8.8,
+          "n": 3
+        },
+        "create_relationship_seconds": {
+          "max": 2.1,
+          "median": 2.1,
+          "min": 2.1,
+          "n": 3
+        },
+        "dp_create_seconds": {
+          "max": 61.3,
+          "median": 51.2,
+          "min": 41.1,
+          "n": 3
+        },
+        "dst_write_seconds": {
+          "max": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "n": 3
+        },
+        "forward_resync_seconds": {
+          "max": 4.2,
+          "median": 4.2,
+          "min": 4.2,
+          "n": 3
+        },
+        "fsx_volume_type_sync_seconds": {
+          "max": 1614.6,
+          "median": 1017.65,
+          "min": 420.7,
+          "n": 2
+        },
+        "reverse_break_seconds": {
+          "max": 10.3,
+          "median": 10.3,
+          "min": 8.8,
+          "n": 3
+        },
+        "reverse_create_seconds": {
+          "max": 2.1,
+          "median": 0.6,
+          "min": 0.6,
+          "n": 3
+        },
+        "reverse_resync_seconds": {
+          "max": 18.4,
+          "median": 16.3,
+          "min": 14.3,
+          "n": 3
+        },
+        "reverse_update_seconds": {
+          "max": 16.8,
+          "median": 16.8,
+          "min": 14.8,
+          "n": 3
+        },
+        "update_seconds": {
+          "max": 27.0,
+          "median": 27.0,
+          "min": 26.5,
+          "n": 3
+        }
+      },
+      "min": 46.8,
+      "n": 3,
+      "n_attempted": 3,
+      "n_ok": 3,
+      "tier_note": "",
+      "variant": "two-svm"
+    },
+    "m6-freshness-probe-1gib-large-file-cloudwatch": {
+      "evidence_tier": "open",
+      "excluded": 0,
+      "measurement": "M6",
+      "metric": null,
+      "n_attempted": 1,
+      "n_ok": 0,
+      "tier_note": "",
+      "variant": "freshness-probe"
+    }
+  },
+  "records": [
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 2,
+        "repetition": 1,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5085333333333333,
+          "network_throughput_utilization_max_pct": 0.35336185555555555
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-same-svm-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.2,
+        "initialize_seconds": 20.4,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 16.3
+      },
+      "variant": "same-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 3,
+        "repetition": 1,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.221333333333333,
+          "network_throughput_utilization_max_pct": 4.344585877777778
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-same-svm-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 61.3,
+        "initialize_seconds": 65.6,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 18.9
+      },
+      "variant": "same-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 8,
+        "repetition": 2,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9103466666666667,
+          "network_throughput_utilization_max_pct": 0.3482672888888889
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-same-svm-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 61.3,
+        "initialize_seconds": 32.6,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 16.3
+      },
+      "variant": "same-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 9,
+        "repetition": 2,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.7803733333333334,
+          "network_throughput_utilization_max_pct": 4.043991422222223
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-same-svm-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.2,
+        "initialize_seconds": 69.7,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 14.8
+      },
+      "variant": "same-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "failback_completed",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 10,
+        "repetition": 2,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 8.08146,
+          "network_throughput_utilization_max_pct": 7.954159833333334
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-two-svm-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "break_seconds": 10.3,
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.2,
+        "dst_write_seconds": 1.0,
+        "forward_resync_seconds": 4.2,
+        "initialize_seconds": 46.8,
+        "reverse_break_seconds": 10.3,
+        "reverse_create_seconds": 0.6,
+        "reverse_resync_seconds": 14.3,
+        "reverse_update_seconds": 16.8,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 26.5
+      },
+      "variant": "two-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 11,
+        "repetition": 2,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6915733333333334,
+          "network_throughput_utilization_max_pct": 0.38750346666666663
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-two-svm-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.1,
+        "initialize_seconds": 69.6,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 16.9
+      },
+      "variant": "two-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 14,
+        "repetition": 3,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.1477,
+          "network_throughput_utilization_max_pct": 0.4263499888888888
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-same-svm-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 61.3,
+        "initialize_seconds": 67.1,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 16.9
+      },
+      "variant": "same-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 15,
+        "repetition": 3,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 7.80704,
+          "network_throughput_utilization_max_pct": 1.7411135888888887
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-same-svm-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.2,
+        "initialize_seconds": 69.6,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 18.4
+      },
+      "variant": "same-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "failback_completed",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 16,
+        "repetition": 3,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 3.8633599999999997,
+          "network_throughput_utilization_max_pct": 4.373589455555556
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-two-svm-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "break_seconds": 8.9,
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 61.3,
+        "dst_write_seconds": 1.0,
+        "forward_resync_seconds": 4.2,
+        "fsx_volume_type_sync_seconds": 420.7,
+        "initialize_seconds": 61.1,
+        "reverse_break_seconds": 10.3,
+        "reverse_create_seconds": 2.1,
+        "reverse_resync_seconds": 16.3,
+        "reverse_update_seconds": 16.8,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 27.0
+      },
+      "variant": "two-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 17,
+        "repetition": 3,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 7.858953333333334,
+          "network_throughput_utilization_max_pct": 1.8370040555555558
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-two-svm-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 71.3,
+        "initialize_seconds": 71.8,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 26.5
+      },
+      "variant": "two-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 20,
+        "repetition": 4,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.2061333333333333,
+          "network_throughput_utilization_max_pct": 3.9542116777777774
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-same-svm-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.1,
+        "initialize_seconds": 73.3,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 4.7
+      },
+      "variant": "same-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 21,
+        "repetition": 4,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 5.40944,
+          "network_throughput_utilization_max_pct": 5.6404630777777784
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-same-svm-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 61.2,
+        "initialize_seconds": 73.7,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 16.8
+      },
+      "variant": "same-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "failback_completed",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 22,
+        "repetition": 4,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.9316266666666664,
+          "network_throughput_utilization_max_pct": 1.7021982111111111
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-two-svm-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "break_seconds": 8.8,
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 41.1,
+        "dst_write_seconds": 1.0,
+        "forward_resync_seconds": 4.2,
+        "fsx_volume_type_sync_seconds": 1614.6,
+        "initialize_seconds": 67.2,
+        "reverse_break_seconds": 8.8,
+        "reverse_create_seconds": 0.6,
+        "reverse_resync_seconds": 18.4,
+        "reverse_update_seconds": 14.8,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 27.0
+      },
+      "variant": "two-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "initialized",
+          "ok": true
+        },
+        {
+          "name": "updated",
+          "ok": true
+        },
+        {
+          "name": "relationship_snapmirrored_and_healthy",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 23,
+        "repetition": 4,
+        "route": "rest-patch",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.7680733333333334,
+          "network_throughput_utilization_max_pct": 0.39917382222222225
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0319,
+      "group": "m5-two-svm-10gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "create_relationship_seconds": 2.1,
+        "dp_create_seconds": 51.0,
+        "initialize_seconds": 75.8,
+        "timings_error_ms": 4000.0,
+        "update_seconds": 27.0
+      },
+      "variant": "two-svm"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "list_metrics_complete",
+          "ok": true
+        },
+        {
+          "name": "snap_mirror_lag_names_absent",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 1,
+        "order": 26,
+        "repetition": 1,
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.0054933333333331,
+          "network_throughput_utilization_max_pct": 0.4674482222222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "m6-freshness-probe-1gib-large-file-cloudwatch",
+      "measurement": "M6",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {},
+      "variant": "freshness-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "samples_at_least_95_percent",
+          "ok": true
+        },
+        {
+          "name": "lag_values_present",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 1,
+        "order": 26,
+        "repetition": 1,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9716266666666665,
+          "network_throughput_utilization_max_pct": 0.7384678555555556
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.7934,
+      "group": "m5-lag-24h-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "lag_max_seconds": 293.0,
+        "lag_median_seconds": 172.0,
+        "lag_min_seconds": 38.0,
+        "lag_p95_seconds": 293.0,
+        "timings_error_ms": 60000.0
+      },
+      "variant": "lag-24h"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "samples_at_least_95_percent",
+          "ok": true
+        },
+        {
+          "name": "lag_values_present",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 1,
+        "order": 26,
+        "repetition": 1,
+        "route": "rest-patch",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9716266666666665,
+          "network_throughput_utilization_max_pct": 0.7384678555555556
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.7935,
+      "group": "m5-lag-24h-cross-fs-1gib-large-file-rest-patch",
+      "measurement": "M5",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "lag_max_seconds": 294.0,
+        "lag_median_seconds": 173.0,
+        "lag_min_seconds": 11.0,
+        "lag_p95_seconds": 293.0,
+        "timings_error_ms": 60000.0
+      },
+      "variant": "lag-24h-cross-fs"
+    }
+  ],
+  "schema_version": "1",
+  "source_index_sha256": "45f01bf72f9c4ce366aa0bcef86776abff3578f5ed35b95d4bdcb6edbbbeb80a"
+}

@@ -1,0 +1,3996 @@
+{
+  "extra_points": [],
+  "groups": {
+    "fm3-capability-noop-patch-security-audit-rest-patch": {
+      "check_names": [
+        "control_ok",
+        "patch_refused",
+        "settings_unchanged"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "hypothesis",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 1,
+      "n_ok": 1,
+      "superseded": 0,
+      "tier_note": "n=1（3 回に満たない）",
+      "variant": "capability-noop-patch"
+    },
+    "fm3-capability-probe-audit-destinations-rest-patch": {
+      "check_names": [
+        "control_ok",
+        "read_accepted"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 3,
+      "n_ok": 3,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "capability-probe"
+    },
+    "fm3-capability-probe-audit-messages-rest-patch": {
+      "check_names": [
+        "control_ok",
+        "read_accepted"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 3,
+      "n_ok": 3,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "capability-probe"
+    },
+    "fm3-capability-probe-control-cluster-rest-patch": {
+      "check_names": [
+        "control_ok",
+        "read_accepted"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 3,
+      "n_ok": 3,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "capability-probe"
+    },
+    "fm3-capability-probe-ems-destinations-rest-patch": {
+      "check_names": [
+        "control_ok",
+        "read_accepted"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 3,
+      "n_ok": 3,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "capability-probe"
+    },
+    "fm3-capability-probe-ems-events-rest-patch": {
+      "check_names": [
+        "control_ok",
+        "read_accepted"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 3,
+      "n_ok": 3,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "capability-probe"
+    },
+    "fm3-capability-probe-security-audit-rest-patch": {
+      "check_names": [
+        "control_ok",
+        "read_accepted"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 3,
+      "n_ok": 3,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "capability-probe"
+    },
+    "fm3-ems-diff-round-rest": {
+      "check_names": [
+        "control_ok",
+        "ems_event_appeared"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 4,
+      "n_ok": 4,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "ems-diff"
+    },
+    "fm3-fsx-api-change-tag-fsx-api": {
+      "check_names": [
+        "control_ok",
+        "fsx_event_recorded"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 4,
+      "n_ok": 4,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "fsx-api-change"
+    },
+    "fm3-login-probe-bad-rest": {
+      "check_names": [
+        "control_ok",
+        "ems_event_appeared",
+        "ems_no_new_event",
+        "login_audited"
+      ],
+      "distinct_outcomes": 2,
+      "evidence_tier": "hypothesis",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 3,
+      "n_ok": 3,
+      "superseded": 0,
+      "tier_note": "3 回のうち結果が割れた（2 通り）",
+      "variant": "login-probe"
+    },
+    "fm3-login-probe-good-rest": {
+      "check_names": [
+        "control_ok",
+        "ems_event_appeared",
+        "ems_no_new_event",
+        "login_not_audited"
+      ],
+      "distinct_outcomes": 2,
+      "evidence_tier": "hypothesis",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 8,
+      "n_ok": 8,
+      "superseded": 0,
+      "tier_note": "8 回のうち結果が割れた（2 通り）",
+      "variant": "login-probe"
+    },
+    "fm3-mgmt-audit-change-patch-rest": {
+      "check_names": [
+        "control_ok",
+        "mgmt_audit_recorded"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 4,
+      "n_ok": 4,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "mgmt-audit-change"
+    },
+    "fm3-mgmt-audit-change-snapshot-rest": {
+      "check_names": [
+        "control_ok",
+        "mgmt_audit_recorded"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 4,
+      "n_ok": 4,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "mgmt-audit-change"
+    },
+    "fm3-mgmt-audit-read-clishow-rest": {
+      "check_names": [
+        "control_ok",
+        "mgmt_audit_recorded"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 4,
+      "n_ok": 4,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "mgmt-audit-read"
+    },
+    "fm3-mgmt-audit-read-get-rest": {
+      "check_names": [
+        "control_ok",
+        "mgmt_audit_not_recorded"
+      ],
+      "distinct_outcomes": 1,
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "measurement": "FM3",
+      "metric": null,
+      "metrics": {},
+      "n_attempted": 4,
+      "n_ok": 4,
+      "superseded": 0,
+      "tier_note": "",
+      "variant": "mgmt-audit-read"
+    }
+  },
+  "reanalysis": {
+    "files": 2,
+    "records_changed": 15,
+    "sha256": "3b2ae16c7c147b6e327d2f178569989cba784b1fca936fa9331711b59b2c7357"
+  },
+  "records": [
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-capability-probe-control-cluster-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-capability-probe-security-audit-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-capability-probe-audit-messages-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-capability-probe-ems-events-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-capability-probe-ems-destinations-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-capability-probe-audit-destinations-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "patch_refused",
+          "ok": true
+        },
+        {
+          "name": "settings_unchanged",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 1,
+        "operation": "Patch",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-capability-noop-patch-security-audit-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-noop-patch"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "Patch",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -206.4
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.4502231444444447
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-change-patch-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:07:22Z",
+        "probe_returned_at": "2026-11-26T06:07:24Z",
+        "probe_sent_at": "2026-11-26T06:07:22Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "Snapshot",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -701.5
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.4502231444444447
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-change-snapshot-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:07:46Z",
+        "probe_returned_at": "2026-11-26T06:07:48Z",
+        "probe_sent_at": "2026-11-26T06:07:46Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_not_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": []
+        },
+        "of": 4,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.4502231444444447
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-read-get-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:08:11Z",
+        "probe_sent_at": "2026-11-26T06:08:11Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-read"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "CliShow",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "cli-passthrough",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -397.2
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.4502231444444447
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-read-clishow-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:08:33Z",
+        "probe_returned_at": "2026-11-26T06:08:33Z",
+        "probe_sent_at": "2026-11-26T06:08:33Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-read"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EmsDiff",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.4502231444444447
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-ems-diff-round-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "ems-diff"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "Patch",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": 0.0
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.4502231444444447
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-change-patch-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:08:57Z",
+        "probe_returned_at": "2026-11-26T06:08:59Z",
+        "probe_sent_at": "2026-11-26T06:08:56Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "Snapshot",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -836.5
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.4502231444444447
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-change-snapshot-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:09:20Z",
+        "probe_returned_at": "2026-11-26T06:09:22Z",
+        "probe_sent_at": "2026-11-26T06:09:20Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_not_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": []
+        },
+        "of": 4,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.4502231444444447
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-read-get-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:09:44Z",
+        "probe_sent_at": "2026-11-26T06:09:44Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-read"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "CliShow",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "cli-passthrough",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -601.4
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.4502231444444447
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-read-clishow-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:10:07Z",
+        "probe_returned_at": "2026-11-26T06:10:07Z",
+        "probe_sent_at": "2026-11-26T06:10:07Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-read"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EmsDiff",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.4502231444444447
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-ems-diff-round-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "ems-diff"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "Patch",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -98.9
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.189735622222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-change-patch-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:10:31Z",
+        "probe_returned_at": "2026-11-26T06:10:33Z",
+        "probe_sent_at": "2026-11-26T06:10:31Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "Snapshot",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -411.6
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.189735622222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-change-snapshot-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:10:54Z",
+        "probe_returned_at": "2026-11-26T06:10:56Z",
+        "probe_sent_at": "2026-11-26T06:10:54Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_not_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": []
+        },
+        "of": 4,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.189735622222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-read-get-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:11:18Z",
+        "probe_sent_at": "2026-11-26T06:11:18Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-read"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "CliShow",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "cli-passthrough",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -716.4
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.189735622222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-read-clishow-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:11:41Z",
+        "probe_returned_at": "2026-11-26T06:11:41Z",
+        "probe_sent_at": "2026-11-26T06:11:41Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-read"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EmsDiff",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 3.189735622222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-ems-diff-round-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "ems-diff"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "Patch",
+        "principal": "allowed",
+        "repetition": 4,
+        "route": "rest-patch",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -906.2
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 2.0551626666666665
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-change-patch-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:12:03Z",
+        "probe_returned_at": "2026-11-26T06:12:05Z",
+        "probe_sent_at": "2026-11-26T06:12:03Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "Snapshot",
+        "principal": "allowed",
+        "repetition": 4,
+        "route": "rest-patch",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -484.1
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 2.0551626666666665
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-change-snapshot-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:12:28Z",
+        "probe_returned_at": "2026-11-26T06:12:30Z",
+        "probe_sent_at": "2026-11-26T06:12:28Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_not_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": []
+        },
+        "of": 4,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 4,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 2.0551626666666665
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-read-get-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:12:53Z",
+        "probe_sent_at": "2026-11-26T06:12:53Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-read"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "mgmt_audit_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "mgmt_audit": [
+            "application",
+            "index",
+            "input",
+            "location",
+            "node",
+            "role",
+            "scope",
+            "state",
+            "timestamp",
+            "user"
+          ]
+        },
+        "of": 4,
+        "operation": "CliShow",
+        "principal": "allowed",
+        "repetition": 4,
+        "route": "cli-passthrough",
+        "time_differences_ms": {
+          "mgmt_audit_time_outside_interval_ms": -351.4
+        }
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 2.0551626666666665
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-mgmt-audit-read-clishow-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "mgmt_audit_time_at": "2026-11-26T06:13:16Z",
+        "probe_returned_at": "2026-11-26T06:13:16Z",
+        "probe_sent_at": "2026-11-26T06:13:16Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "mgmt-audit-read"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "EmsDiff",
+        "principal": "allowed",
+        "repetition": 4,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.81248,
+          "network_throughput_utilization_max_pct": 2.0551626666666665
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-ems-diff-round-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "ems-diff"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "fsx_event_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "cloudtrail": [
+            "eventTime",
+            "requestParameters",
+            "sourceIPAddress",
+            "userAgent",
+            "userIdentity"
+          ]
+        },
+        "of": 4,
+        "operation": "TagResource",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "fsx-api"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-fsx-api-change-tag-fsx-api",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:40:49Z",
+        "probe_sent_at": "2026-11-26T06:40:48Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "fsx-api-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "fsx_event_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "cloudtrail": [
+            "eventTime",
+            "requestParameters",
+            "sourceIPAddress",
+            "userAgent",
+            "userIdentity"
+          ]
+        },
+        "of": 4,
+        "operation": "TagResource",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "fsx-api"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-fsx-api-change-tag-fsx-api",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:40:51Z",
+        "probe_sent_at": "2026-11-26T06:40:49Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "fsx-api-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "fsx_event_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "cloudtrail": [
+            "eventTime",
+            "requestParameters",
+            "sourceIPAddress",
+            "userAgent",
+            "userIdentity"
+          ]
+        },
+        "of": 4,
+        "operation": "TagResource",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "fsx-api"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-fsx-api-change-tag-fsx-api",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:40:52Z",
+        "probe_sent_at": "2026-11-26T06:40:51Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "fsx-api-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "fsx_event_recorded",
+          "ok": true
+        }
+      ],
+      "config": {
+        "fields_observed": {
+          "cloudtrail": [
+            "eventTime",
+            "requestParameters",
+            "sourceIPAddress",
+            "userAgent",
+            "userIdentity"
+          ]
+        },
+        "of": 4,
+        "operation": "TagResource",
+        "principal": "allowed",
+        "repetition": 4,
+        "route": "fsx-api"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-fsx-api-change-tag-fsx-api",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "ontap-volume",
+          "ref": "<ontap-volume>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:40:53Z",
+        "probe_sent_at": "2026-11-26T06:40:52Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "fsx-api-change"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        },
+        {
+          "name": "login_not_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-good-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:56:15Z",
+        "probe_sent_at": "2026-11-26T06:56:15Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_no_new_event",
+          "ok": true
+        },
+        {
+          "name": "login_not_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-good-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:56:38Z",
+        "probe_sent_at": "2026-11-26T06:56:38Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        },
+        {
+          "name": "login_not_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-good-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:57:01Z",
+        "probe_sent_at": "2026-11-26T06:57:01Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        },
+        {
+          "name": "login_not_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 4,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 4,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-good-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-26T06:57:23Z",
+        "probe_sent_at": "2026-11-26T06:57:23Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        },
+        {
+          "name": "login_not_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 7,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 1,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-good-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-28T10:54:39Z",
+        "probe_sent_at": "2026-11-28T10:54:39Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_no_new_event",
+          "ok": true
+        },
+        {
+          "name": "login_not_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 7,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-good-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-28T10:55:01Z",
+        "probe_sent_at": "2026-11-28T10:55:01Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        },
+        {
+          "name": "login_not_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 7,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-good-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-28T10:55:23Z",
+        "probe_sent_at": "2026-11-28T10:55:23Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_no_new_event",
+          "ok": true
+        },
+        {
+          "name": "login_not_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 7,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 4,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-good-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-28T10:55:45Z",
+        "probe_sent_at": "2026-11-28T10:55:45Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        },
+        {
+          "name": "login_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 7,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 5,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-bad-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-28T10:56:10Z",
+        "probe_sent_at": "2026-11-28T10:56:06Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_event_appeared",
+          "ok": true
+        },
+        {
+          "name": "login_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 7,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 6,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-bad-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-28T10:56:36Z",
+        "probe_sent_at": "2026-11-28T10:56:31Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "ems_no_new_event",
+          "ok": true
+        },
+        {
+          "name": "login_audited",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 7,
+        "operation": "Login",
+        "principal": "allowed",
+        "repetition": 7,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.01,
+      "group": "fm3-login-probe-bad-rest",
+      "measurement": "FM3",
+      "purpose": "new-condition",
+      "resources": [],
+      "result": "ok",
+      "timings": {
+        "probe_returned_at": "2026-11-28T10:57:03Z",
+        "probe_sent_at": "2026-11-28T10:56:59Z",
+        "timings_error_ms": 1000.0
+      },
+      "variant": "login-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-control-cluster-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-security-audit-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-audit-messages-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-ems-events-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-ems-destinations-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 2,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-audit-destinations-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-control-cluster-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-security-audit-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-audit-messages-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-ems-events-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-ems-destinations-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other",
+        "sample-result"
+      ],
+      "checks": [
+        {
+          "name": "control_ok",
+          "ok": true
+        },
+        {
+          "name": "read_accepted",
+          "ok": true
+        }
+      ],
+      "config": {
+        "of": 3,
+        "operation": "Get",
+        "principal": "allowed",
+        "repetition": 3,
+        "route": "rest-patch"
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.0,
+          "network_throughput_utilization_max_pct": 0.0
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "profile": "none"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0,
+      "group": "fm3-capability-probe-audit-destinations-rest-patch",
+      "measurement": "FM3",
+      "purpose": "capability-probe",
+      "resources": [],
+      "result": "ok",
+      "timings": {},
+      "variant": "capability-probe"
+    }
+  ],
+  "schema_version": "1",
+  "source_index_sha256": "9ada668cf632e5395fca2e5e8d8c425165dd1bb875001ce865fb08e4729fe6cf"
+}

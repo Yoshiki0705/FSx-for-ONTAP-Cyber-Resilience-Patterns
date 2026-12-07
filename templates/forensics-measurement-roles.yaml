@@ -1,0 +1,143 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  FSx for ONTAP Cyber Resilience - forensics measurement roles (FM1). Two IAM roles that the
+  Measurement_Client assumes to call one FSx for ONTAP S3 Access Point: an allowed role (object
+  reads, writes, deletes and the listing) and a denied role (listing only, so that a read is refused
+  and the refusal is recorded as a 403). Names are fixed per measurement, so deploy with
+  --capabilities CAPABILITY_NAMED_IAM. The trust policy names one principal, the client's role, and
+  requires that role to carry the same MeasurementId tag. No permission names a wildcard action or a
+  wildcard resource. Not deployed by this template's authoring change; validated with cfn-lint and
+  cfn-guard only.
+# -------------------------------------------------------------------
+# Parameters
+# -------------------------------------------------------------------
+Parameters:
+  ProjectName:
+    Type: String
+    Default: fsxn-cyber-resilience-patterns
+    Description: Value of the Project tag.
+  MeasurementId:
+    Type: String
+    AllowedPattern: '^p6-fm[1-6]-[0-9]{8}$'
+    ConstraintDescription: Use the form p6-fm<1-6>-<YYYYMMDD>, for example p6-fm1-20261120.
+    Description: Measurement series identifier (Measurement_Tag MeasurementId).
+  ClientRoleArn:
+    Type: String
+    AllowedPattern: '^arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]+$'
+    ConstraintDescription: The ARN of the Measurement_Client instance role.
+    Description: >
+      The one principal allowed to assume both roles. It must carry the MeasurementId tag with the
+      same value (the Measurement_Client template tags its role).
+  AccessPointArn:
+    Type: String
+    AllowedPattern: '^arn:aws:s3:[a-z0-9-]+:[0-9]{12}:accesspoint/p6f-[a-z0-9-]+$'
+    ConstraintDescription: The ARN of a p6f- access point, for example arn:aws:s3:ap-northeast-1:123456789012:accesspoint/p6f-ap1.
+    Description: The FSx for ONTAP S3 Access Point of configuration A (UNIX identity). Both roles are limited to it and NtfsAccessPointArn.
+  NtfsAccessPointArn:
+    Type: String
+    AllowedPattern: '^arn:aws:s3:[a-z0-9-]+:[0-9]{12}:accesspoint/p6f-[a-z0-9-]+$'
+    ConstraintDescription: The ARN of a p6f- access point, for example arn:aws:s3:ap-northeast-1:123456789012:accesspoint/p6f-ap-ntfs.
+    Description: >
+      The FSx for ONTAP S3 Access Point of configuration B (WINDOWS identity, p6f_svm1). The roles of
+      the first FM1 run named only AccessPointArn, and every call through this access point was refused by IAM.
+# -------------------------------------------------------------------
+# Resources
+# -------------------------------------------------------------------
+Resources:
+  AllowedRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'p6f-ap-allowed-${MeasurementId}'
+      Description: Probe role that may read, write, delete and list on the test access point.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Ref ClientRoleArn
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:PrincipalTag/MeasurementId: !Ref MeasurementId
+      Policies:
+        - PolicyName: p6f-access-point-objects
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                  - s3:AbortMultipartUpload
+                  - s3:ListMultipartUploadParts
+                Resource:
+                  - !Sub '${AccessPointArn}/object/*'
+                  - !Sub '${NtfsAccessPointArn}/object/*'
+              - Effect: Allow
+                Action:
+                  - s3:ListBucket
+                  - s3:ListBucketMultipartUploads
+                Resource:
+                  - !Ref AccessPointArn
+                  - !Ref NtfsAccessPointArn
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Layer
+          Value: forensics
+        - Key: Component
+          Value: phase6-measurement
+        - Key: MeasurementId
+          Value: !Ref MeasurementId
+        - Key: Teardown
+          Value: required
+  DeniedRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'p6f-ap-denied-${MeasurementId}'
+      Description: Probe role that may only list the test access point, so that a read through it is refused.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Ref ClientRoleArn
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:PrincipalTag/MeasurementId: !Ref MeasurementId
+      Policies:
+        - PolicyName: p6f-access-point-list-only
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:ListBucket
+                Resource:
+                  - !Ref AccessPointArn
+                  - !Ref NtfsAccessPointArn
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Layer
+          Value: forensics
+        - Key: Component
+          Value: phase6-measurement
+        - Key: MeasurementId
+          Value: !Ref MeasurementId
+        - Key: Teardown
+          Value: required
+# -------------------------------------------------------------------
+# Outputs
+# -------------------------------------------------------------------
+Outputs:
+  AllowedRoleArn:
+    Description: ARN of the role with object and list permissions on the access point.
+    Value: !GetAtt AllowedRole.Arn
+  DeniedRoleArn:
+    Description: ARN of the role with list permission only.
+    Value: !GetAtt DeniedRole.Arn

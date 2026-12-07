@@ -1,0 +1,2901 @@
+{
+  "extra_groups": {},
+  "extra_points": [],
+  "groups": {
+    "m4-bump-and-reattach-10gib-large-file-cloudformation": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 198.4,
+      "measurement": "M4",
+      "median": 198.25,
+      "metric": "s_rebuild_seconds",
+      "metrics": {
+        "app_seconds": {
+          "max": 1.0,
+          "median": 0.5,
+          "min": 0.0,
+          "n": 4
+        },
+        "full_check_seconds": {
+          "max": 31.043,
+          "median": 30.437,
+          "min": 30.117,
+          "n": 4
+        },
+        "manifest_delivery_seconds": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "mount_seconds": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "os_prepare_seconds": {
+          "max": 21.0,
+          "median": 20.5,
+          "min": 19.0,
+          "n": 4
+        },
+        "quick_check_seconds": {
+          "max": 1.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "ssm_reachable_seconds": {
+          "max": 0.2,
+          "median": 0.2,
+          "min": 0.2,
+          "n": 4
+        },
+        "stack_create_seconds": {
+          "max": 172.6,
+          "median": 172.5,
+          "min": 172.4,
+          "n": 4
+        }
+      },
+      "min": 197.6,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "bump-and-reattach"
+    },
+    "m4-reattach-10gib-large-file-cloudformation": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 198.4,
+      "measurement": "M4",
+      "median": 198.3,
+      "metric": "s_rebuild_seconds",
+      "metrics": {
+        "app_seconds": {
+          "max": 1.0,
+          "median": 0.5,
+          "min": 0.0,
+          "n": 4
+        },
+        "full_check_seconds": {
+          "max": 32.377,
+          "median": 31.6125,
+          "min": 31.169,
+          "n": 4
+        },
+        "manifest_delivery_seconds": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "mount_seconds": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "os_prepare_seconds": {
+          "max": 20.0,
+          "median": 19.0,
+          "min": 18.0,
+          "n": 4
+        },
+        "quick_check_seconds": {
+          "max": 1.0,
+          "median": 0.5,
+          "min": 0.0,
+          "n": 4
+        },
+        "ssm_reachable_seconds": {
+          "max": 0.3,
+          "median": 0.2,
+          "min": 0.2,
+          "n": 4
+        },
+        "stack_create_seconds": {
+          "max": 172.5,
+          "median": 172.45,
+          "min": 172.4,
+          "n": 4
+        }
+      },
+      "min": 198.1,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "reattach"
+    },
+    "m4-reattach-1gib-large-file-cloudformation": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 198.9,
+      "measurement": "M4",
+      "median": 198.10000000000002,
+      "metric": "s_rebuild_seconds",
+      "metrics": {
+        "app_seconds": {
+          "max": 1.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "full_check_seconds": {
+          "max": 0.914,
+          "median": 0.909,
+          "min": 0.901,
+          "n": 4
+        },
+        "manifest_delivery_seconds": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "mount_seconds": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "os_prepare_seconds": {
+          "max": 22.0,
+          "median": 20.0,
+          "min": 19.0,
+          "n": 4
+        },
+        "quick_check_seconds": {
+          "max": 1.0,
+          "median": 0.5,
+          "min": 0.0,
+          "n": 4
+        },
+        "ssm_reachable_seconds": {
+          "max": 0.3,
+          "median": 0.2,
+          "min": 0.2,
+          "n": 4
+        },
+        "stack_create_seconds": {
+          "max": 172.8,
+          "median": 172.5,
+          "min": 167.5,
+          "n": 4
+        }
+      },
+      "min": 193.2,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "reattach"
+    },
+    "m4-reattach-50gib-large-file-cloudformation": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 199.6,
+      "measurement": "M4",
+      "median": 199.35,
+      "metric": "s_rebuild_seconds",
+      "metrics": {
+        "app_seconds": {
+          "max": 1.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "full_check_seconds": {
+          "max": 168.515,
+          "median": 166.78199999999998,
+          "min": 165.412,
+          "n": 4
+        },
+        "manifest_delivery_seconds": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 4
+        },
+        "mount_seconds": {
+          "max": 1.0,
+          "median": 0.5,
+          "min": 0.0,
+          "n": 4
+        },
+        "os_prepare_seconds": {
+          "max": 24.0,
+          "median": 20.5,
+          "min": 20.0,
+          "n": 4
+        },
+        "quick_check_seconds": {
+          "max": 2.0,
+          "median": 1.5,
+          "min": 1.0,
+          "n": 4
+        },
+        "ssm_reachable_seconds": {
+          "max": 0.2,
+          "median": 0.2,
+          "min": 0.2,
+          "n": 4
+        },
+        "stack_create_seconds": {
+          "max": 172.6,
+          "median": 172.5,
+          "min": 167.5,
+          "n": 4
+        }
+      },
+      "min": 198.9,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "reattach"
+    },
+    "m4-reattach-and-restore-10gib-large-file-cloudformation": {
+      "evidence_tier": "verified",
+      "excluded": 0,
+      "max": 205.4,
+      "measurement": "M4",
+      "median": 204.8,
+      "metric": "s_rebuild_seconds",
+      "metrics": {
+        "app_seconds": {
+          "max": 1.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 7
+        },
+        "full_check_seconds": {
+          "max": 42.369,
+          "median": 32.76,
+          "min": 32.533,
+          "n": 7
+        },
+        "manifest_delivery_seconds": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 7
+        },
+        "mount_seconds": {
+          "max": 1.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 7
+        },
+        "os_prepare_seconds": {
+          "max": 26.0,
+          "median": 25.0,
+          "min": 18.0,
+          "n": 7
+        },
+        "quick_check_seconds": {
+          "max": 1.0,
+          "median": 1.0,
+          "min": 0.0,
+          "n": 7
+        },
+        "ssm_reachable_seconds": {
+          "max": 0.3,
+          "median": 0.2,
+          "min": 0.2,
+          "n": 7
+        },
+        "stack_create_seconds": {
+          "max": 172.6,
+          "median": 172.5,
+          "min": 172.4,
+          "n": 7
+        },
+        "volume_restore_seconds": {
+          "max": 2.1,
+          "median": 2.1,
+          "min": 2.1,
+          "n": 7
+        }
+      },
+      "min": 200.4,
+      "n": 7,
+      "n_attempted": 7,
+      "n_ok": 7,
+      "tier_note": "",
+      "variant": "reattach-and-restore"
+    }
+  },
+  "records": [
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 8,
+        "repetition": 1,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5720000000000001,
+          "network_throughput_utilization_max_pct": 0.39872583333333333
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0035,
+      "group": "m4-reattach-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 1.0,
+        "full_check_done_at": "2026-11-22T14:43:02Z",
+        "full_check_seconds": 32.377,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 20.0,
+        "quick_check_seconds": 0.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 198.2,
+        "ssm_reachable_seconds": 0.3,
+        "stack_create_seconds": 172.4,
+        "t5_quick_check_done_at": "2026-11-22T14:42:25Z",
+        "t_app_response_at": "2026-11-22T14:42:25Z",
+        "t_inputs_verified_at": "2026-11-22T14:39:06Z",
+        "t_mount_ok_at": "2026-11-22T14:42:24Z",
+        "t_ssm_reachable_at": "2026-11-22T14:41:59Z",
+        "t_stack_create_start_at": "2026-11-22T14:39:06Z",
+        "t_stack_created_at": "2026-11-22T14:41:59Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 9,
+        "repetition": 2,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6608533333333334,
+          "network_throughput_utilization_max_pct": 0.3404813
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0142,
+      "group": "m4-reattach-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-22T14:50:59Z",
+        "full_check_seconds": 31.797,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 18.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 198.4,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.4,
+        "t5_quick_check_done_at": "2026-11-22T14:50:23Z",
+        "t_app_response_at": "2026-11-22T14:50:22Z",
+        "t_inputs_verified_at": "2026-11-22T14:47:04Z",
+        "t_mount_ok_at": "2026-11-22T14:50:22Z",
+        "t_ssm_reachable_at": "2026-11-22T14:49:57Z",
+        "t_stack_create_start_at": "2026-11-22T14:47:04Z",
+        "t_stack_created_at": "2026-11-22T14:49:56Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 10,
+        "repetition": 3,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.1764266666666667,
+          "network_throughput_utilization_max_pct": 0.3404813
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0142,
+      "group": "m4-reattach-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-22T14:58:52Z",
+        "full_check_seconds": 31.428,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 19.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 198.4,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-11-22T14:58:16Z",
+        "t_app_response_at": "2026-11-22T14:58:15Z",
+        "t_inputs_verified_at": "2026-11-22T14:54:57Z",
+        "t_mount_ok_at": "2026-11-22T14:58:15Z",
+        "t_ssm_reachable_at": "2026-11-22T14:57:50Z",
+        "t_stack_create_start_at": "2026-11-22T14:54:57Z",
+        "t_stack_created_at": "2026-11-22T14:57:50Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 11,
+        "repetition": 4,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 8.836586666666667,
+          "network_throughput_utilization_max_pct": 7.181521777777777
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0505,
+      "group": "m4-reattach-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "baseline-variance",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 1.0,
+        "full_check_done_at": "2026-11-22T15:19:35Z",
+        "full_check_seconds": 31.169,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 19.0,
+        "quick_check_seconds": 0.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 198.1,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-11-22T15:18:59Z",
+        "t_app_response_at": "2026-11-22T15:18:59Z",
+        "t_inputs_verified_at": "2026-11-22T15:15:40Z",
+        "t_mount_ok_at": "2026-11-22T15:18:58Z",
+        "t_ssm_reachable_at": "2026-11-22T15:18:33Z",
+        "t_stack_create_start_at": "2026-11-22T15:15:40Z",
+        "t_stack_created_at": "2026-11-22T15:18:33Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        },
+        {
+          "name": "snapshot_manifest_matches",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 16,
+        "repetition": 2,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6456533333333334,
+          "network_throughput_utilization_max_pct": 0.35203378888888887
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0154,
+      "group": "m4-reattach-and-restore-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T00:25:46Z",
+        "full_check_seconds": 32.76,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 19.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 200.6,
+        "ssm_reachable_seconds": 0.3,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-11-23T00:25:09Z",
+        "t_app_response_at": "2026-11-23T00:25:08Z",
+        "t_inputs_verified_at": "2026-11-23T00:21:48Z",
+        "t_mount_ok_at": "2026-11-23T00:25:08Z",
+        "t_ssm_reachable_at": "2026-11-23T00:24:41Z",
+        "t_stack_create_start_at": "2026-11-23T00:21:48Z",
+        "t_stack_created_at": "2026-11-23T00:24:40Z",
+        "timings_error_ms": 8000.0,
+        "volume_restore_seconds": 2.1
+      },
+      "variant": "reattach-and-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        },
+        {
+          "name": "snapshot_manifest_matches",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 17,
+        "repetition": 3,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6456533333333334,
+          "network_throughput_utilization_max_pct": 1.1553960333333333
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0154,
+      "group": "m4-reattach-and-restore-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T00:34:04Z",
+        "full_check_seconds": 32.697,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 21.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 200.4,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-11-23T00:33:27Z",
+        "t_app_response_at": "2026-11-23T00:33:26Z",
+        "t_inputs_verified_at": "2026-11-23T00:30:06Z",
+        "t_mount_ok_at": "2026-11-23T00:33:26Z",
+        "t_ssm_reachable_at": "2026-11-23T00:32:59Z",
+        "t_stack_create_start_at": "2026-11-23T00:30:06Z",
+        "t_stack_created_at": "2026-11-23T00:32:59Z",
+        "timings_error_ms": 8000.0,
+        "volume_restore_seconds": 2.1
+      },
+      "variant": "reattach-and-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        },
+        {
+          "name": "snapshot_manifest_matches",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 18,
+        "repetition": 4,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6322133333333333,
+          "network_throughput_utilization_max_pct": 0.3496741222222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0527,
+      "group": "m4-reattach-and-restore-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T00:55:33Z",
+        "full_check_seconds": 42.369,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 18.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 200.5,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.4,
+        "t5_quick_check_done_at": "2026-11-23T00:54:46Z",
+        "t_app_response_at": "2026-11-23T00:54:45Z",
+        "t_inputs_verified_at": "2026-11-23T00:51:25Z",
+        "t_mount_ok_at": "2026-11-23T00:54:45Z",
+        "t_ssm_reachable_at": "2026-11-23T00:54:18Z",
+        "t_stack_create_start_at": "2026-11-23T00:51:25Z",
+        "t_stack_created_at": "2026-11-23T00:54:17Z",
+        "timings_error_ms": 8000.0,
+        "volume_restore_seconds": 2.1
+      },
+      "variant": "reattach-and-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 19,
+        "repetition": 1,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9954133333333334,
+          "network_throughput_utilization_max_pct": 0.5506895222222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0506,
+      "group": "m4-bump-and-reattach-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 1.0,
+        "full_check_done_at": "2026-11-23T01:16:19Z",
+        "full_check_seconds": 31.043,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 20.0,
+        "quick_check_seconds": 0.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 198.2,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.4,
+        "t5_quick_check_done_at": "2026-11-23T01:15:43Z",
+        "t_app_response_at": "2026-11-23T01:15:43Z",
+        "t_inputs_verified_at": "2026-11-23T01:12:24Z",
+        "t_mount_ok_at": "2026-11-23T01:15:42Z",
+        "t_ssm_reachable_at": "2026-11-23T01:15:17Z",
+        "t_stack_create_start_at": "2026-11-23T01:12:24Z",
+        "t_stack_created_at": "2026-11-23T01:15:17Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "bump-and-reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 20,
+        "repetition": 2,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.6403733333333337,
+          "network_throughput_utilization_max_pct": 2.801177288888889
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0137,
+      "group": "m4-bump-and-reattach-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T01:24:01Z",
+        "full_check_seconds": 30.606,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 21.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 198.4,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.6,
+        "t5_quick_check_done_at": "2026-11-23T01:23:26Z",
+        "t_app_response_at": "2026-11-23T01:23:25Z",
+        "t_inputs_verified_at": "2026-11-23T01:20:07Z",
+        "t_mount_ok_at": "2026-11-23T01:23:25Z",
+        "t_ssm_reachable_at": "2026-11-23T01:23:00Z",
+        "t_stack_create_start_at": "2026-11-23T01:20:07Z",
+        "t_stack_created_at": "2026-11-23T01:23:00Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "bump-and-reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 21,
+        "repetition": 3,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 2.6403733333333337,
+          "network_throughput_utilization_max_pct": 2.801177288888889
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0144,
+      "group": "m4-bump-and-reattach-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 1.0,
+        "full_check_done_at": "2026-11-23T01:31:59Z",
+        "full_check_seconds": 30.268,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 19.0,
+        "quick_check_seconds": 0.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 198.3,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-11-23T01:31:24Z",
+        "t_app_response_at": "2026-11-23T01:31:24Z",
+        "t_inputs_verified_at": "2026-11-23T01:28:05Z",
+        "t_mount_ok_at": "2026-11-23T01:31:23Z",
+        "t_ssm_reachable_at": "2026-11-23T01:30:58Z",
+        "t_stack_create_start_at": "2026-11-23T01:28:05Z",
+        "t_stack_created_at": "2026-11-23T01:30:58Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "bump-and-reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 22,
+        "repetition": 4,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5405333333333333,
+          "network_throughput_utilization_max_pct": 0.3054857111111111
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0137,
+      "group": "m4-bump-and-reattach-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T01:39:41Z",
+        "full_check_seconds": 30.117,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 21.0,
+        "quick_check_seconds": 0.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 197.6,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-11-23T01:39:06Z",
+        "t_app_response_at": "2026-11-23T01:39:06Z",
+        "t_inputs_verified_at": "2026-11-23T01:35:48Z",
+        "t_mount_ok_at": "2026-11-23T01:39:06Z",
+        "t_ssm_reachable_at": "2026-11-23T01:38:41Z",
+        "t_stack_create_start_at": "2026-11-23T01:35:48Z",
+        "t_stack_created_at": "2026-11-23T01:38:40Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "bump-and-reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 25,
+        "repetition": 1,
+        "route": "cloudformation",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.63152,
+          "network_throughput_utilization_max_pct": 0.5261076444444445
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0129,
+      "group": "m4-reattach-1gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T05:14:28Z",
+        "full_check_seconds": 0.912,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 20.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 198.9,
+        "ssm_reachable_seconds": 0.3,
+        "stack_create_seconds": 172.8,
+        "t5_quick_check_done_at": "2026-11-23T05:14:23Z",
+        "t_app_response_at": "2026-11-23T05:14:22Z",
+        "t_inputs_verified_at": "2026-11-23T05:11:04Z",
+        "t_mount_ok_at": "2026-11-23T05:14:22Z",
+        "t_ssm_reachable_at": "2026-11-23T05:13:57Z",
+        "t_stack_create_start_at": "2026-11-23T05:11:04Z",
+        "t_stack_created_at": "2026-11-23T05:13:56Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 26,
+        "repetition": 2,
+        "route": "cloudformation",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 1.37792,
+          "network_throughput_utilization_max_pct": 0.7586640555555555
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0493,
+      "group": "m4-reattach-1gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T05:34:44Z",
+        "full_check_seconds": 0.906,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 19.0,
+        "quick_check_seconds": 0.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 197.9,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-11-23T05:34:38Z",
+        "t_app_response_at": "2026-11-23T05:34:38Z",
+        "t_inputs_verified_at": "2026-11-23T05:31:20Z",
+        "t_mount_ok_at": "2026-11-23T05:34:38Z",
+        "t_ssm_reachable_at": "2026-11-23T05:34:12Z",
+        "t_stack_create_start_at": "2026-11-23T05:31:20Z",
+        "t_stack_created_at": "2026-11-23T05:34:12Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 27,
+        "repetition": 3,
+        "route": "cloudformation",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5630933333333333,
+          "network_throughput_utilization_max_pct": 0.48053186666666664
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0493,
+      "group": "m4-reattach-1gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 1.0,
+        "full_check_done_at": "2026-11-23T05:54:55Z",
+        "full_check_seconds": 0.901,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 22.0,
+        "quick_check_seconds": 0.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 193.2,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 167.5,
+        "t5_quick_check_done_at": "2026-11-23T05:54:49Z",
+        "t_app_response_at": "2026-11-23T05:54:49Z",
+        "t_inputs_verified_at": "2026-11-23T05:51:35Z",
+        "t_mount_ok_at": "2026-11-23T05:54:48Z",
+        "t_ssm_reachable_at": "2026-11-23T05:54:23Z",
+        "t_stack_create_start_at": "2026-11-23T05:51:35Z",
+        "t_stack_created_at": "2026-11-23T05:54:23Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 28,
+        "repetition": 4,
+        "route": "cloudformation",
+        "size_gib": 1
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.5109333333333332,
+          "network_throughput_utilization_max_pct": 0.378788
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 1,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0124,
+      "group": "m4-reattach-1gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T06:02:09Z",
+        "full_check_seconds": 0.914,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 20.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 198.3,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-11-23T06:02:04Z",
+        "t_app_response_at": "2026-11-23T06:02:03Z",
+        "t_inputs_verified_at": "2026-11-23T05:58:45Z",
+        "t_mount_ok_at": "2026-11-23T06:02:03Z",
+        "t_ssm_reachable_at": "2026-11-23T06:01:38Z",
+        "t_stack_create_start_at": "2026-11-23T05:58:45Z",
+        "t_stack_created_at": "2026-11-23T06:01:38Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 30,
+        "repetition": 1,
+        "route": "cloudformation",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.7498866666666667,
+          "network_throughput_utilization_max_pct": 0.3981821333333333
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0574,
+      "group": "m4-reattach-50gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T07:47:47Z",
+        "full_check_seconds": 168.515,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 1.0,
+        "os_prepare_seconds": 24.0,
+        "quick_check_seconds": 2.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 199.6,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 167.5,
+        "t5_quick_check_done_at": "2026-11-23T07:44:56Z",
+        "t_app_response_at": "2026-11-23T07:44:54Z",
+        "t_inputs_verified_at": "2026-11-23T07:41:36Z",
+        "t_mount_ok_at": "2026-11-23T07:44:54Z",
+        "t_ssm_reachable_at": "2026-11-23T07:44:24Z",
+        "t_stack_create_start_at": "2026-11-23T07:41:36Z",
+        "t_stack_created_at": "2026-11-23T07:44:23Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 31,
+        "repetition": 2,
+        "route": "cloudformation",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.8610666666666665,
+          "network_throughput_utilization_max_pct": 0.3941129666666666
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0581,
+      "group": "m4-reattach-50gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T08:11:10Z",
+        "full_check_seconds": 167.349,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 20.0,
+        "quick_check_seconds": 2.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 199.6,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.6,
+        "t5_quick_check_done_at": "2026-11-23T08:08:19Z",
+        "t_app_response_at": "2026-11-23T08:08:17Z",
+        "t_inputs_verified_at": "2026-11-23T08:04:59Z",
+        "t_mount_ok_at": "2026-11-23T08:08:17Z",
+        "t_ssm_reachable_at": "2026-11-23T08:07:52Z",
+        "t_stack_create_start_at": "2026-11-23T08:04:59Z",
+        "t_stack_created_at": "2026-11-23T08:07:51Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 32,
+        "repetition": 3,
+        "route": "cloudformation",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6675733333333334,
+          "network_throughput_utilization_max_pct": 0.4336356222222222
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0205,
+      "group": "m4-reattach-50gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-11-23T08:21:21Z",
+        "full_check_seconds": 166.215,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 1.0,
+        "os_prepare_seconds": 21.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 198.9,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-11-23T08:18:31Z",
+        "t_app_response_at": "2026-11-23T08:18:30Z",
+        "t_inputs_verified_at": "2026-11-23T08:15:12Z",
+        "t_mount_ok_at": "2026-11-23T08:18:30Z",
+        "t_ssm_reachable_at": "2026-11-23T08:18:04Z",
+        "t_stack_create_start_at": "2026-11-23T08:15:12Z",
+        "t_stack_created_at": "2026-11-23T08:18:04Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 33,
+        "repetition": 4,
+        "route": "cloudformation",
+        "size_gib": 50
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.8380266666666667,
+          "network_throughput_utilization_max_pct": 0.32899291111111106
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 50,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0208,
+      "group": "m4-reattach-50gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 1.0,
+        "full_check_done_at": "2026-11-23T08:31:33Z",
+        "full_check_seconds": 165.412,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 20.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 199.1,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-11-23T08:28:44Z",
+        "t_app_response_at": "2026-11-23T08:28:43Z",
+        "t_inputs_verified_at": "2026-11-23T08:25:24Z",
+        "t_mount_ok_at": "2026-11-23T08:28:42Z",
+        "t_ssm_reachable_at": "2026-11-23T08:28:17Z",
+        "t_stack_create_start_at": "2026-11-23T08:25:24Z",
+        "t_stack_created_at": "2026-11-23T08:28:17Z",
+        "timings_error_ms": 8000.0
+      },
+      "variant": "reattach"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        },
+        {
+          "name": "snapshot_manifest_matches",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": true,
+        "of": 4,
+        "order": 35,
+        "repetition": 1,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9706133333333333,
+          "network_throughput_utilization_max_pct": 0.39939908888888886
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.053,
+      "group": "m4-reattach-and-restore-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-12-02T15:02:38Z",
+        "full_check_seconds": 32.918,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 1.0,
+        "os_prepare_seconds": 25.0,
+        "quick_check_seconds": 0.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 204.9,
+        "ssm_reachable_seconds": 0.3,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-12-02T15:02:00Z",
+        "t_app_response_at": "2026-12-02T15:02:00Z",
+        "t_inputs_verified_at": "2026-12-02T14:58:35Z",
+        "t_mount_ok_at": "2026-12-02T15:02:00Z",
+        "t_ssm_reachable_at": "2026-12-02T15:01:27Z",
+        "t_stack_create_start_at": "2026-12-02T14:58:35Z",
+        "t_stack_created_at": "2026-12-02T15:01:27Z",
+        "timings_error_ms": 8000.0,
+        "volume_restore_seconds": 2.1
+      },
+      "variant": "reattach-and-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        },
+        {
+          "name": "snapshot_manifest_matches",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 36,
+        "repetition": 2,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 8.192286666666666,
+          "network_throughput_utilization_max_pct": 4.831535977777778
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0553,
+      "group": "m4-reattach-and-restore-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 1.0,
+        "full_check_done_at": "2026-12-02T15:25:02Z",
+        "full_check_seconds": 32.832,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 26.0,
+        "quick_check_seconds": 0.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 205.3,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.6,
+        "t5_quick_check_done_at": "2026-12-02T15:24:25Z",
+        "t_app_response_at": "2026-12-02T15:24:25Z",
+        "t_inputs_verified_at": "2026-12-02T15:20:59Z",
+        "t_mount_ok_at": "2026-12-02T15:24:24Z",
+        "t_ssm_reachable_at": "2026-12-02T15:23:52Z",
+        "t_stack_create_start_at": "2026-12-02T15:20:59Z",
+        "t_stack_created_at": "2026-12-02T15:23:52Z",
+        "timings_error_ms": 8000.0,
+        "volume_restore_seconds": 2.1
+      },
+      "variant": "reattach-and-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        },
+        {
+          "name": "snapshot_manifest_matches",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 37,
+        "repetition": 3,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.9041066666666666,
+          "network_throughput_utilization_max_pct": 0.3699856888888889
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0528,
+      "group": "m4-reattach-and-restore-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-12-02T15:46:32Z",
+        "full_check_seconds": 32.714,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 0.0,
+        "os_prepare_seconds": 26.0,
+        "quick_check_seconds": 1.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 205.4,
+        "ssm_reachable_seconds": 0.2,
+        "stack_create_seconds": 172.4,
+        "t5_quick_check_done_at": "2026-12-02T15:45:55Z",
+        "t_app_response_at": "2026-12-02T15:45:54Z",
+        "t_inputs_verified_at": "2026-12-02T15:42:29Z",
+        "t_mount_ok_at": "2026-12-02T15:45:54Z",
+        "t_ssm_reachable_at": "2026-12-02T15:45:22Z",
+        "t_stack_create_start_at": "2026-12-02T15:42:29Z",
+        "t_stack_created_at": "2026-12-02T15:45:21Z",
+        "timings_error_ms": 8000.0,
+        "volume_restore_seconds": 2.1
+      },
+      "variant": "reattach-and-restore"
+    },
+    {
+      "caveat_codes": [
+        "below-clock-resolution",
+        "other"
+      ],
+      "checks": [
+        {
+          "name": "manifest_delivered_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_responded",
+          "ok": true
+        },
+        {
+          "name": "app_manifest_sha256",
+          "ok": true
+        },
+        {
+          "name": "app_package_version",
+          "ok": true
+        },
+        {
+          "name": "quick_check",
+          "ok": true
+        },
+        {
+          "name": "full_sha256_manifest",
+          "ok": true
+        },
+        {
+          "name": "snapshot_manifest_matches",
+          "ok": true
+        }
+      ],
+      "config": {
+        "cold": false,
+        "of": 4,
+        "order": 38,
+        "repetition": 4,
+        "route": "cloudformation",
+        "size_gib": 10
+      },
+      "environment": {
+        "background_load": {
+          "file_server_disk_throughput_utilization_max_pct": 0.6195733333333333,
+          "network_throughput_utilization_max_pct": 2.327637
+        },
+        "client_baseline_gbps": 6.25,
+        "client_instance_type": "c7gn.large",
+        "data_shape": {
+          "file_count": 10,
+          "file_size_mib": 1024.0,
+          "incompressible": true,
+          "profile": "large-file"
+        },
+        "fs_deployment": "SINGLE_AZ_1",
+        "fs_generation": 1,
+        "recovery_queue_used_gib_before": 0,
+        "region": "ap-northeast-1",
+        "ssd_capacity_gib": 1024,
+        "ssd_used_gib_before": 54.3,
+        "storage_efficiency": {
+          "compression": false,
+          "dedupe": false
+        },
+        "test_volume": {
+          "autosize": false,
+          "snapshot_policy": "none",
+          "tiering_policy": "none"
+        },
+        "throughput_capacity_mbps": 128
+      },
+      "estimated_cost_usd": 0.0164,
+      "group": "m4-reattach-and-restore-10gib-large-file-cloudformation",
+      "measurement": "M4",
+      "purpose": "new-condition",
+      "resources": [
+        {
+          "kind": "fsx-volume",
+          "ref": "<fsx-volume>"
+        },
+        {
+          "kind": "stack",
+          "ref": "<stack>"
+        }
+      ],
+      "result": "ok",
+      "timings": {
+        "app_seconds": 0.0,
+        "full_check_done_at": "2026-12-02T15:55:11Z",
+        "full_check_seconds": 32.533,
+        "manifest_delivery_seconds": 0.0,
+        "mount_seconds": 1.0,
+        "os_prepare_seconds": 26.0,
+        "quick_check_seconds": 0.0,
+        "s_rebuild_clock_pair": [
+          "operator",
+          "client"
+        ],
+        "s_rebuild_seconds": 204.8,
+        "ssm_reachable_seconds": 0.3,
+        "stack_create_seconds": 172.5,
+        "t5_quick_check_done_at": "2026-12-02T15:54:34Z",
+        "t_app_response_at": "2026-12-02T15:54:34Z",
+        "t_inputs_verified_at": "2026-12-02T15:51:09Z",
+        "t_mount_ok_at": "2026-12-02T15:54:34Z",
+        "t_ssm_reachable_at": "2026-12-02T15:54:01Z",
+        "t_stack_create_start_at": "2026-12-02T15:51:09Z",
+        "t_stack_created_at": "2026-12-02T15:54:01Z",
+        "timings_error_ms": 8000.0,
+        "volume_restore_seconds": 2.1
+      },
+      "variant": "reattach-and-restore"
+    }
+  ],
+  "schema_version": "1",
+  "source_index_sha256": "395425c236c55c911eb5ebfe970c20927bd82d453194ecdcbcfc5b03d6213c2a"
+}

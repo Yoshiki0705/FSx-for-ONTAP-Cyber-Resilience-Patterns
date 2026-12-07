@@ -1,0 +1,4 @@
+# Variant (c) of M4: the same lock with the one pinned package raised to the next version (26.1 -> 26.2). Nothing else differs.
+# Source of the hash: PyPI JSON API, wheel packaging-26.2-py3-none-any.whl (read 2026-11-20).
+packaging==26.2 \
+    --hash=sha256:5fc45236b9446107ff2415ce77c807cee2862cb6fac22b8a73826d0693b0980e

@@ -1,0 +1,213 @@
+{
+  "groups": {
+    "gate-backup-s01": {
+      "data_gib": 1,
+      "evidence_tier": "verified",
+      "max": 481.2,
+      "measurement": "gate",
+      "median": 241.45,
+      "metric": "backup_job_seconds",
+      "metrics": {
+        "copy_job_seconds": {
+          "max": 906.0,
+          "median": 852.15,
+          "min": 810.0,
+          "n": 4
+        }
+      },
+      "min": 241.2,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-and-copy-to-lag-vault"
+    },
+    "gate-backup-s10": {
+      "data_gib": 10,
+      "evidence_tier": "verified",
+      "max": 481.6,
+      "measurement": "gate",
+      "median": 481.55,
+      "metric": "backup_job_seconds",
+      "metrics": {
+        "copy_job_seconds": {
+          "max": 909.0,
+          "median": 832.45,
+          "min": 773.9,
+          "n": 4
+        }
+      },
+      "min": 241.3,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-and-copy-to-lag-vault"
+    },
+    "gate-backup-s120": {
+      "data_gib": 120,
+      "evidence_tier": "verified",
+      "max": 961.8,
+      "measurement": "gate",
+      "median": 961.55,
+      "metric": "backup_job_seconds",
+      "metrics": {
+        "copy_job_seconds": {
+          "max": 1490.0,
+          "median": 1435.05,
+          "min": 888.0,
+          "n": 4
+        }
+      },
+      "min": 961.3,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-and-copy-to-lag-vault"
+    },
+    "gate-backup-s50": {
+      "data_gib": 50,
+      "evidence_tier": "verified",
+      "max": 961.5,
+      "measurement": "gate",
+      "median": 481.85,
+      "metric": "backup_job_seconds",
+      "metrics": {
+        "copy_job_seconds": {
+          "max": 897.0,
+          "median": 835.45,
+          "min": 803.3,
+          "n": 4
+        }
+      },
+      "min": 481.6,
+      "n": 4,
+      "n_attempted": 4,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "backup-and-copy-to-lag-vault"
+    },
+    "gate-lag-restore-cmk-pending-deletion": {
+      "evidence_tier": "verified",
+      "max": 1279.7,
+      "measurement": "gate",
+      "median": 1279.7,
+      "metric": "job_seconds",
+      "min": 1279.7,
+      "n": 1,
+      "n_attempted": 1,
+      "n_ok": 1,
+      "recovery_point_key_type": "AWS_OWNED_KMS_KEY",
+      "source_key_state": "PendingDeletion",
+      "tier_note": "n=1、再現未確認",
+      "variant": "restore-from-lag-vault-source-cmk-pending-deletion"
+    },
+    "gate-lag-restore-s01": {
+      "data_gib": 1,
+      "evidence_tier": "verified",
+      "max": 1283.8,
+      "measurement": "gate",
+      "median": 1279.65,
+      "metric": "job_seconds",
+      "metrics": {
+        "operator_seconds": {
+          "max": 1305.1,
+          "median": 1286.15,
+          "min": 1285.5,
+          "n": 4
+        }
+      },
+      "min": 1279.6,
+      "n": 4,
+      "n_attempted": 4,
+      "n_full_check": 1,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "restore-from-lag-vault"
+    },
+    "gate-lag-restore-s10": {
+      "data_gib": 10,
+      "evidence_tier": "verified",
+      "max": 1283.9,
+      "measurement": "gate",
+      "median": 1281.75,
+      "metric": "job_seconds",
+      "metrics": {
+        "operator_seconds": {
+          "max": 1286.0,
+          "median": 1284.65,
+          "min": 1282.4,
+          "n": 4
+        }
+      },
+      "min": 1279.7,
+      "n": 4,
+      "n_attempted": 4,
+      "n_full_check": 1,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "restore-from-lag-vault"
+    },
+    "gate-lag-restore-s120": {
+      "data_gib": 120,
+      "evidence_tier": "verified",
+      "max": 1892.1,
+      "measurement": "gate",
+      "median": 1877.75,
+      "metric": "job_seconds",
+      "metrics": {
+        "operator_seconds": {
+          "max": 1908.8,
+          "median": 1887.05,
+          "min": 1881.0,
+          "n": 4
+        }
+      },
+      "min": 1877.7,
+      "n": 4,
+      "n_attempted": 4,
+      "n_full_check": 1,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "restore-from-lag-vault"
+    },
+    "gate-lag-restore-s50": {
+      "data_gib": 50,
+      "evidence_tier": "verified",
+      "max": 1883.9,
+      "measurement": "gate",
+      "median": 1881.85,
+      "metric": "job_seconds",
+      "metrics": {
+        "operator_seconds": {
+          "max": 1903.5,
+          "median": 1885.1,
+          "min": 1882.7,
+          "n": 4
+        }
+      },
+      "min": 1879.7,
+      "n": 4,
+      "n_attempted": 4,
+      "n_full_check": 1,
+      "n_ok": 4,
+      "tier_note": "",
+      "variant": "restore-from-lag-vault"
+    },
+    "gate-v8-aws-managed-key": {
+      "evidence_tier": "hypothesis",
+      "measurement": "gate",
+      "metric": null,
+      "n_attempted": 2,
+      "n_ok": 2,
+      "outcomes": [
+        "refused-kms"
+      ],
+      "tier_note": "n=2（3 回に満たない）",
+      "variant": "copy-with-aws-managed-key"
+    }
+  },
+  "schema_version": "1",
+  "source": "gate"
+}
