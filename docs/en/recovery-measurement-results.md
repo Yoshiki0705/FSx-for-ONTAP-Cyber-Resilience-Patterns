@@ -16,12 +16,12 @@ Six kinds of operation were measured. On one file system (first generation, SING
 The main observations follow. Environment and counts are in the tables of the later sections.
 
 - Restoring a volume from an ONTAP Snapshot took a median of 2.0<!-- p5:m1-volume-snapshot-restore-1gib-large-file-rest-patch:median --> s at 1 GiB, 2.5<!-- p5:m1-volume-snapshot-restore-10gib-large-file-rest-patch:median --> s at 10 GiB and 7.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:median --> s at 50 GiB with large files. At the same 10 GiB with small files (81920 files), the median was 168.5<!-- p5:m1-volume-snapshot-restore-10gib-small-file-rest-patch:median --> s.
-  At the same 10 GiB, the small-file shape took about 67 times as long for restore (medians 168.5 and 2.5 seconds) and about 77 times as long for clone creation (193.0 and 2.5 seconds) (first run, ONTAP 9.18.1P6, 4 runs each; the values are those of the M1 tables). The reason was not checked.
+  At the same 10 GiB, the small-file shape took about 67 times as long for restore (medians 168.5 and 2.5 seconds) and about 77 times as long for clone creation (193.0 and 2.5 seconds) (first run; the restore was on ONTAP 9.18.1P6, and 4 of the 8 clone creations at 10 GiB may have been on 9.19.1P4; 4 runs each; the values are those of the M1 tables). The reason was not checked.
 
 - Restoring from an FSx for ONTAP backup took a median of 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> s at 1 GiB, 368.35<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:median --> s at 10 GiB and 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> s at 50 GiB with large files. Ten GiB of small files took 1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> s.
 - In AWS Backup restore testing, the restore job itself took a median of 496.1<!-- p5:m3-restore-testing-1gib-large-file-aws-backup:median --> s at 1 GiB, 496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> s at 10 GiB and 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> s at 50 GiB. The wait from the scheduled time until the job was created had medians between 808.9<!-- p5:m3-restore-testing-1gib-large-file-aws-backup@start_wait_seconds:median --> s and 1984.65<!-- p5:m3-restore-testing-50gib-large-file-aws-backup@start_wait_seconds:median --> s.
 - Rebuilding compute from pinned versions, reattaching the same volume and reading the data took a median of 198.1<!-- p5:m4-reattach-1gib-large-file-cloudformation:median --> s to 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> s at 1 GiB, 10 GiB and 50 GiB alike.
-- For SnapMirror initialization within one cluster, no difference between a same-SVM relationship and a two-SVM relationship was claimed in the range measured (the ranges overlapped). In the 24-hour lag, one window each for a same-SVM relationship and a relationship between file systems, the maximum was 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> s and 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> s (inside the 300-second update interval). In the second run, the median initialization of 100 GiB on a same-SVM relationship was 654.15<!-- p5:m5-same-svm-100gib-large-file-rest-patch-run2:median --> s and the maximum 24-hour lag on a same-SVM relationship was 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> s (aggregated under IDs separate from the first run).
+- For SnapMirror initialization within one cluster, no difference between a same-SVM relationship and a two-SVM relationship was claimed in the range measured (the ranges overlapped). In the 24-hour lag, one window each for a same-SVM relationship and a relationship between file systems, the maximum was 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> s and 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> s (the maximum of the time collected is inside the 300-second update interval; the same-SVM window has no values for about 3.9 hours). In the second run, the median initialization of 100 GiB on a same-SVM relationship was 654.15<!-- p5:m5-same-svm-100gib-large-file-rest-patch-run2:median --> s and the maximum 24-hour lag on a same-SVM relationship was 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> s (aggregated under IDs separate from the first run).
 
 What was not measured is listed with reasons in [What was not measured](#what-was-not-measured). It includes SSD capacity expansion, Multi-Admin Verification, SnapLock and Snapshot locking, Multi-AZ, the second generation, cross-Region, and SMB auditing on an SVM joined to Active Directory. Whether the ONTAP version (9.18.1P6 or 9.19.1P4) changed the durations was not decided by the range measured.
 
@@ -164,7 +164,7 @@ In the tables so far, the first and second runs are on different ONTAP versions.
 Backup creation runs from the FSx API `create-backup` call until `AVAILABLE`. Each backup was taken from a separate newly created volume (so none is incremental). Restores used `create-volume-from-backup`, one at a time. Data sizes are 1 GiB, 10 GiB and 50 GiB of large files and 10 GiB of small files. Four runs per group. Unit: seconds. ONTAP was 9.19.1P4, measured 2026-11-20 to 11-21. The error is about 12 s.
 
 The AWS user guide describes backup and restore as background processes that use only the unused throughput capacity of the file system and take from a few minutes to a few hours [8]. This measurement ran on a 128 MBps file system with no other workload. A restore can take longer on a busy file system, but how much longer was not measured. The restore rates AWS gives (250 MBps and 100 MBps across several concurrent restores) have different conditions from the single restores measured here.
-The table belowion time (`backup_create_seconds`). Large files at 1 GiB, 10 GiB and 50 GiB and small files at 10 GiB, four runs per group, unit: seconds.
+The table below shows the backup creation time (`backup_create_seconds`). Large files at 1 GiB, 10 GiB and 50 GiB and small files at 10 GiB, four runs per group, unit: seconds.
 
 | Data size and shape | Attempted | Succeeded | Min (s) | Median (s) | Max (s) | Basis |
 |---|---|---|---|---|---|---|
@@ -371,11 +371,11 @@ The table below shows the 24-hour lag. On a 5-minute schedule, 100 MiB was writt
 | Between file systems | 11.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_min_seconds:min --> | 173.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch:median --> | 293.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_p95_seconds:max --> | 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> | measured 1<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch:n --> time only; not reproduced |
 | Same-SVM (second run) | 6.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_min_seconds:min --> | 127.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2:median --> | 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_p95_seconds:max --> | 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> | measured 1<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2:n --> time only; not reproduced |
 
-In both, the maximum stayed inside the 5-minute (300-second) update interval. In the same-SVM window, ONTAP authentication stopped for part of the collection, and about 3.9 hours of the 24 are missing. The check for "at least 95% of samples" in this window counted attempts rather than values, so it did not detect the gap (the measurement script now counts the time for which values were obtained). Change over time within a single window was not examined.
+In both, the maximum of the time collected stayed inside the 5-minute (300-second) update interval. In the same-SVM window, ONTAP authentication stopped for part of the collection, and about 3.9 hours of the 24 (about 16%) have no values, so 293.0 s is a lower bound and it is unknown whether the lag exceeded 300 s in the missing time. The check for "at least 95% of samples" in this window counted attempts rather than values, so it did not detect the gap (the measurement script now counts the time for which values were obtained). Change over time within a single window was not examined.
 
 SnapMirror between file systems was measured four times each at 1 GiB and 10 GiB in the first run, and initialization and update succeeded in all eight runs. The values are in the table under "Separate file system as the destination" below.
 
-In the second run, the maximum of the same-SVM window was 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> s, inside the 5-minute (300-second) update interval. As with the first run's same-SVM window (maximum 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> s), it is one window, and change over time was not examined. No separate-file-system window was taken in the second run.
+In the second run, the maximum of the same-SVM window was 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> s, inside the 5-minute (300-second) update interval. As with the first run's same-SVM window (maximum of the time collected 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> s), it is one window, and change over time was not examined. No separate-file-system window was taken in the second run.
 
 #### Second run
 
@@ -513,7 +513,7 @@ Of the four, the rebuild rests on three measured points whose ranges overlap, an
 
 ## What was not measured
 
-The items below are outside the measurements in this document. The reason is the scope of the approval, the environment, or cost.
+The items below are outside the measurements in this document. Each item starts with its reason: scope of the approval, environment, cost, or out of scope.
 
 | Item | Reason and status |
 |---|---|
@@ -525,17 +525,17 @@ The items below are outside the measurements in this document. The reason is the
 | Second-generation file systems | None was prepared for verification. That the second generation can be read during a restore rests only on AWS documentation [8] and was not measured |
 | Cross-Region SnapMirror and backup copy | Approval was limited to the same Region. Cross-Region is cited from earlier records only |
 | SMB auditing on an SVM joined to Active Directory | It needs an SVM joined to Active Directory, which was not part of this measurement environment |
-| Configurations with more than one HA pair | The verification file system has one HA pair. Not measured |
-| Data that needs a consistent recovery point, such as databases | The measurement data is a set of files, and no configuration that needs a consistent recovery point was included |
-| Running several restores at the same time | Restores ran one at a time. The time when they overlap was not measured |
-| Application acceptance (T6) and cutover (T7) | Measurement ends at T5, and for M4 at the application's response. Acceptance by the service provider was not measured |
-| Effect of the ONTAP version difference | The first and second runs are on different versions. Except for a 2-second difference in the 10 GiB small-file restore, the ranges overlapped. No statement is made on whether there is an effect |
+| Configurations with more than one HA pair | Environment: the verification file system has one HA pair, and no configuration with more was built |
+| Data that needs a consistent recovery point, such as databases | Out of scope: the measurement data is a set of files, and no configuration that needs a consistent recovery point was included |
+| Running several restores at the same time | Out of scope: restores ran one at a time, and overlapping restores were not in the plan. The time when they overlap was not measured |
+| Application acceptance (T6) and cutover (T7) | Out of scope: measurement ends at T5, and for M4 at the application's response. Acceptance by the service provider was not measured |
+| Effect of the ONTAP version difference | Environment: the version is not user-selectable, and the first and second runs are on different versions. Except for a 2-second difference in the 10 GiB small-file restore, the ranges overlapped. No statement is made on whether there is an effect |
 | A second 24-hour lag window for M5 on a separate file system | The second run took a same-SVM window only. The separate-file-system window was taken once, in the first run |
 | SnapMirror between file systems with a controlled destination load and throughput | The destination file system's own throughput and load were not controlled. Values are given as hypothesis groups |
 | Repetition 1 of the copy of an AWS managed key backup, and the content check of restores 1 to 3 from the vault | The record of repetition 1 is not in the aggregate. Restores 1 to 3 checked only the file count and size; the full-file check ran once, in restore 4 |
-| Verification of build provenance attestation (M4) | Not part of the measurement |
-| Comparing the content of restored volumes at M3 1 GiB and 10 GiB | Not compared. The basis of these two groups is a hypothesis |
-| The distribution of M1's capability check and M6's single-point reads | Not entered into the aggregate as a distribution of durations, so the aggregate treats them as not measured. M6 gives the values read directly |
+| Verification of build provenance attestation (M4) | Out of scope: the measurements in this document are recovery durations, and build provenance attestation is not part of them |
+| Comparing the content of restored volumes at M3 1 GiB and 10 GiB | Out of scope: these two groups did not have the comparison in the plan, so it was not run. The basis of these two groups is a hypothesis |
+| The distribution of M1's capability check and M6's single-point reads | Out of scope: not entered into the aggregate as a distribution of durations, so the aggregate treats them as not measured. M6 gives the values read directly |
 
 ## References
 

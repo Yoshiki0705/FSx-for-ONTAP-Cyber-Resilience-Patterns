@@ -163,7 +163,7 @@ The table below is an example. This repository has no input (time from compromis
 |----------|-------|------------------|---------|
 | Hourly | 24 | 72 hours | 短期復旧（ランサムウェアの検知後にすぐ戻す） |
 | Daily | 14 | 30 days | 中期復旧 |
-| Weekly | 4 | 90 days | 長期復旧 + コンプライアンス |
+| Weekly | 4 | 90 days | 長期復旧（保持期間は自組織の要件から決める。法定の保存期間を満たすかは、この文書は示さない） |
 
 ### 決め方 / How to choose
 
@@ -189,10 +189,10 @@ The same documentation says volume clones can be created from a locked snapshot 
 
 ## ARP Snapshot との関係
 
-- ARP が自動作成する Snapshot にロックをかけられるかは、確かめていない。ARP の文書を読んでおらず、測っていない
-  Whether the snapshots that ARP creates can be locked has not been checked: I did not read the ARP documentation on this and did not test it.
+- ONTAP の文書（[Recover data after a ransomware attack with ONTAP ARP/AI](https://docs.netapp.com/us-en/ontap/anti-ransomware/recover-arpai.html)）は、最新の ARP Snapshot にロックがあり、`volume snapshot restore` で前の Snapshot へ戻すときは、そのロックを先に外すと書く。この文書の `-snaplock-expiry-time` で、ARP が作った Snapshot に期限つきのロックをかけられるかは、測っていない。
+  The ONTAP documentation ([Recover data after a ransomware attack with ONTAP ARP/AI](https://docs.netapp.com/us-en/ontap/anti-ransomware/recover-arpai.html)) says the most recent ARP snapshot has a lock, and that the lock is released first when you restore an earlier snapshot with `volume snapshot restore`. Whether a snapshot that ARP created can take a time-limited lock with `-snaplock-expiry-time` as in this document was not measured.
 
-- ARP Snapshot 名: `anti_ransomware_backup.*`
+- ARP Snapshot 名: ONTAP 9.16.1 以前は `Anti_ransomware_backup.*`。9.17.1 以降は `Anti_ransomware_periodic_backup.*`（4 時間間隔）と `Anti_ransomware_attack_backup.*`（異常への応答）（documented、同じページ）
 - ARP の検知から、Snapshot の作成、ロックの付与までを自動にする前に、ARP の Snapshot がロックできるかを確かめる。ロックは期限まで戻せず、ロックした Snapshot は期限まで容量を使い続ける。試すときは、使い捨てのボリュームで短い期限にする。
   Before you automate ARP detection, snapshot creation and locking, check whether ARP snapshots can be locked. A lock cannot be undone before its expiry, and a locked snapshot keeps using capacity until then. Try it on a throwaway volume with a short expiry.
 

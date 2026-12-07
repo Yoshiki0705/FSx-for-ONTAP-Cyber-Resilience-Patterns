@@ -16,12 +16,12 @@
 主な観測は次のとおりである。いずれも、環境と回数は後の節の表に書いた。
 
 - ONTAP の Snapshot からボリュームを戻す時間は、大きなファイルでは 1 GiB で中央値 2.0<!-- p5:m1-volume-snapshot-restore-1gib-large-file-rest-patch:median --> 秒、10 GiB で 2.5<!-- p5:m1-volume-snapshot-restore-10gib-large-file-rest-patch:median --> 秒、50 GiB で 7.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:median --> 秒だった。同じ 10 GiB でも、小さなファイル（81920 個）では中央値 168.5<!-- p5:m1-volume-snapshot-restore-10gib-small-file-rest-patch:median --> 秒だった。
-  同じ 10 GiB で比べると、ファイルが小さい形のほうが、復元で約 67 倍（中央値 168.5 秒と 2.5 秒）、クローン作成で約 77 倍（193.0 秒と 2.5 秒）長かった（1 回目の測定、ONTAP 9.18.1P6、各 4 回。値は M1 の表と同じ）。理由は確かめていない。
+  同じ 10 GiB で比べると、ファイルが小さい形のほうが、復元で約 67 倍（中央値 168.5 秒と 2.5 秒）、クローン作成で約 77 倍（193.0 秒と 2.5 秒）長かった（1 回目の測定。復元は ONTAP 9.18.1P6。クローン作成は、10 GiB の 8 件のうち 4 件が 9.19.1P4 だった可能性がある。各 4 回。値は M1 の表と同じ）。理由は確かめていない。
 
 - FSx for ONTAP のバックアップからの復元は、大きなファイルで 1 GiB が中央値 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> 秒、10 GiB が 368.35<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:median --> 秒、50 GiB が 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> 秒だった。10 GiB の小さなファイルは 1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> 秒だった。
 - AWS Backup のリストア試験で、復元ジョブ自体にかかった時間は、1 GiB が中央値 496.1<!-- p5:m3-restore-testing-1gib-large-file-aws-backup:median --> 秒、10 GiB が 496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> 秒、50 GiB が 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> 秒だった。予定時刻からジョブが作られるまでの待ちは、中央値で 808.9<!-- p5:m3-restore-testing-1gib-large-file-aws-backup@start_wait_seconds:median --> から 1984.65<!-- p5:m3-restore-testing-50gib-large-file-aws-backup@start_wait_seconds:median --> 秒の幅があった。
 - 固定した版から計算資源を作り直し、同じボリュームを再接続して読めるまでの時間は、データ量 1 GiB、10 GiB、50 GiB のどれでも中央値 198.1<!-- p5:m4-reattach-1gib-large-file-cloudformation:median --> から 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> 秒だった。
-- 同じクラスタ内の SnapMirror の初期化は、同一 SVM と 2 つの SVM のあいだで、測った範囲では差を主張しなかった（範囲が重なった）。24 時間の lag は、同一 SVM と別のファイルシステムの 2 本とも 1 回ずつで、最大が 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒と 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒だった（更新間隔の 300 秒の内側）。2 回目の実行では、同一 SVM の 100 GiB の初期化の中央値が 654.15<!-- p5:m5-same-svm-100gib-large-file-rest-patch-run2:median --> 秒、同一 SVM の 24 時間の lag の最大が 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> 秒だった（1 回目とは別の ID で集計）。
+- 同じクラスタ内の SnapMirror の初期化は、同一 SVM と 2 つの SVM のあいだで、測った範囲では差を主張しなかった（範囲が重なった）。24 時間の lag は、同一 SVM と別のファイルシステムの 2 本とも 1 回ずつで、最大が 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒と 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒だった（取得できた時間の最大は更新間隔の 300 秒の内側。同一 SVM の窓は約 3.9 時間の値が欠けている）。2 回目の実行では、同一 SVM の 100 GiB の初期化の中央値が 654.15<!-- p5:m5-same-svm-100gib-large-file-rest-patch-run2:median --> 秒、同一 SVM の 24 時間の lag の最大が 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> 秒だった（1 回目とは別の ID で集計）。
 
 測っていないことは、[測っていないこと](#測っていないこと)の節に理由つきで列挙した。SSD 容量の拡張、Multi-Admin Verification、SnapLock と Snapshot のロック、Multi-AZ、第 2 世代、クロスリージョン、AD 参加 SVM の SMB 監査が含まれる。ONTAP の版の違い（9.18.1P6 と 9.19.1P4）が所要時間を変えたかどうかは、測った範囲では言えなかった。
 
@@ -372,11 +372,11 @@ M5 の最初の実行である。同一 SVM（関係を 1 つの SVM の中で�
 | 別のファイルシステム | 11.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_min_seconds:min --> | 173.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch:median --> | 293.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_p95_seconds:max --> | 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> | 1<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch:n --> 回だけ測った、再現は未確認 |
 | 同一 SVM（2 回目） | 6.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_min_seconds:min --> | 127.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2:median --> | 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_p95_seconds:max --> | 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> | 1<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2:n --> 回だけ測った、再現は未確認 |
 
-どちらも最大は、5 分（300 秒）の更新間隔の内側に収まった。同一 SVM の窓は、取得中に ONTAP の認証が止まった時間があり、24 時間のうち約 3.9 時間の値が欠けている。この窓の「サンプルが 95% 以上」という確認は、試行の数を数えていたため、欠けを検出できなかった（測定スクリプトは、取得できた時間で数えるように直した）。1 回の窓で、時間の経過による変化は見ていない。
+どちらも、取得できた時間の最大は 5 分（300 秒）の更新間隔の内側だった。同一 SVM の窓は、取得中に ONTAP の認証が止まった時間があり、24 時間のうち約 3.9 時間（約 16%）の値が欠けているので、293.0 秒は下限であり、欠けた時間に 300 秒を超えたかは分からない。この窓の「サンプルが 95% 以上」という確認は、試行の数を数えていたため、欠けを検出できなかった（測定スクリプトは、取得できた時間で数えるように直した）。1 回の窓で、時間の経過による変化は見ていない。
 
 別のファイルシステム間の SnapMirror は、1 回目に 1 GiB と 10 GiB を各 4 回測り、8 回とも初期化と更新が成功した。値は、下の「別のファイルシステムの宛先」の表にある。
 
-2 回目の同一 SVM の窓の最大は 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> 秒で、5 分（300 秒）の更新間隔の内側だった。1 回目の同一 SVM の窓（最大 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒）と同じく 1 回の窓の値で、時間の経過による変化は見ていない。2 回目に別のファイルシステムの窓は取っていない。
+2 回目の同一 SVM の窓の最大は 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> 秒で、5 分（300 秒）の更新間隔の内側だった。1 回目の同一 SVM の窓（取得できた時間の最大 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒）と同じく 1 回の窓の値で、時間の経過による変化は見ていない。2 回目に別のファイルシステムの窓は取っていない。
 
 #### 2 回目の実行
 
@@ -514,7 +514,7 @@ CloudWatch Logs に残る AWS Backup のイベントのログ（保持 7 日）�
 
 ## 測っていないこと
 
-次の項目は、この文書の測定に含めていない。理由は、承認の範囲、環境、費用のいずれかである。
+次の項目は、この文書の測定に含めていない。各項目の理由は、先頭に「承認の範囲」「環境」「費用」「範囲外」のどれかで示す。
 
 | 項目 | 理由と状態 |
 |---|---|
@@ -526,17 +526,17 @@ CloudWatch Logs に残る AWS Backup のイベントのログ（保持 7 日）�
 | 第 2 世代のファイルシステム | 検証用に用意していない。第 2 世代で復元中も読める点は、AWS の文書の記述 [8] だけで、測っていない |
 | クロスリージョンの SnapMirror とバックアップのコピー | 同一リージョンに限って承認した。クロスリージョンは先行記録の引用のみ |
 | AD 参加 SVM の SMB 監査 | Active Directory に参加した SVM が要り、この測定の環境に含めていない |
-| 複数 HA ペアの構成 | 検証用ファイルシステムは HA ペア 1 つ。測っていない |
-| データベースのような整合した復旧点が要るデータ | 測定のデータは、ファイルの集まりで、整合の取れた復旧点を要する構成は含めていない |
-| 同時に複数の復元を走らせる条件 | 復元は直列に 1 つずつ行った。並行したときの時間は測っていない |
-| アプリの受け入れ確認（T6）と切り替え（T7） | 測定は T5 までと、M4 のアプリの応答まで。サービス提供者の受け入れは測っていない |
-| ONTAP の版の違いの効果 | 1 回目と 2 回目で版が違う。10 GiB の小さなファイルの復元の 2 秒の差を除き、範囲が重なった。効果の有無は言えない |
+| 複数 HA ペアの構成 | 環境: 検証用ファイルシステムは HA ペア 1 つで、複数 HA ペアの構成は作っていない |
+| データベースのような整合した復旧点が要るデータ | 範囲外: 測定のデータは、ファイルの集まりで、整合の取れた復旧点を要する構成は含めていない |
+| 同時に複数の復元を走らせる条件 | 範囲外: 復元は直列に 1 つずつ行い、並行の条件は計画に入れていない。並行したときの時間は測っていない |
+| アプリの受け入れ確認（T6）と切り替え（T7） | 範囲外: 測定は T5 までと、M4 のアプリの応答まで。サービス提供者の受け入れは測っていない |
+| ONTAP の版の違いの効果 | 環境: 版はユーザーが選べず、1 回目と 2 回目で版が違った。10 GiB の小さなファイルの復元の 2 秒の差を除き、範囲が重なった。効果の有無は言えない |
 | M5 の 24 時間 lag の別のファイルシステムの 2 回目の窓 | 2 回目は同一 SVM の窓だけを取った。別のファイルシステムの窓は 1 回目の 1 回だけ |
 | 宛先のファイルシステムの負荷と転送性能を揃えた、別のファイルシステム間の SnapMirror | 宛先のファイルシステム自身の転送性能と負荷を制御していない。値は仮説の群として載せた |
 | AWS マネージドキーのバックアップのコピーの 1 回目の反復と、ボールトからの復元の 1 回目から 3 回目の中身の照合 | 1 回目の反復の記録は集計に入っていない。復元の 1 回目から 3 回目は、ファイル数とサイズだけを確認し、全ファイルの照合は 4 回目の 1 回だけ行った |
-| ビルドの来歴証明の検証（M4） | 測定に含めていない |
-| M3 の 1 GiB と 10 GiB の復元したボリュームの中身の照合 | 照合していない。この 2 群の根拠は仮説である |
-| M1 の能力確認と M6 の一時点の読み取りの分布 | 所要時間の分布として集計に入れておらず、集計上は測れていない扱い。M6 は読み取った値を直接書いた |
+| ビルドの来歴証明の検証（M4） | 範囲外: この文書の測定は復旧の時間で、ビルドの来歴証明は対象に含めていない |
+| M3 の 1 GiB と 10 GiB の復元したボリュームの中身の照合 | 範囲外: この 2 群は照合を計画に入れておらず、照合していない。この 2 群の根拠は仮説である |
+| M1 の能力確認と M6 の一時点の読み取りの分布 | 範囲外: 所要時間の分布として集計に入れておらず、集計上は測れていない扱い。M6 は読み取った値を直接書いた |
 
 ## 参考文献
 

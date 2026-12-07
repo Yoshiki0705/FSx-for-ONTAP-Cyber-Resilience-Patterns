@@ -194,8 +194,8 @@ volume snapshot show -vserver svm-prod-dev -volume vol_prod_dev \
 このリポジトリの証拠保全の所要時間の測定（[証跡と証拠保全のガイド](../ja/forensics-evidence-guide.md#データ側の証拠保全の手順)）は、ロックなしの Snapshot で行った。ロック付きの Snapshot の所要時間は測っていないので、この手順の所要時間として引用しない。
 The evidence-preservation durations measured in this repository ([forensics evidence guide](../en/forensics-evidence-guide.md#data-side-evidence-preservation-procedure)) were taken with snapshots without a lock. The duration of a locked snapshot was not measured, so do not quote those figures as the duration of this step.
 
-この手順で作るロックなしの Snapshot は、先に作ったロック付きの Snapshot より新しくなる。Phase 4 の Option A / B の注意（`volume snapshot restore` が失敗する場合）を先に読む。
-This snapshot is newer than the locked snapshots made before it. Read the note in Option A / B of Phase 4 first (when `volume snapshot restore` fails).
+この手順で作る証拠用の Snapshot は、先に作ったロック付きの Snapshot より新しくなる。ボリュームで snapshot locking が有効でなければ、この Snapshot はロックされない。Phase 4 の Option A / B の注意（`volume snapshot restore` が失敗する場合）を先に読む。
+This evidence snapshot is newer than the locked snapshots made before it. If snapshot locking is not enabled on the volume, this snapshot is not locked. Read the note in Option A / B of Phase 4 first (when `volume snapshot restore` fails).
 
 ## Phase 3: 調査 (Investigation)
 
@@ -244,7 +244,7 @@ What is needed before recovery is the minimum preservation: the snapshot, finali
    find /mnt/forensics -type f -exec sha256sum {} \; > /tmp/forensic-manifest-$(date +%Y%m%d).sha256
    
    # Store manifest in the SnapLock volume (/compliance, SnapLock Enterprise: WORM;
-   # the template sets privileged delete to PERMANENTLY_DISABLED, but Legal Hold is Compliance-only)
+   # the storage stack template of this repository sets privileged delete of vol_snaplock to PERMANENTLY_DISABLED, but Legal Hold is Compliance-only)
    cp /tmp/forensic-manifest-*.sha256 /mnt/compliance/evidence/
    ```
 
@@ -281,8 +281,8 @@ Record the following three items so that the recovery duration and the reason fo
 4. 確かめを通った候補のうち、最も新しいものを選ぶ。通らなければ 1 つ前の候補へ戻る。
 5. 選ぶことで失うデータの範囲（選んだ Snapshot の作成時刻から現在まで）を業務の担当に示し、受け入れの判断を記録する。
 
-ARP が作る Snapshot に、暗号化の開始後の内容が含まれるかは、ARP の文書を読んでおらず、確かめていない。ARP の Snapshot も、上の手順 3 の確かめを通してから使う。
-Whether an ARP snapshot can contain content from after encryption started has not been checked against the ARP documentation. Pass ARP snapshots through step 3 as well before you use them.
+ONTAP の文書（[Recover data after a ransomware attack with ONTAP ARP/AI](https://docs.netapp.com/us-en/ontap/anti-ransomware/recover-arpai.html)）は、最新の ARP Snapshot の内容の完全性に確信があるときにそれを使い、確信がないときは、それより前の Snapshot を選ぶ（`volume snapshot restore` では、最新の ARP Snapshot のロックを先に外す）と書く。ARP Snapshot に暗号化の開始後の内容が含まれうるかは、測っていない。ARP の Snapshot も、上の手順 3 の確かめを通してから使う。
+The ONTAP documentation ([Recover data after a ransomware attack with ONTAP ARP/AI](https://docs.netapp.com/us-en/ontap/anti-ransomware/recover-arpai.html)) says to use the most recent ARP snapshot when you are confident of its integrity, and otherwise to choose an earlier snapshot (with `volume snapshot restore`, the lock on the most recent ARP snapshot is released first). Whether an ARP snapshot can contain content from after encryption started was not measured. Pass ARP snapshots through step 3 as well before you use them.
 
 Option A から D のどれを選んでも、復旧のあとは、共通の手順（認証情報の回転と侵入経路の確認、アクセス復旧）に進む。
 
@@ -461,7 +461,7 @@ For SMB and S3 Access Points, undo the means used in the "Containment by access 
 For each item, decide the role, the deadline and where the output is kept. Set the default deadlines according to your organization's existing rules.
 
 - [ ] インシデントレポート作成（タイムライン、影響範囲、復旧時間。時刻は Phase 4 の「記録する時刻と判断」の T2〜T6 から計算する）
-- [ ] ARP の学習データが汚染されていないかの確認（確認の方法と、汚染されていたときの手順は、このランブックに書いていない。ARP の文書を読んでいない）
+- [ ] ARP の学習データが汚染されていないかの確認（確認の方法と、汚染されていたときの手順は、このランブックに書いていない。測っていない）
 - [ ] FPolicy フィルタの見直し（攻撃ベクトルを追加）。**S3 Access Points 経由の書き込みは FPolicy フィルタでは閉じられない**（実測 2026-08-26）。その経路は ARP と、S3 側のアクセスポイントポリシー / IAM で塞ぐ
 - [ ] スキャンサーバーのシグネチャ/モデル更新確認
 - [ ] 影響を受けたユーザーへの通知。通知の要否と方法は法務・個人情報の担当が判断する。本 runbook は法的判断をしない
@@ -478,7 +478,7 @@ The frequencies in the table are examples, not values with a basis. The service 
 |-----------|------|------|------|------|
 | ARP Snapshot からの復旧演習 | 四半期 | ストレージ管理者 | 復旧時間（T2→T6）と復旧点の目標 | サービスの責任者 |
 | FlexClone フォレンジック演習 | 半年 | セキュリティチーム | 調査の時間枠（判断点の表） | セキュリティ責任者 |
-| SnapMirror フェイルオーバー | 年次 | インフラチーム | 復旧時間と復旧点の目標 | サービスの責任者 |
+| SnapMirror の break による復旧 | 年次 | インフラチーム | 復旧時間と復旧点の目標 | サービスの責任者 |
 | 論理エアギャップボールトからの restore testing / Restore testing from the logically air-gapped vault | 組織で決める / Set by the organisation | ストレージ管理者 | 復旧時間と復旧点の目標 | サービスの責任者 |
 | Full ransomware simulation (EICAR) | 年次 | セキュリティチーム + 全関係者 | 判断点の時間枠 | セキュリティ責任者 |
 
@@ -632,15 +632,23 @@ umask 077
 NETRC_TMP=$(mktemp)
 printf 'machine <management-ip> login %s password %s\n' "$FSX_USER" "$FSX_PASS" > "$NETRC_TMP"
 
-# 3. ONTAP REST API で Export Policy にルールを足す
+# 3. 自動隔離が作った拒否のルールを、index を指定して削除する
+#    ONTAP は export policy のルールを index の順に評価し、最初に一致したルールを使う。
+#    先頭の拒否のルール（0.0.0.0/0、ro と rw は never）が残っていると、後ろに足した許可のルールは評価されず、アクセスは戻らない
+#    （ONTAP の文書: https://docs.netapp.com/us-en/ontap/nfs-admin/export-rules-concept.html）
+#    まずルールの一覧を読み、拒否のルールの index を確かめる（自動隔離の直後は、ルールが 1 本だけで index は 1 のはずだが、実機では確かめていない）
+curl -k --netrc-file "$NETRC_TMP" \
+  "https://<management-ip>/api/protocols/nfs/export-policies/<policy-id>/rules?fields=index,clients,ro_rule,rw_rule"
+curl -k --netrc-file "$NETRC_TMP" \
+  -X DELETE "https://<management-ip>/api/protocols/nfs/export-policies/<policy-id>/rules/<deny-rule-index>"
+# 4. ONTAP REST API で Export Policy に許可のルールを足す
 #    -k は証明書を検証しない。ONTAP の管理エンドポイントの証明書を信頼する設定ができるなら、-k の代わりに --cacert を使う
-#    下のルールは、全クライアントに読み書きと root 相当を許す。隔離の前に記録したルールの範囲に絞る
+#    下のルールは、隔離の前に記録したクライアントの範囲だけに、読み書きを許す（root 相当は許さない）。範囲を記録していないときは、業務の担当に確認してから値を入れる
 curl -k --netrc-file "$NETRC_TMP" \
   -X POST "https://<management-ip>/api/protocols/nfs/export-policies/<policy-id>/rules" \
   -H "Content-Type: application/json" \
   -d '{"clients":[{"match":"<client-range-recorded-before-containment>"}],"ro_rule":["sys"],"rw_rule":["sys"],"superuser":["none"]}'
-
-# 4. 一時ファイルを消す
+# 5. 一時ファイルを消す
 rm -f "$NETRC_TMP"
 ```
 

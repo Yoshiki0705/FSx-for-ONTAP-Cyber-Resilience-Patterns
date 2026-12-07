@@ -1,6 +1,6 @@
 # 復旧時間と復旧点の目標は、サービス提供者が自環境の実測から決める値である
 
-> **概要**: 第 2 の柱「RTO/RPO と SLA/SLO/SLI」の導入手順をまとめる。RTO の起点と終点の定義、復旧の層ごとの特徴と選び方、SLI/SLO を決める手順、低頻度の事象の扱い、リストア訓練、第 3 の柱へ渡す復旧点の記録の形式を書く。数値の例はすべて「例」で、どのエンドユーザーへの約束でもない。測定した値は[測定結果](recovery-measurement-results.md)に載せる。この文書は、確定済みの測定だけを環境と回数を添えて引き、測定が終わっていない項目は、その旨を書く。
+> **概要**: このリポジトリの 3 本の柱（第 1 の柱: サプライチェーン、第 2 の柱: 復旧の目標、第 3 の柱: フォレンジック。[全体方針](cyber-resilience-programme.md#3-本の柱)）のうち、第 2 の柱「RTO/RPO と SLA/SLO/SLI」の導入手順をまとめる。RTO の起点と終点の定義、復旧の層ごとの特徴と選び方、SLI/SLO を決める手順、低頻度の事象の扱い、リストア訓練、第 3 の柱へ渡す復旧点の記録の形式を書く。数値の例はすべて「例」で、どのエンドユーザーへの約束でもない。測定した値は[測定結果](recovery-measurement-results.md)に載せる。この文書は、確定済みの測定だけを環境と回数を添えて引き、測定が終わっていない項目は、その旨を書く。
 
 ## 定義: サービス提供者の値とベンダーの SLA の分離
 
@@ -26,7 +26,7 @@ RTO は、起点と終点を決めないと値にならない。次の表は、�
 | 時点 | 定義 | 取得元 | このプロジェクトでの扱い |
 |---|---|---|---|
 | T0 | 影響の開始（侵害または障害の最初の影響） | 運用の記録（推定） | 測らない |
-| T1 | 検知 | アラームの発火時刻 | 既存の記録を引用（下の「S_detect と S_declare には」で始まる段落） |
+| T1 | 検知 | アラームの発火時刻 | 既存の記録を引用（下の「S_detect と S_declare の入力には」で始まる段落） |
 | T2 | 復旧の宣言（サービス提供者が、復旧を開始すると宣言した時刻） | 復元の記録の `declared_at` | 参照の起点 |
 | T3 | 復旧点の決定 | 判断の記録の `decided_at` | 記録の項目 |
 | T4 | 復元操作の開始 | 操作の開始時刻（ONTAP のジョブ、`StartRestoreJob`、スタックの作成） | 測る |
@@ -39,7 +39,7 @@ RTO は、起点と終点を決めないと値にならない。次の表は、�
 | 区間 | 式 | このプロジェクトでの扱い |
 |---|---|---|
 | S_detect | T1 − T0 | 測らない |
-| S_declare | T2 − T1 | 既存の記録を引用（下の「S_detect と S_declare には」で始まる段落） |
+| S_declare | T2 − T1 | 既存の記録を引用（下の「S_detect と S_declare の入力には」で始まる段落） |
 | S_decide | T3 − T2（`decided_at` − `declared_at`） | 2 つの復旧点の記録から計算する（記録はサービス提供者の運用が作る） |
 | S_prepare | T4 − T3 | 測らない。サービス提供者の運用の記録から得る |
 | S_restore | T5 − T4 | 測る（Snapshot の復元、FSx バックアップの復元、AWS Backup のリストア試験、SnapMirror） |
@@ -64,7 +64,7 @@ AWS の参照アプローチは、調査、候補の検証、基盤の再構築�
 
 ### 世代による復元中の読み取りの差
 
-第 1 世代のファイルシステムで FSx バックアップから復元するときは、メタデータとデータがすべて載るまでボリュームを読み取れない。第 2 世代では、ボリュームが `CREATED` になった後、復元の途中でも読み取れる（documented、[8]）。T5 は、世代にかかわらず、簡易確認の一致の時刻とする。`CREATED` の時刻と T5 は一致するとは限らないので、測定では別々に記録する。この文書の測定（第 1 世代 SINGLE_AZ_1、1 GiB の大きなファイル、ONTAP 9.19.1P4、2026-11-29、4 回）では、4 回とも、5 秒間隔のポーリングが `CREATED` を見るより前に NFS の読み取りが成功し、直後の全ファイルの照合も一致した（[復旧の測定結果の M2](recovery-measurement-results.md#m2-fsx-for-ontap-のバックアップの作成と復元)）。[8] は、第 1 世代では復元が終わるまで読み取れないと書く。この測定の 4 回は、`CREATED` より前に NFS の読み取りが成功した。この観測が [8] の記述と合うかは確かめていない。
+第 1 世代のファイルシステムで FSx バックアップから復元するときは、メタデータとデータがすべて載るまでボリュームを読み取れない。第 2 世代と第 3 世代では、ボリュームが `CREATED` になった後、復元の途中でも読み取れる（documented、[8]）。T5 は、世代にかかわらず、簡易確認の一致の時刻とする。`CREATED` の時刻と T5 は一致するとは限らないので、測定では別々に記録する。この文書の測定（第 1 世代 SINGLE_AZ_1、1 GiB の大きなファイル、ONTAP 9.19.1P4、2026-11-29、4 回）では、4 回とも、5 秒間隔のポーリングが `CREATED` を見るより前に NFS の読み取りが成功し、直後の全ファイルの照合も一致した（[復旧の測定結果の M2](recovery-measurement-results.md#m2-fsx-for-ontap-のバックアップの作成と復元)）。[8] は、第 1 世代では復元が終わるまで読み取れないと書く。この測定の 4 回は、`CREATED` より前に NFS の読み取りが成功した。この観測が [8] の記述と合うかは確かめていない。
 
 ## 復旧の層ごとの特徴と実測の所在
 
@@ -87,7 +87,7 @@ AWS の参照アプローチは、調査、候補の検証、基盤の再構築�
 | 層 | 実測した S_restore と既存の記録 | RTO のどの区間に当たるか | `layer` の値 |
 |---|---|---|---|
 | ONTAP の Snapshot（`volume snapshot restore`、`restore-file`、FlexClone） | ボリュームの Snapshot 復元を、1 GiB、10 GiB、50 GiB の大きなファイルと 10 GiB の小さなファイル（81920 個）で各 4 回測定し、全ファイルの SHA-256 が一致した（東京リージョン、第 1 世代 SINGLE_AZ_1）。ONTAP 9.18.1P6（2026-11-18 から 11-19）の中央値は、50 GiB の大きなファイルで 7.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:median --> 秒、10 GiB の小さなファイルで 168.5<!-- p5:m1-volume-snapshot-restore-10gib-small-file-rest-patch:median --> 秒だった。同じ測定を ONTAP 9.19.1P4（2026-12-04）でもう 1 回行い、10 GiB の小さなファイルの中央値は 165.5<!-- p5:m1-volume-snapshot-restore-10gib-small-file-rest-patch-r2:median --> 秒だった。FlexClone の作成も測定済み。全表は測定結果の[M1: ONTAP の Snapshot の復元と FlexClone の作成](recovery-measurement-results.md#m1-ontap-の-snapshot-の復元と-flexclone-の作成)にある。ONTAP は 2 回の測定の間に 9.18.1P6 から 9.19.1P4 に自動で上がった。版はユーザーが選べない [E-058] ので、自環境で測るときは、測定の前後に版を読む。 | S_restore。復旧点の検証（FlexClone による絞り込み）は S_decide の入力 | `ontap-snapshot` |
-| SnapMirror の宛先 | 同一クラスタ内の create、transfer、break、resync、cleanup の E2E は 11 項目が成功（Agentic-Access-Aware-RAG の `automation/fsxn-ops`、2026-05-01、ONTAP 9.17.1P4D3、各項目 1 回）。クロスリージョンの成立と break は FSx-for-ONTAP-Lakehouse-Integrations に記録がある（2026-07）。このプロジェクトの測定（ONTAP 9.19.1P4、2026-11-23 から 11-25、1 GiB の大きなファイル）では、同一クラスタ内の 2 つの SVM の間の break の中央値が 8.9<!-- p5:m5-two-svm-1gib-large-file-rest-patch@break_seconds:median --> 秒（3 回）だった。5 分スケジュールの 24 時間の lag の最大は、同一 SVM で 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒、同じリージョンの別のファイルシステムで 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒で、どちらも 1 回の窓の値である。別のファイルシステムへの初期化と更新は 1 回目の 8 回とも成功した。宛先のファイルシステム自身の転送性能と負荷を制御していないため、その値は仮説として測定結果にだけ載せている。2 回目の実行（2026-12-04 から 12-06）の値は同じ節にある。詳細は測定結果の[M5: SnapMirror の初期化、更新、lag](recovery-measurement-results.md#m5-snapmirror-の初期化更新lag)にある。 | S_restore（break と切り戻し）。RPO は lag で決まる | `snapmirror-destination` |
+| SnapMirror の宛先 | 同一クラスタ内の create、transfer、break、resync、cleanup の E2E は 11 項目が成功（Agentic-Access-Aware-RAG の `automation/fsxn-ops`、2026-05-01、ONTAP 9.17.1P4D3、各項目 1 回）。クロスリージョンの成立と break は FSx-for-ONTAP-Lakehouse-Integrations に記録がある（2026-07）。このプロジェクトの測定（ONTAP 9.19.1P4、2026-11-23 から 11-25、1 GiB の大きなファイル）では、同一クラスタ内の 2 つの SVM の間の break の中央値が 8.9<!-- p5:m5-two-svm-1gib-large-file-rest-patch@break_seconds:median --> 秒（3 回）だった。5 分スケジュールの 24 時間の lag の最大は、同一 SVM で 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒、同じリージョンの別のファイルシステムで 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒で、どちらも 1 回の窓の値である。同一 SVM の窓は、24 時間のうち約 3.9 時間の値が欠けているので、293.0 秒は取得できた時間の最大で、下限として読む（測定結果の M5）。別のファイルシステムへの初期化と更新は 1 回目の 8 回とも成功した。宛先のファイルシステム自身の転送性能と負荷を制御していないため、その値は仮説として測定結果にだけ載せている。2 回目の実行（2026-12-04 から 12-06）の値は同じ節にある。詳細は測定結果の[M5: SnapMirror の初期化、更新、lag](recovery-measurement-results.md#m5-snapmirror-の初期化更新lag)にある。 | S_restore（break と切り戻し）。RPO は lag で決まる | `snapmirror-destination` |
 | FSx のバックアップ | Hub の記録は、ボリューム 1 GiB（データ約 9.4 MiB）の復元が 13 分 21 秒、測定 1 回（2026-08-28、第 1 世代 SINGLE_AZ_1）。Hub 自身が、この所要時間は固定の部分が大きく RTO の根拠にならないと書く。AWS は一般的な復元速度を、大きなファイル中心の複数の同時復元で 250 MBps、小さなファイル中心で 100 MBps と書く [8]。このプロジェクトの測定（ONTAP 9.19.1P4、2026-11-20 から 11-21、各 4 回）では、復元の中央値は、1 GiB の大きなファイルで 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> 秒、50 GiB の大きなファイルで 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> 秒、10 GiB の小さなファイルで 1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> 秒だった。区間の誤差は約 12 秒。別の測定（1 GiB の大きなファイル、2026-11-29、4 回）では、復元の要求から NFS での最初の読み取りの成功までの中央値が 316.1<!-- p5:m2-readable-1gib-large-file:median --> 秒で、4 回とも、FSx API が `CREATED` を返したと確認するより前に最初の読み取りが成功した。全表は測定結果の[M2: FSx for ONTAP のバックアップの作成と復元](recovery-measurement-results.md#m2-fsx-for-ontap-のバックアップの作成と復元)にある。352.75 秒などの `s_restore_seconds` は、復元の呼び出しから FSx API が `CREATED` を返すまでと、クライアントのマウントから T5 までの合計で、316.1 秒は復元の要求から最初の NFS 読み取りの成功までである。終点が違うので、2 つの値を同じ RTO の入力に混ぜない。AWS のユーザーガイドは、バックアップと復元をバックグラウンド処理とし、ファイルシステムの未使用のスループット容量だけを使って、数分から数時間かかると書く [8]。この測定は、ほかのワークロードがない 128 MBps のファイルシステムの値で、稼働中のファイルシステムでは長くなりうる。その長さは測っていない。AWS が書く復元速度（250 MBps、100 MBps）は、複数の同時復元の値で、単独の復元の値ではない。 | S_restore。復元はバックグラウンド処理で、スループット容量の未使用分を使う [8] | `fsx-backup` |
 | AWS Backup のボールト（リストア試験を含む） | リストア試験は FSx for ONTAP を対象に含む（documented、Cyber のガイド）。AWS Backup は FSx のメタデータを完全には推定できず、復元先の SVM を `RestoreMetadataOverrides` の `storageVirtualMachineId` で指定する必要がある（documented、[12]）。このプロジェクトでリストア試験の計画を実際に走らせた測定（ONTAP 9.19.1P4、2026-11-21 から 12-02、大きなファイル）では、復元ジョブの中央値は、1 GiB で 496.1<!-- p5:m3-restore-testing-1gib-large-file-aws-backup:median --> 秒、50 GiB で 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> 秒だった（50 GiB は 4 回、復元したデータの全ファイルを照合した。1 GiB は 4 回だが復元したデータを照合しておらず、仮説）。予定時刻からジョブが作られるまでの待ちの中央値は、1 GiB が 808.9<!-- p5:m3-restore-testing-1gib-large-file-aws-backup@start_wait_seconds:median --> 秒から 1984.65<!-- p5:m3-restore-testing-50gib-large-file-aws-backup@start_wait_seconds:median --> 秒だった。全表は測定結果の[M3: AWS Backup のバックアップ作成とリストア試験](recovery-measurement-results.md#m3-aws-backup-のバックアップ作成とリストア試験)にある。 | S_restore。開始ウィンドウの待ちは含めない | `aws-backup-vault` |
 | AWS Backup の論理エアギャップボールト | 共有したボールトの復旧ポイントから、別アカウントの既存ファイルシステムへ 1 GiB を 1,362 秒で復元した（S3 Access Points のサーバーレスパターンのラボ、2026-10-12、測定 1 回。測定元の記録は、この共有ボールトの復元について、現在のポータルでは記録していないと書く）。アカウントをまたぐ共有経由なので、他の層との比較には使わない。このプロジェクトは、論理エアギャップボールトから検証用ファイルシステムへの復元も測った（ONTAP 9.19.1P4、2026-11-28 から 11-29（UTC）、各 4 回、すべて成功）。復元ジョブの中央値は、大きなファイルの 1 GiB で 1279.65<!-- p5:gate-lag-restore-s01:median --> 秒、50 GiB で 1881.85<!-- p5:gate-lag-restore-s50:median --> 秒だった。全ファイルの照合は 4 回のうち 1 回だけなので、仮説である。表は測定結果の[論理エアギャップボールトの経路](recovery-measurement-results.md#論理エアギャップボールトの経路バックアップコピー復元)にある。 | S_restore（共有と別アカウントでの復元を含む） | `aws-backup-lag-vault` |
@@ -120,7 +120,7 @@ REST で Snapshot を復元する形は、NetApp の REST リファレンスに�
 
 | 問い | 答えが示す層 | 注意 |
 |---|---|---|
-| 許容するデータ損失（RPO）は何分か | 分単位ならスケジュール転送（SnapMirror）か頻繁な Snapshot。時間単位から日単位ならバックアップ | SnapMirror の RPO は lag で決まる。5 分スケジュールの 24 時間の lag は、同一 SVM の 1 回の窓で最大 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒だった（ONTAP 9.19.1P4、2026-11-23 から 11-25、測定 1 回）。分布は[M5 の節](recovery-measurement-results.md#m5-snapmirror-の初期化更新lag)にある |
+| 許容するデータ損失（RPO）は何分か | 分単位ならスケジュール転送（SnapMirror）か頻繁な Snapshot。時間単位から日単位ならバックアップ | SnapMirror の RPO は lag で決まる。5 分スケジュールの 24 時間の lag は、同一 SVM の 1 回の窓で最大 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒だった（ONTAP 9.19.1P4、2026-11-23 から 11-25、測定 1 回）。この窓は 24 時間のうち約 3.9 時間の値が欠けているので、293.0 秒は下限で、欠けた時間に 300 秒を超えたかは分からない（測定結果の M5）。分布は[M5 の節](recovery-measurement-results.md#m5-snapmirror-の初期化更新lag)にある |
 | 守りたい障害の範囲はどこまでか | 誤操作ならボリュームの Snapshot。ファイルシステムの障害なら SnapMirror かバックアップ。アカウントの侵害なら論理エアギャップボールト | 侵害を想定するなら、復旧の入力を信頼しない前提で選ぶ（「サイバーリカバリと DR の区別」の節） |
 | 戻す粒度はファイルかボリュームか | ファイルなら `restore-file`、`.snapshot` からのコピー。ボリュームなら Snapshot の復元かバックアップ | `restore-file` はディレクトリを渡せない（documented） |
 | データ量はどれだけか | 大きいほど、バックアップの復元に時間がかかる見込み。Snapshot の復元はボリューム内の操作で、測定ではデータ量に対して秒単位にとどまった | 比例の外挿は避ける。測っていないデータ量は仮の見積りとして別に扱う |
@@ -136,12 +136,12 @@ REST で Snapshot を復元する形は、NetApp の REST リファレンスに�
 | パラメーター | このリポジトリでの値 | 決め方 | 設定する場所 | 本番に入れる前の確認 |
 |---|---|---|---|---|
 | RTO の起点と終点 | 参照の定義は RTO（T2→T6）。S_decide を併記（この文書「RTO の時点と区間の定義」） | 復旧点を決める時間を目標に含めるかを、サービス提供者が決める | SLO の表 | 判断の記録と復元の記録の 2 つから、T2→T6 と T3→T6 の両方が計算できること |
-| RTO の目標値 | 値なし。例の 2,715 秒と 915 秒は任意の仮定（「算術で作る例の数値」） | 業務の影響から先に決める。停止の損失が、サービス提供者が許容する額に達する時間を RTO の上限にする（停止 1 時間あたりの損失 × 時間、期限）。そのうえで、T2 から T6 までの区間の合計が収まるかを確かめる。この文書は事業影響分析を扱わない | SLO の表 | 自分の環境で S_restore を 3 回以上測る。測った回の最大値が目標以下なら合格 |
+| RTO の目標値 | 値なし。例の 2,715 秒と 915 秒は任意の仮定（「算術で作る例の数値」） | 業務の影響から先に決める。RTO の上限は、次の式で求める時間 t とする。t ＝ サービス提供者が許容する損失額 ÷ 停止 1 時間あたりの損失。契約や規制に停止の期限があるなら、t と期限の短いほうを上限にする。そのうえで、T2 から T6 までの区間の合計が収まるかを確かめる。この文書は事業影響分析を扱わない | SLO の表 | 自分の環境で S_restore を 3 回以上測る。測った回の最大値が目標以下なら合格 |
 | RPO の目標値 | 値なし。例は、鮮度が 60 分以下である時間の割合を 99% とするもの | 許容するデータ損失から決める。RPO は、復旧点の最大の間隔に、転送や作成に要する時間を足した値より小さくできない | SLO の表 | 最新の復旧点の経過時間を読めること（測定結果の[M6](recovery-measurement-results.md#m6-復旧点の鮮度の読み取り)）。取得の失敗と鮮度の悪化を区別すること |
 | 復旧の層 | 値なし。層ごとの測定は「復旧の層ごとの特徴と実測の所在」の表 | 守りたい範囲（誤操作、ファイルシステムの障害、アカウントの侵害）から選ぶ（「層の選び方の流れ」） | [ランサムウェア復旧のランブック](../runbooks/ransomware-recovery.md) の判断フロー | 選んだ層ごとに、実機で復元を 1 回通し、全ファイルを照合すること。ロック付き Snapshot からの FlexClone の経路は、測っていない |
-| Snapshot の作成間隔 | 例: Hourly、Daily、Weekly（[Tamperproof Snapshot](../ontap-native/tamperproof-snapshot.md) の「Snapshot ポリシーの例」。測定した根拠なし） | 作成間隔 ＋ 作成に要する時間が RPO を超えないようにする。RPO を担う層の中で、最も短い間隔を選ぶ | ONTAP の Snapshot ポリシーと、ボリュームへの適用 | 最新の Snapshot の作成時刻を読み、スケジュールの 2 回の実行の間に、経過時間が RPO に収まることを確かめる |
+| Snapshot の作成間隔 | 例: Hourly、Daily、Weekly（[Tamperproof Snapshot](../ontap-native/tamperproof-snapshot.md) の「Snapshot ポリシーの例」。測定した根拠なし） | 作成間隔は、RPO − 1 回の作成に要する時間 以下にする。複数の層が RPO を担うなら、層ごとに同じ式を当て、最も短い値に合わせる | ONTAP の Snapshot ポリシーと、ボリュームへの適用 | 最新の Snapshot の作成時刻を読み、スケジュールの 2 回の実行の間に、経過時間が RPO に収まることを確かめる |
 | Snapshot のロックの保持期間 | 例: Hourly 72 時間、Daily 30 日、Weekly 90 日（測定した根拠なし） | 保持期間は、（侵害から検知までの最長の時間）と（調査に要する時間）の合計より長くする。最長の時間は自組織のインシデントの記録から読む。記録がなければ仮の値を置き、記録がたまってから見直す | ONTAP の Snapshot ポリシーと、ボリュームへの適用 | 使い捨てのボリュームで、期限と削除できないことを確かめる。ロックが残る間、ONTAP を以前の版へ戻せない [E-057] |
-| Snapshot の個数 | 例: Hourly 24 個、Daily 14 個、Weekly 4 個（測定した根拠なし） | 残る個数は、個数ではなく保持期間で決まる。残る個数 ＝ 保持期間 ÷ 作成間隔。ロック付きの Snapshot は個数を超えても削除されないので、個数はこの値以上にする | ONTAP の Snapshot ポリシー | 保持期間 1 回分が過ぎたあとに、使用容量と、Snapshot の数の上限までの距離を確かめる |
+| Snapshot の個数 | 例: Hourly は 72 個以上（72 時間 ÷ 1 時間）、Daily は 30 個以上（30 日 ÷ 1 日）、Weekly は 13 個以上（90 日 ÷ 7 日）。[Tamperproof Snapshot](../ontap-native/tamperproof-snapshot.md) の例の保持数（24、14、4）は、保持期間が個数より優先されることを示す値で、この式の下限は満たさない（測定した根拠なし） | 残る個数は、個数ではなく保持期間で決まる。残る個数 ＝ 保持期間 ÷ 作成間隔。ロック付きの Snapshot は個数を超えても削除されないので、個数はこの値以上にする | ONTAP の Snapshot ポリシー | 保持期間 1 回分が過ぎたあとに、使用容量と、Snapshot の数の上限までの距離を確かめる |
 | 階層化との併用 | Tamperproof Snapshot と FabricPool は、同じボリュームで併用できない [E-016]。FSx for ONTAP の容量プールで同じかは、確かめていない | ロックを使うボリュームの階層化ポリシーを決める | ボリュームの階層化ポリシー | 容量プールを使うボリュームで、ロックの有効化が拒否されるかを、使い捨てのボリュームで確かめること |
 | ロック付き Snapshot からの復元の手順 | `volume snapshot restore` は、より新しい期限内の Snapshot が残る間、失敗する。基本の経路は FlexClone（ランブック の Option B）。クローン作成から後半までは、測っていない | ロック方針と対にして決める | ランブック の Option B | FlexClone からのコピーバックか切り替えの所要時間を測ること |
 | SnapMirror の更新間隔と、1 間隔あたりの変更量 | 測定の条件は 5 分のスケジュール（測定結果の[M5](recovery-measurement-results.md#m5-snapmirror-の初期化更新lag)）。24 時間の lag は 1 回の窓 | RPO から決める。lag の最大が更新間隔を超えないこと。自分の環境の変更量（MiB と間隔）を先に測る | ONTAP の SnapMirror のポリシーとスケジュール | 自分の環境の変更量と同じ量のデータをソースのボリュームに書き、24 時間の lag の最大を読むこと。宛先のファイルシステムの負荷を揃えること |
@@ -240,7 +240,7 @@ p50 は 5 件以上、p95 は 20 件以上のときだけ書く。足りない�
 |---|---|---|
 | S_decide | 1,800 | 任意の仮定 |
 | S_prepare | 300 | 任意の仮定 |
-| S_restore | 15 | 測定した値: Snapshot の復元、50 GiB の大きなファイル、4 回の最大値 15.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:max --> 秒、東京リージョン、ONTAP 9.18.1P6、第 1 世代 SINGLE_AZ_1、2026-11-18 から 11-19。ONTAP 9.19.1P4 の 2 回目の最大値は 8.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch-r2:max --> 秒）。ONTAP の時刻は 1 秒の分解能で、区間の誤差は約 2 秒。4 回のうち 3 回は 7.0 秒で、1 回が 15.0 秒だった。測定した最大値の 15.0 秒を使ったので、中央値を使うより大きな値になる。 |
+| S_restore | 15 | 測定した値: Snapshot の復元、50 GiB の大きなファイル、4 回の最大値 15.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:max --> 秒、東京リージョン、ONTAP 9.18.1P6、第 1 世代 SINGLE_AZ_1、2026-11-18 から 11-19。ONTAP 9.19.1P4 の 2 回目の最大値は 8.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch-r2:max --> 秒。ONTAP の時刻は 1 秒の分解能で、区間の誤差は約 2 秒。4 回のうち 3 回は 7.0 秒で、1 回が 15.0 秒だった。測定した最大値の 15.0 秒を使ったので、中央値を使うより大きな値になる。 |
 | S_accept | 600 | 任意の仮定 |
 | RTO（T2→T6） | 2,715 | 計算式: 1,800 + 300 + 15 + 600 |
 | RTO（T3→T6） | 915 | 計算式: 300 + 15 + 600 |
