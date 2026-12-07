@@ -1953,6 +1953,27 @@
         "docs/en/forensics-measurement-results.md"
       ],
       "note": "The design consequence: for ONTAP REST changes use the management audit log; do not rely on CloudTrail to show who created a Snapshot through ONTAP REST."
+    },
+    {
+      "id": "E-064",
+      "claim": "In one AWS Assurance environment (managed framework AWS:NIST-CSF 2.0, single account, ap-northeast-1), no resource type with the fsx: prefix appeared among the discovered resources about 35 minutes after enabling, although the same account had FSx for ONTAP file systems, SVMs, volumes and backups. The only FSx-related type was datasync:locationfsxontap.",
+      "subject": "AWS Assurance resource discovery of FSx for ONTAP, 2026-12-07, ap-northeast-1",
+      "tier": "verified",
+      "premise": false,
+      "sources": [],
+      "observation": "2026-12-07, ap-northeast-1, one account, managed framework AWS:NIST-CSF 2.0 (106 controls: 61 document, 38 hybrid, 7 automated-scan). ListDiscoveredResources returned 293 resources of 20 types after 1 minute, 1,005 of 24 types after about 5 minutes, and about 1,770 of 121 types after about 35 minutes, stable until about 60 minutes. No fsx: type appeared. n=1: one environment, one day. The documentation read (what is, frameworks, getting started, FAQ) does not list supported resource types, so this does not show that FSx for ONTAP is unsupported. Custom frameworks and evidence upload were not tried.",
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "A single observation, not a claim about supported types; re-measure when a supported-resource-types page appears or on a later run."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "appears_in": [
+        "docs/ja/cyber-resilience-framework-mapping.md",
+        "docs/en/cyber-resilience-framework-mapping.md"
+      ],
+      "note": "Reverify when a supported-resource-types page for AWS Assurance is published or when the run is repeated in a later month. Until then do not write that Assurance does not support FSx for ONTAP."
     }
   ]
 }

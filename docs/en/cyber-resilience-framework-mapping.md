@@ -254,6 +254,19 @@ When positioning this project's capabilities to a risk committee, compliance off
 - The SNS trigger message itself is not hashed
 - These gaps need addressing if protective Snapshots are intended to serve as formal investigation evidence (chain of custody)
 
+### AWS-Side Evidence Collection Options (AWS Assurance)
+AWS Assurance collects evidence from AWS resource configuration and scores readiness per control of a managed framework ([availability announcement](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-assurance-ga/), [frameworks](https://docs.aws.amazon.com/assurance/latest/userguide/frameworks.html)). It is one option for the AWS-side evidence behind this mapping, alongside the artifacts listed above. Its managed NIST CSF 2.0 framework has 106 controls (61 document, 38 hybrid, 7 automated-scan).
+
+| Item | AWS Assurance | This mapping and its ONTAP-side evidence |
+|------|---------------|------------------------------------------|
+| Evidence source | AWS resource configuration and API activity; uploaded documents for document and hybrid controls | ONTAP settings (ARP, FPolicy, Tamperproof Snapshots), audit logs, the deployment records above |
+| Suited for | A per-control readiness view of general AWS resources (S3, IAM, logging, backup settings) across a framework | Showing how ONTAP-internal protections map to CSF 2.0 outcomes |
+| Trade-off | In the observation below, FSx for ONTAP resource types were not discovered, so ONTAP-internal controls would rely on uploaded evidence | Does not score AWS-wide resource readiness; evidence is collected by this repository's tooling and by people |
+
+Observation: on 2026-12-07 in ap-northeast-1, one account with the managed NIST CSF 2.0 framework enabled discovered about 1,770 resources of 121 types after about 35 minutes. No resource type with the `fsx:` prefix appeared, although the same account had FSx for ONTAP file systems, SVMs, volumes and backups; the only FSx-related type was the DataSync location type `datasync:locationfsxontap` [E-064]. This is a single observation in one environment on one day. The documentation read (service overview, frameworks, getting started, FAQ) does not list supported resource types, so it does not establish which types Assurance supports.
+
+Controls that rest on ONTAP-internal settings are not AWS Config resources. Per the documentation, document and hybrid controls accept uploaded evidence, and custom frameworks can be defined; neither was tried here, so how uploaded ONTAP evidence would be assessed is not known.
+
 > **Note on status markers**: ✅ indicates a capability is technically implemented and E2E-verified in this codebase. It does not represent compliance certification against any specific regulatory program (FedRAMP, ISMAP, HIPAA, PCI DSS, SOC 2, etc.). Treat these markers as one input when mapping your control requirements to available technical capabilities. Items marked documentation-only are not part of the basis for ✅.
 
 ## Operational Considerations
