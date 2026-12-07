@@ -2,7 +2,7 @@
 
 > **概要**: 本プロジェクトは NIST CSF 2.0 の Protect（WORM、Snapshot のロック、インラインスキャン）と Respond（承認つきの隔離）を主に扱い、Detect と Identify の一部を担う。Govern は組織の責任とする。主な制約は 3 つある。行動 ML は SIEM に委ねる。NTFS ボリュームでは SMB の name-mapping による遮断が効かない [E-002]。ARP の検知条件として文書にあるのは書き込み系の挙動で、読み取りだけで発火する条件は文書にない（推論）[E-012]（持ち出し型の節と[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md)）。
 
-本リポジトリは [NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework) を主要な設計基準とし、[NIST SP 800-61r3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)（インシデントハンドリング）および [NIST IR 8374r1](https://csrc.nist.gov/pubs/ir/8374/r1/final)（ランサムウェアリスクマネジメント）との整合性を確保しています。
+本リポジトリは [NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework) を主要な設計の参照枠とし、[NIST SP 800-61r3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)（インシデントハンドリング）と [NIST IR 8374r1](https://csrc.nist.gov/pubs/ir/8374/r1/final)（ランサムウェアリスクマネジメント）の記述に、このプロジェクトの構成要素が同じ話題を扱う箇所を対応づけています。対応は解釈であり、NIST による認定でも適合の判断でもありません（[この対応の位置づけ](#この対応の位置づけ)）。
 
 ## 想定する脅威の類型（2026-10 時点）
 
@@ -25,7 +25,7 @@
 
 ## NIST CSF 2.0 機能カバレッジ
 
-| CSF 2.0 機能 | 主なカテゴリ | 状態 | 本リポジトリ | コンパニオンリポジトリ ([observability](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations)) | ギャップ / 組織的責任 |
+| CSF 2.0 機能 | 主なカテゴリ | このリポジトリが寄与する範囲 | 本リポジトリ | コンパニオンリポジトリ ([observability](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations)) | ギャップ / 組織的責任 |
 |-------------|-------------|:----:|------------|---------------------|-----|
 | **Govern（統制）** | GV.RM、GV.RR、GV.OC | ⚠️ | CloudFormation-as-code 監査証跡、cfn-guard コンプライアンスルール、`solutions/compliance/` 証跡収集。移行前のデータ保護計画とコストの見積り（[ボールト文書](../data-protection/aws-backup-logically-air-gapped-vault.md)）。破壊的操作の承認（AWS Backup の MPA。ONTAP の MAV は有効化できる環境で。FSx for ONTAP 9.18.1P6 では `fsxadmin` に拒否された（1 回の観測）[E-025]） | CloudWatch Logs + SNS 通知証跡 | リスク戦略、役割、取締役会レベルの監督は組織的決定；ツーリングは証跡アーティファクトのみ提供 |
 | **Identify（識別）** | ID.AM、ID.RA | ⚠️ | CloudFormation のタグ（`Project` / `Layer` / `Component`、ボリュームの `DataClassification` = internal / confidential、`templates/storage.yaml`） | コンテンツレベル PII スキャナー（Amazon Comprehend）、スキーマレベルフィールド分類 | テキスト/構造化データはカバー済み；Office/PDF 抽出は対象外（コンパニオンリポジトリの現状） |
@@ -33,6 +33,8 @@
 | **Detect（検知）** | DE.CM、DE.AE | ✅ | ARP/AI 設定（`solutions/ontap-native/`。**S3 Access Point 経由の書き込みも検知する**。実測 2026-08-26）、FPolicy イベントキャプチャ（**NFS / SMB のみ**）、CloudWatch アラーム（`templates/observability.yaml`） | EMS Webhook パイプライン（~30秒）、CloudWatch Log Alarm（~90秒）、FPolicy 外部サーバー | 行動 ML ベースラインは SIEM（Datadog/Elastic/Splunk ML）に委任。ARP の検知条件として文書にあるのは書き込み系で、読み取りだけで発火する条件は文書にない（推論）[E-012]。読み取りだけの持ち出しは監査ログと SIEM で見る |
 | **Respond（対応）** | RS.MA、RS.AN、RS.MI、RS.CO | ✅ | Step Functions オーケストレーション（隔離、承認ワークフロー）、Security Hub 連携 | Lambda 直接ブロック（1.8秒実測、コールドスタート込みで +10-15秒）：name-mapping deny + export-policy deny + NACL deny + セッション切断 + 保護 Snapshot、フォレンジクスダッシュボード（4 SIEM） | 検知元を問わず SNS から起動できる。注: SMB name-mapping deny は NTFS セキュリティスタイルのボリュームでは無効 |
 | **Recover（復旧）** | RC.RP、RC.CO | ⚠️ | DR レプリケーションパターン、AWS Backup / 論理エアギャップボールト（restore testing の対象に FSx for ONTAP が入る、documented） | 検証済みクリーン復旧ポイント（FlexClone + 拡張子スキャン + 判定）、TTL 自動ブロック解除、SnapMirror ラグ監視（Terraform モジュール。設定は[デプロイガイド](deployment-guide.md)の「SnapMirror ラグ監視」） | 完全なリストアリハーサルは AWS Backup restore testing を推奨；RC.CO（ステークホルダーコミュニケーション）は最小限 |
+
+この表の記号は次の意味である。✅ は、列挙した構成要素が、その機能のサブカテゴリの一部に寄与し、実測または文書で確かめたものがあること。⚠ は、寄与はあるが、確かめた範囲が限られること。どの機能も、満たしたとは主張しない。この表の「主なカテゴリ」は主なものだけで、他の表（脅威の類型、PDCA）は別のカテゴリも使う。Respond の ✅ のうち、ARP の検知から 2 分以内の遮断は、コンパニオンリポジトリの Lambda による直接遮断の実測（ONTAP 9.17.1P7D1）に基づく。このリポジトリの Step Functions による承認つきの隔離は、実機で通しを済ませていない。
 
 ### PDCA と説明責任の CSF 2.0 への対応
 
@@ -136,11 +138,11 @@ AWS は 2026-12 に AWS Continuum for threats を限定プレビューとして�
 
 **CSF 2.0 と SP 800-61 の関係**: CSF 2.0 は組織全体のリスク管理プログラムを 6 機能に整理する「ホイール」であり、SP 800-61 は実際のインシデント発生時に CSF の Detect/Respond/Recover が委任する戦術的なインシデントハンドリングライフサイクルです。上記では SP 800-61 のフェーズを、該当する CSF 機能の中にネストして扱っています。
 
-## NIST IR 8374r1 — ランサムウェア固有の達成目標
+## NIST IR 8374r1 との対応（ランサムウェア対応の 6 項目）
 
-[NIST IR 8374r1](https://csrc.nist.gov/pubs/ir/8374/r1/final) はランサムウェア固有のアウトカムを CSF 2.0 機能にマッピングしています。本プロジェクトが対応するランサムウェアアウトカム:
+[NIST IR 8374r1](https://csrc.nist.gov/pubs/ir/8374/r1/final) は、CSF 2.0 のコミュニティプロファイルとして、ランサムウェアのリスク管理を CSF 2.0 のサブカテゴリで示す。次の表の 6 項目は、このプロジェクトが整理した項目で、IR 8374r1 の本文の項目名ではない。IR 8374r1 のサブカテゴリの ID との対応は、この文書では確かめていない。
 
-| IR 8374r1 アウトカム | 実装 |
+| このプロジェクトが整理した項目 | 実装 |
 |---------------------|------|
 | **ランサムウェアによるファイル操作の検知** | ARP/AI エントロピー + 拡張子変更検知（ONTAP ネイティブ、9.16.1+ で学習期間不要） |
 | **拡散の制限** | Step Functions による承認つきの SMB/NFS アクセスの隔離（本リポジトリ。所要時間は未測定）。コンパニオンリポジトリの Lambda による直接遮断は ARP の検知から 2 分以内（実測、ONTAP 9.17.1P7D1） |
@@ -171,32 +173,31 @@ AWS は 2026-12 に AWS Continuum for threats を限定プレビューとして�
 | **セキュリティ** | IAM 最小権限（Lambda ロールごと）、保存時暗号化（KMS）、転送時暗号化（ONTAP REST API への TLS）、VPC 分離、Security Hub 連携 |
 | **信頼性** | Multi-AZ FSx for ONTAP、SnapMirror クロスリージョンレプリケーション、失敗したレスポンスアクション用 DLQ、パイプライン健全性の CloudWatch アラーム、AWS Backup の論理エアギャップボールト（文書のみ） |
 | **コスト最適化** | `templates/cost-scheduler.yaml`（開発/ステージング環境の自動停止/起動）、レスポンスモジュールのコスト ~$0.51/月 |
-| **運用上の優秀性** | CloudFormation IaC、CI/CD パイプライン（285 テスト）、cfn-guard セキュリティポリシー |
+| **運用上の優秀性** | CloudFormation IaC、CI/CD パイプライン（`make test` の結果は実行時に確認）、cfn-guard セキュリティポリシー |
 
 ### ベストプラクティス ID との対応
-
-AWS Well-Architected Framework の v13（2024-11-06 版）のベストプラクティス ID に、このプロジェクトの構成要素を対応づける。参照日は 2026-11-13。`latest` のページの Publication date と Document revisions の最新行は、どちらも 2024-11-06 だった。各行の ID には 2 つのリンクを付けた。1 つ目は `latest` のページ、2 つ目は版つきのパス `2025-02-25` の同じページである。`2025-02-25` が何の版かは文書から読み取れなかった（open）。10 ページとも、2 つのパスの本文はタグを除いた比較で一致した（2026-11-13）。`latest` の公開日か改訂履歴が変わったときは、すべての ID を確かめ直す。
+AWS Well-Architected Framework のベストプラクティス ID に、このプロジェクトの構成要素を対応づける。参照日は 2026-12-08。AWS は 2026-11-16 のフレームワーク更新（[リリースノート](https://docs.aws.amazon.com/wellarchitected/latest/framework/release-notes.html)）で、6 つの柱の白書を 1 つのフレームワーク文書にまとめ、ベストプラクティスの内容と一部の ID を改めた。柱別の白書のページ（`latest/security-pillar/` など）は「historical reference only」（歴史的参照のみ）と表示され、現行のページは `latest/framework/<ID>.html` にある。以前の版（`2025-02-25` のパスと、`latest` の柱別の白書）で確かめた ID のうち、セキュリティの柱の ID は番号が変わり、SEC10-BP03「Prepare forensic capabilities」と、運用上の優秀性の柱の OPS09 と OPS11 は、同じ表題の ID を現行のフレームワークで確かめられなかった。この表は、現行のページで引き直した ID と、番号が変わった旧 ID を併記する。現行のフレームワークの内容が変わったときは、すべての ID を確かめ直す。
 
 「柱」は、[3 本の柱の全体方針](cyber-resilience-programme.md)が分ける 3 本の柱を指す。第 1 はソフトウェアサプライチェーンの可視化と対応、第 2 は RTO/RPO と SLA/SLO/SLI、第 3 はフォレンジックである。「PDCA の段階」は、Plan、Do、Check、Act の繰り返しのうち、その ID を主な根拠にする段階を指す。
 
 | 柱または PDCA の段階 | ベストプラクティス ID（ページへのリンク） | このプロジェクトでの対応 | 根拠の種別 |
 |---|---|---|---|
-| 第 1 の柱 | [SEC11-BP02 Automate testing throughout the development and release lifecycle](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_automate_testing_throughout_lifecycle.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_automate_testing_throughout_lifecycle.html)） | CI/CD での SBOM の生成と、所見を Issue で追跡する運用（実装予定）。ページは実装の手順に、CI/CD への SBOM 抽出の組み込みと、自動テストの所見のチケットによる追跡を挙げる | documented |
-| 第 1 の柱 | [SEC11-BP05 Centralize services for packages and dependencies](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_centralize_services_for_packages_and_dependencies.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_centralize_services_for_packages_and_dependencies.html)） | リポジトリ横断の依存の一覧を持ち、新しく見つかった問題の影響を特定する（実装予定）。ページが例に挙げる AWS CodeArtifact のような中央のパッケージリポジトリは置かない。リポジトリの運用と費用は要らない一方、上流を承認済みのものに限れないので、版の固定と、公開直後の版を取り込まない待ち時間（Cooldown）で補う。新しい依存の追加は PR のレビューに頼る | documented |
-| 第 1 の柱 | [SEC11-BP06 Deploy software programmatically](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_deploy_software_programmatically.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_deploy_software_programmatically.html)） | ビルドの来歴証明と、Lambda のカナリアデプロイとロールバックの参照構成（実装予定）。ページの期待する成果は、テストした版とデプロイする版が同じであることと、パッケージの暗号署名である | documented |
-| 第 1 の柱 | [SEC11-BP07 Regularly assess security properties of the pipelines](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_regularly_assess_security_properties_of_pipelines.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_appsec_regularly_assess_security_properties_of_pipelines.html)） | 再利用可能ワークフローの参照を SHA で固定し、権限を最小にする（実装予定）。ページはパイプラインの権限の分離、一時的な認証情報、テストを使う側が編集できないことを挙げる | documented |
-| 第 2 の柱 | [REL13-BP01 Define recovery objectives for downtime and data loss](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_planning_for_recovery_objective_defined_recovery.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_planning_for_recovery_objective_defined_recovery.html)） | 方針だけを書く。RTO と RPO はワークロードごとに利用者が定める値で、このプロジェクトが示す値は置き換えるための参照値にとどまる。対応する仕様は未作成で、範囲は第 2 の柱の仕様が決める | documented |
-| 第 2 の柱 | [REL13-BP02 Use defined recovery strategies to meet the recovery objectives](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_planning_for_recovery_disaster_recovery.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_planning_for_recovery_disaster_recovery.html)） | 方針だけを書く。ページは、レプリケーションだけではデータの破損や破壊から守れず、ポイントインタイムの復旧手段が要ると書く。FSx for ONTAP では Snapshot、SnapMirror、AWS Backup の論理エアギャップボールトを選択肢として並べ、制約を同じ列（前提、制約、費用の扱い）で比べる。対応する仕様は未作成 | documented |
-| 第 3 の柱 | [SEC10-BP03 Prepare forensic capabilities](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_incident_response_prepare_forensic.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/sec_incident_response_prepare_forensic.html)） | 方針だけを書く。ページは収集、検査、分析、報告の 4 段階と、セキュリティ OU とフォレンジック OU のアカウント構成、スナップショットとバックアップの取得を挙げる。資源を別のアカウントやリージョンへコピーするときはデータ主権の要件を確かめる。対応する仕様は未作成 | documented |
-| PDCA の Check | [OPS09-BP01 Measure operations goals and KPIs with metrics](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_operations_health_measure_ops_goals_kpis.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_operations_health_measure_ops_goals_kpis.html)） | 脆弱性への対応目標の実績（期限を超えた件数、検出から起票、修正までの時間）を Check の指標にする。ページは運用の目標と KPI を指標で測り、基準値を置いて見直すよう求める | documented |
-| PDCA の Check と Act | [OPS09-BP03 Review operations metrics and prioritize improvement](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_operations_health_review_ops_metrics_prioritize_improvement.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_operations_health_review_ops_metrics_prioritize_improvement.html)） | Check の指標を定期的に見直し、目標を再確認するか変更して、改善に優先順位を付ける。Check から Act に移る場面に当たる | documented |
-| PDCA の Act | [OPS11-BP02 Perform post-incident analysis](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_evolve_ops_perform_rca_process.html)（[2025-02-25](https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/ops_evolve_ops_perform_rca_process.html)） | インシデント後の分析で寄与要因と予防策を特定し、検知、診断、緩和までの時間を短くできたかを問う。対応目標と待ち時間の見直しの根拠にする | documented |
-| 全体システムの実装パターン | [REL05-BP06 Make systems stateless where possible](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_stateless.html) | 状態をコンピュートの外へ出すと、サーバーを可用性への影響なしに入れ替えられる。ページの例はセッションデータである。データを FSx for ONTAP に置く構成への当てはめは、このプロジェクトの読み。第 2 の柱の「クリーンな作り直し」の測定が確かめる | documented |
-| 全体システムの実装パターン | [REL08-BP04 Deploy using immutable infrastructure](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_tracking_change_management_immutable_infrastructure.html) | 稼働中の環境を更新せず、新しい環境を作って切り替える。第 1 の柱の版の固定と来歴証明を、作り直しの入力にする読み。ページは FSx for ONTAP に触れない | documented |
-| 全体システムの実装パターン | [REL09-BP02 Secure and encrypt backups](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_secured_backups_data.html) | バックアップと復元の自動化に、本番のデータと同じアクセス権を与えない。本番とバックアップで同じセキュリティドメインを使うことを、ページはアンチパターンに挙げる。論理エアギャップボールトと Tamperproof Snapshot の隔離の比較に当たる | documented |
-| 全体システムの実装パターン | [SEC08-BP03 Automate data at rest protection](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_protect_data_rest_automate_protection.html) | 望ましい結果の記述に、元の環境の外に変更できないコピーを保管することがある。論理エアギャップボールトと別アカウントへのコピーの位置づけに当たる | documented |
+| 第 1 の柱 | [SEC11-BP03 Automate testing throughout the development and release lifecycle](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec11-bp03.html)（旧版の ID は SEC11-BP02） | CI/CD での SBOM の生成と、所見を Issue で追跡する運用（実装予定）。現行のページは、望ましい結果に、パイプラインの複数の段階での自動の安全性テストと、所見を是正まで追うことを挙げる | documented（現行ページ、2026-12-08） |
+| 第 1 の柱 | [SEC11-BP06 Centralize services for packages and dependencies](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec11-bp06.html)（旧版の ID は SEC11-BP05） | リポジトリ横断の依存の一覧を持ち、新しく見つかった問題の影響を特定する（実装予定）。ページが例に挙げる AWS CodeArtifact のような中央のパッケージリポジトリは置かない。リポジトリの運用と費用は要らない一方、上流を承認済みのものに限れないので、版の固定と、公開直後の版を取り込まない待ち時間（Cooldown）で補う。新しい依存の追加は PR のレビューに頼る | documented（現行ページ、2026-12-08） |
+| 第 1 の柱 | [SEC11-BP07 Deploy software programmatically](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec11-bp07.html)（旧版の ID は SEC11-BP06） | ビルドの来歴証明と、Lambda のカナリアデプロイとロールバックの参照構成（実装予定）。ページの期待する成果は、テストした版とデプロイする版が同じであることと、パッケージの暗号署名である | documented（現行ページ、2026-12-08） |
+| 第 1 の柱 | [SEC11-BP08 Regularly assess security properties of the pipelines](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec11-bp08.html)（旧版の ID は SEC11-BP07） | 再利用可能ワークフローの参照を SHA で固定し、権限を最小にする（実装予定）。ページはパイプラインの権限の分離、一時的な認証情報、テストを使う側が編集できないことを挙げる | documented（現行ページ、2026-12-08） |
+| 第 2 の柱 | [REL13-BP01 Define recovery objectives for downtime and data loss](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html) | 方針だけを書く。RTO と RPO はワークロードごとに利用者が定める値で、このプロジェクトが示す値は置き換えるための参照値にとどまる。ページは、根拠のない値、ゼロ、過剰に厳しい値をアンチパターンに挙げる | documented（現行ページ、2026-12-08） |
+| 第 2 の柱 | [REL13-BP02 Use defined recovery strategies to meet the recovery objectives](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html) | 方針だけを書く。ページは、サービスの切り替えと、データの破損からの保護の両方を戦略に含めることを望ましい結果に挙げる。FSx for ONTAP では Snapshot、SnapMirror、AWS Backup の論理エアギャップボールトを選択肢として並べ、制約を同じ列（前提、制約、費用の扱い）で比べる | documented（現行ページ、2026-12-08） |
+| 第 3 の柱 | 旧版の SEC10-BP03 Prepare forensic capabilities（[歴史的参照版のページ](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_prepare_forensic.html)）。現行のフレームワークで同じ表題の ID は確かめられなかった。現行の [SEC10](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec10.html) は、フォレンジックの環境を、インシデント対応が頼る土台の 1 つとして述べる | 方針だけを書く。旧版のページは、収集、検査、分析、報告の 4 段階と、セキュリティ OU とフォレンジック OU のアカウント構成、スナップショットとバックアップの取得を挙げていた（2026-11-13 に確認）。資源を別のアカウントやリージョンへコピーするときはデータ主権の要件を確かめる | documented（旧版のページ。現行の ID は未確認） |
+| PDCA の Check | 旧版の OPS09-BP01 Measure operations goals and KPIs with metrics（[歴史的参照版のページ](https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_operations_health_measure_ops_goals_kpis.html)）。現行では [OPS02-BP01 Develop key performance indicators](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops02-bp01.html) が近い。同じ ID の改番かは確かめていない | 脆弱性への対応目標の実績（期限を超えた件数、検出から起票、修正までの時間）を Check の指標にする。現行のページは、KPI に持ち主、目標、調査を始めるしきい値を置き、定期的に見直すことを望ましい結果に挙げる | documented（現行ページは近い項目を確認） |
+| PDCA の Check と Act | 旧版の OPS09-BP03 Review operations metrics and prioritize improvement（[歴史的参照版のページ](https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_operations_health_review_ops_metrics_prioritize_improvement.html)）。現行では [OPS02-BP03 Regularly analyze workload metrics](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops02-bp03.html) が近い。同じ ID の改番かは確かめていない | Check の指標を定期的に見直し、目標を再確認するか変更して、改善に優先順位を付ける。現行のページは、定めた周期での指標の確認と、得た知見を変更に結びつけることを望ましい結果に挙げる。Check から Act に移る場面に当たる | documented（現行ページは近い項目を確認） |
+| PDCA の Act | [OPS07-BP01 Perform post-incident analysis](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops07-bp01.html)（旧版の OPS11-BP02 と同じ表題） | インシデント後の分析で寄与要因と是正の行動を特定し、検知、診断、緩和までの時間を短くできたかを問う。対応目標と待ち時間の見直しの根拠にする | documented（現行ページ、2026-12-08） |
+| 全体システムの実装パターン | [REL05-BP06 Make systems stateless where possible](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp06.html) | 状態をコンピュートの外へ出すと、サーバーを可用性への影響なしに入れ替えられる。ページの例はセッションデータである。データを FSx for ONTAP に置く構成への当てはめは、このプロジェクトの読み。第 2 の柱の「クリーンな作り直し」の測定が確かめる | documented（現行ページ、2026-12-08） |
+| 全体システムの実装パターン | [REL08-BP04 Deploy using immutable infrastructure](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel08-bp04.html) | 稼働中の環境を更新せず、新しい環境を作って切り替える。第 1 の柱の版の固定と来歴証明を、作り直しの入力にする読み。ページは FSx for ONTAP に触れない | documented（現行ページ、2026-12-08） |
+| 全体システムの実装パターン | [REL09-BP02 Secure and encrypt backups](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp02.html) | バックアップと復元の自動化に、本番のデータと同じアクセス権を与えない。ページは、同じアクセス権を与えることと、本番とバックアップで 1 組の認証情報を共有することを、アンチパターンに挙げる。論理エアギャップボールトと Tamperproof Snapshot の隔離の比較に当たる | documented（現行ページ、2026-12-08） |
+| 全体システムの実装パターン | [SEC08-BP03 Automate data at rest protection](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec08-bp03.html) | 望ましい結果の記述に、元の環境の外に変更できないコピーを保管することがある。論理エアギャップボールトと別アカウントへのコピーの位置づけに当たる | documented（現行ページ、2026-12-08） |
 
-根拠の種別 `documented` は、ID、表題、「このプロジェクトでの対応」の列が引くページの記述を、上の参照日にページで確かめたことを指す。同じ列の「このプロジェクトでの対応」は、このプロジェクトの読みであり、AWS が示した対応ではない。「実装予定」と書いた項目は、2026-11-14 時点で実装が済んでいない。REL11-BP07、REL09-BP04、REL13-BP03 のように第 2 の柱が追加で扱う ID は、その柱の計画が範囲を決めたときに足す。「全体システムの実装パターン」の 4 件（REL05-BP06、REL08-BP04、REL09-BP02、SEC08-BP03）は、2026-11-17 にページを開いて確かめた。リンクは `latest` の柱別ガイドのページ 1 つで、版つきのパスとの本文の比較はしていない。4 件の位置づけは[プログラム文書](cyber-resilience-programme.md#fsx-for-ontap-を全体システムの実装パターンに置く理由)にある。
+根拠の種別 `documented` は、ID、表題、「このプロジェクトでの対応」の列が引くページの記述を、記載した日にページで確かめたことを指す。同じ列の「このプロジェクトでの対応」は、このプロジェクトの読みであり、AWS が示した対応ではない。「実装予定」と書いた項目は、2026-11-14 時点で実装が済んでいない。REL11-BP07、REL09-BP04、REL13-BP03 のように第 2 の柱が追加で扱う ID は、その柱の計画が範囲を決めたときに足す。「全体システムの実装パターン」の 4 件は、[プログラム文書](cyber-resilience-programme.md#fsx-for-ontap-を全体システムの実装パターンに置く理由)に位置づけがある。
 
 ### この対応の位置づけ
 
@@ -217,12 +218,14 @@ NIST SP 800-218「Secure Software Development Framework (SSDF) Version 1.1」（
 
 ## CIS Controls v8 マッピング
 
+CIS の実施グループ（IG1〜IG3）は、読者が自分の組織の規模とリスクで決める。このプロジェクトは IG を割り当てない。セーフガード番号は、CIS の公式の一覧で確かめて使う。
+
 | CIS Control | 本プロジェクトの実装 |
 |-------------|-------------------|
 | **Control 3**: データ保護 | KMS 暗号化、SnapLock WORM、Tamperproof Snapshot。機密性は暗号化とアクセス制御で守り、WORM は完全性を守る |
 | **Control 8**: 監査ログ管理 | S3 AP 監査パイプライン（365 日保持）、CloudWatch Logs |
 | **Control 11**: データリカバリ | Snapshot + SnapMirror + 検証済み復旧ポイント、論理エアギャップボールトと restore testing |
-| **Control 13**: ネットワーク監視 | FPolicy（NFS / SMB のみ）+ CloudWatch + VPC Flow Logs |
+| **Control 13**: ネットワーク監視 | FPolicy（NFS / SMB のみ）+ CloudWatch + VPC Flow Logs。FPolicy はファイル操作のイベントで、ネットワークの監視ではない。この行はこのプロジェクトの解釈である |
 | **Control 17**: インシデント対応管理 | 自動ブロック + Step Functions オーケストレーション + DLQ アラーム |
 
 ## ガバナンス報告ガイダンス
@@ -231,7 +234,9 @@ NIST SP 800-218「Secure Software Development Framework (SSDF) Version 1.1」（
 
 ### 適切なフレーミング
 
-> 「Respond フェーズの承認つき隔離（Step Functions）と Recover フェーズの事前検証を実装済み。コンパニオンの Observability リポジトリと組み合わせた場合、ARP の検知からストレージ層での遮断まで 2 分以内（実測、ONTAP 9.17.1P7D1）。Govern フェーズの成熟度と Detect の行動 ML 側は別途管理している」
+以下は例文であり、保証や適合の表明ではない。報告の内容と宛先は、組織のリスク管理の責任者が決める。
+
+> 「Respond フェーズの承認つき隔離（Step Functions）は構成を用意したが、実機での通しは済んでいない。Recover フェーズは一部で、候補 Snapshot の隔離検証はコンパニオンの構成にあり、リストアのリハーサルは未実施。コンパニオンの Observability リポジトリの Lambda による直接遮断は、ARP の検知からストレージ層での遮断まで 2 分以内（コンパニオンの検証用環境での実測、ONTAP 9.17.1P7D1。実行回数はコンパニオンリポジトリの記録による）。Govern フェーズの成熟度と Detect の行動 ML 側は別途管理している」
 
 ### 不適切なフレーミング
 
@@ -245,6 +250,8 @@ NIST SP 800-218「Secure Software Development Framework (SSDF) Version 1.1」（
 - CloudWatch Logs（トリガーソース、実行アクション、API レスポンス）
 - DynamoDB 判定レコード（復旧検証の合否）
 - SNS 通知証跡（誰に何がいつ通知されたか）
+
+これらの記録がカバーする期間と、削除や改ざんへの耐性は、保存先の設定で決まる（CloudWatch Logs の保持日数、`solutions/compliance` の報告の保存先での Object Lock の有無と保持モードなど）。デプロイごとに決めて記録する。期間を通じて統制が運用された証拠になるか、ある時点の設定のエクスポートにとどまるかも、取得の頻度で変わる。
 
 ### 監査証跡の制限事項
 
@@ -265,7 +272,7 @@ AWS Assurance は、AWS リソースの設定から証跡を集め、マネー�
 
 ONTAP 内部の設定に依存するコントロールは AWS Config のリソースではありません。ドキュメントによると、document / hybrid コントロールはアップロードした証跡を受け付け、カスタムフレームワークも定義できます。どちらもここでは試しておらず、アップロードした ONTAP の証跡がどう評価されるかは分かっていません。
 
-> **ステータスマーカーに関する注記**: 本ドキュメントの ✅ は、その機能が技術的に実装され E2E 検証済みであることを示します。特定の規制プログラム（FedRAMP、ISMAP、HIPAA、PCI DSS、SOC 2 等）への準拠認証を意味するものではありません。コントロール要件を利用可能な技術的機能にマッピングする際の一つのインプットとして扱ってください。文書のみと書いた項目は ✅ の根拠に含めない。
+> **ステータスマーカーに関する注記**: 本ドキュメントの ✅ は、CSF 2.0 の機能の一部に、列挙した構成要素が寄与することを示します（機能全体を満たすという意味ではありません）。どの環境で、何回確かめたかは、各行と測定結果の文書にあります。特定の規制プログラム（FedRAMP、ISMAP、HIPAA、PCI DSS、SOC 2 等）への準拠認証を意味するものではありません。コントロール要件を利用可能な技術的機能にマッピングする際の一つのインプットとして扱ってください。文書のみと書いた項目は ✅ の根拠に含めない。
 
 ## 運用上の考慮事項
 
@@ -285,7 +292,7 @@ ONTAP 内部の設定に依存するコントロールは AWS Config のリソ�
 - **NTFS ボリュームの代替手段**: NTFS セキュリティスタイルのボリュームでは、AD アカウント無効化、NTFS ACL からの削除、または NACL deny を name-mapping の代わりに使用する。
 - **Zero Trust との整合**: deny-by-default、明示的な検証、侵害前提の 3 原則を実装。ファイルレベルのマイクロセグメンテーションは未実装。
 - **AWS 固有の実装**: オーケストレーションは AWS ネイティブサービス（Lambda、Step Functions、CloudFormation）を使用。ONTAP REST API パターン自体は移植可能だが、自動化レイヤーは AWS 固有。
-- **日本国内規制との整合**: 個人情報保護法のもとでレスポンスログ内のユーザー名/IP は個人データに該当しうる。FISC 安全対策基準への対応については、コンパニオンリポジトリの [セキュリティ補遺](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations/blob/main/docs/en/automated-response-security-addendum.md) に FISC ガイドライン節がある。自動応答ポリシーの事前承認や年次レビュー等の手続き要件はこちらを参照。
+- **日本国内の規則との関係**: このリポジトリは、個人情報保護法、FISC 安全対策基準、その他の規則への適合を示さない。個人情報保護法のもとでレスポンスログ内のユーザー名/IP は個人データに該当しうる。扱いは、組織が自分の法務の担当と決める。FISC 安全対策基準については、コンパニオンリポジトリの [セキュリティ補遺](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations/blob/main/docs/en/automated-response-security-addendum.md) に FISC ガイドライン節がある。自動応答ポリシーの事前承認や年次レビュー等の手続き要件はこちらを参照。
 - **単一障害点の認識**: レスポンスパイプライン（SNS → Lambda → ONTAP REST API）は IAM ロールの完全性と ONTAP へのネットワーク到達性に依存する。Lambda の実行ロールが侵害されるか、VPC 接続が失われた場合、自動レスポンス全体が無効化される。DLQ アラームは失敗した実行を検知するが、完全に沈黙した呼び出し（例: SNS サブスクリプションの削除）は検知できない。
 - **データレジデンシー**: レスポンスログと監査証跡はスタックがデプロイされた AWS リージョンに留まる。マルチリージョン要件にはリージョンごとに独立したスタックをデプロイする。追加ガイダンスはコンパニオンリポジトリの [data-residency guide](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations/blob/main/docs/en/data-residency.md) を参照。
 
@@ -296,8 +303,8 @@ ONTAP 内部の設定に依存するコントロールは AWS Config のリソ�
 - [NIST IR 8374r1 — Ransomware Risk Management: A CSF 2.0 Community Profile](https://csrc.nist.gov/pubs/ir/8374/r1/final)
 - [AWS — Ransomware Risk Management on AWS Using the NIST CSF](https://docs.aws.amazon.com/whitepapers/latest/ransomware-risk-management-on-aws-using-nist-csf/technical-capabilities.html)
 - [AWS Backup — Restore testing](https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing.html)
-- [Elastio — Mapping Ransomware Recovery to NIST CSF 2.0](https://elastio.com/blog/mapping-ransomware-recovery-to-nist-csf-20)
-- [NetApp — Fortify your cybersecurity defenses with NIST framework](https://www.netapp.com/it/blog/fortify-cybersecurity-nist-framework/)
+- [Elastio — Mapping Ransomware Recovery to NIST CSF 2.0](https://elastio.com/blog/mapping-ransomware-recovery-to-nist-csf-20)（ベンダーの解説。参考であり、一次の出典ではない）
+- [NetApp — Fortify your cybersecurity defenses with NIST framework](https://www.netapp.com/it/blog/fortify-cybersecurity-nist-framework/)（ベンダーの解説。参考であり、一次の出典ではない）
 - [NIST CSWP 29: The NIST Cybersecurity Framework (CSF) 2.0](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf)
 - [NIST SP 800-218: Secure Software Development Framework (SSDF) Version 1.1（確定版）](https://csrc.nist.gov/pubs/sp/800/218/final)
 - [NIST SP 800-218 Rev. 1（Draft）: SSDF Version 1.2（草案。2025-12-17 公開）](https://csrc.nist.gov/pubs/sp/800/218/r1/ipd)

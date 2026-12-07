@@ -5,11 +5,13 @@
 このガイドでは、FSx for ONTAP Cyber Resilience Patterns を自身の AWS 環境にデプロイする手順を説明する。
 3つのデプロイパターンに対応:
 
-| パターン | 内容 | 所要時間 | 月額目安 |
+| パターン | 内容 | 所要時間（目安） | 月額（目安） |
 |---------|------|---------|---------|
 | **A. パイプラインのみ** | Network + Event-Driven + Observability (FSx なし) | 15分 | ~$70 |
 | **B. フル新規構築** | 上記 + FSx for ONTAP + Scanners | 30分 | ~$600 |
 | **C. 既存環境に追加** | 既存 VPC/FSx に Event-Driven + Observability を追加 | 20分 | ~$50 |
+
+所要時間と月額は、リージョン、日付、構成を記録していない目安で、測定した値ではない。月額は、使う前に当日の AWS Pricing API か料金ページで見積もる。
 
 ---
 
@@ -33,7 +35,7 @@ zip --version
 
 ### AWS IAM 権限
 
-デプロイに必要な最小 IAM ポリシー:
+検証環境でデプロイできる、広い IAM ポリシーの例（最小権限ではない）:
 
 ```json
 {
@@ -62,7 +64,7 @@ zip --version
 }
 ```
 
-> **本番環境**: 上記は検証用の広い権限。本番では Resource ARN を絞り込むこと。
+> **本番環境**: 上記は検証用の広い権限で、サービスごとの全操作を全リソースに許す。本番では、デプロイ用のロールに許す操作を、スタックが作るリソースの種類（Lambda、Step Functions、SQS、SNS、EventBridge、IAM ロール、CloudWatch、Secrets Manager、VPC まわり）に絞る。`event-driven.yaml` は名前付きの IAM ロールを 6 つ作る（`RoleName:` の記述数）ので、`--capabilities CAPABILITY_NAMED_IAM` が要り、デプロイ用のロールには `iam:CreateRole` と `iam:PassRole` などが必要になる。CI から本番へデプロイする場合は、長期のキーではなく、GitHub OIDC でロールを引き受ける方式を使う。このリポジトリの CI は AWS 資格情報を持たず、デプロイは手元のスクリプトだけである。
 
 ---
 
@@ -78,7 +80,6 @@ source .venv/bin/activate
 
 # テスト実行 (AWS 認証不要)
 make test
-# → 285 tests passed
 
 # Git hooks 有効化
 git config core.hooksPath .githooks
@@ -94,6 +95,7 @@ git config core.hooksPath .githooks
 
 ```bash
 export AWS_REGION=us-east-1  # お使いのリージョン
+echo "$AWS_REGION"           # 設定した値を確認する。AZ の名前（下の `dev.json`）は同じリージョンのものにする
 ```
 
 `parameters/dev.json` を編集:
@@ -116,7 +118,7 @@ export AWS_REGION=us-east-1  # お使いのリージョン
 {"ParameterKey": "VpcCidr", "ParameterValue": "172.16.0.0/16"}
 ```
 
-テンプレート内のサブネット CIDR (`10.0.1.0/24` 等) も合わせて変更が必要。
+`templates/network.yaml` のサブネット CIDR は `10.0.x.0/24` の固定値で、パラメーターではない。`VpcCidr` を変えるときは、同じファイルの 7 か所（`CidrBlock: '10.0.254.0/24'`、`'10.0.1.0/24'` から `'10.0.6.0/24'`）も新しい範囲に書き換える。書き換えないと、サブネットが VPC の範囲外になり、作成に失敗する見込みである（テンプレートの記述から確認。実機では未確認）。
 
 ### NAT Gateway (スキャナー利用時のみ必要)
 
@@ -234,7 +236,7 @@ aws stepfunctions list-executions \
 
 **期待される結果**:
 - Lambda: `Published: 1, Failed: 0`
-- Step Functions: `SUCCEEDED` (FSx がないため CreateSnapshot は失敗するが、Catch → NotifyFailure → SNS 送信で正常完了)
+- Step Functions: FSx がないため `CreateSnapshot` は失敗し、Catch → NotifyFailure → SNS 送信へ進む。通知が送れれば実行は `SUCCEEDED` で終わり、通知にも失敗したときは `FAILED` になる見込みである（どの状態で終わると何になるかは、下のトラブルシューティングの「Step Functions のトラブル」の表）
 
 ---
 
@@ -309,6 +311,15 @@ aws fsx describe-volumes \
 make deploy-existing
 ```
 
+`make deploy-existing` が作るのは Network スタックである。続けて呼ぶ Event-Driven スタックには、必須の `LambdaArtifactBucket`、`EventTransformerS3Key`、`QuarantineActionS3Key` が渡らず、失敗する見込みである（Makefile とテンプレートの記述から確認。実機では未確認）。Network スタックのあとに、次のどちらかで Event-Driven スタックを作る。
+
+- `LAMBDA_ARTIFACT_BUCKET` を設定した状態で `./scripts/deploy.sh dev events`（`dev` は `dev`、`staging`、`production` のどれか）
+- [既存環境ガイドの Step 5](deployment-guide-existing-fsxn.md#step-5-event-driven-response-stack-デプロイ) の `aws cloudformation deploy`（`NotificationEmail` も渡せる）
+
+どちらも、スタック名は `fsxn-cyber-resilience-events-<Environment>` になる。同じ `ProjectName` と `Environment` で別名のスタックを重ねて作らない。キューや IAM ロールの名前が重なり、`AlreadyExists` になる見込みである。
+
+> **未解決の点**: 隔離の Lambda に ONTAP の管理エンドポイントを渡す場所が、`templates/event-driven.yaml` にない（既存環境ガイドの Step 5 の注記を参照）。実機での確認とコードの修正が済むまで、承認つきの隔離を本番で頼らない。
+
 ---
 
 ## トラブルシューティング / Troubleshooting
@@ -382,15 +393,37 @@ echo "All resources deleted."
 | 8 | VPC Flow Logs | ✅ | ✅ |
 | 9 | CloudTrail | アカウントデフォルト | **組織レベル有効化** |
 | 10 | Notification | なし or テスト | **本番メール/Slack/PagerDuty** |
-| 11 | Secrets Manager | テスト値 | **本番 fsxadmin パスワード** |
+| 11 | Secrets Manager | テスト値 | **本番 fsxadmin パスワード**（シークレット名は `<ProjectName>-fsxadmin` に固定。復旧期間なしの即時削除は検証環境だけ） |
 | 12 | Cost Scheduler | なし | **dev/staging のみ** |
 | 13 | DR (SnapMirror) | なし | **別リージョンへレプリケーション** |
 | 14 | MAV | なし | **2-admin 承認**（FSx for ONTAP 9.18.1P6 の `fsxadmin` では有効化が拒否された（1 回の観測）[E-025]。確認できるまでは Step Functions の承認と AWS Backup のマルチパーティ承認で組む） |
 | 15 | SIEM Integration | なし | **Security Hub + 既存 SIEM** |
+| 16 | 自動隔離（`RuleQuarantine`） | 検証では `ENABLED` | `templates/event-driven.yaml` の `RuleQuarantine` は `State: ENABLED` 固定で、無効にするパラメーターがない。スキャナーの誤検知でも、ボリュームの export policy が制限される。まず通知だけで運用して誤検知率を見るなら、デプロイ後にルールを無効にするか、テンプレートを変更する。隔離の解除手順（承認キュー経由）と承認の当番を決めておく。24 時間応答がないと、通知だけを出して制限は残る |
+| 17 | 更新とロールバック | CloudFormation の失敗時ロールバック | `EventTransformerLambda` は Canary 10%・10 分でデプロイされ、アラームが鳴ると戻る（`event-driven.yaml` の `DeploymentPreference`）。アラームのしきい値は未測定の初期値なので、自分のイベント流量で見直す。隔離済みのボリュームがあるときは、スタックを更新しない |
+| 18 | ロールの `Resource: '*'` | 検証では絞らない | 隔離の Lambda とステートマシンのロールは、リージョン内のすべてのボリュームに `fsx:CreateSnapshot` などを許す。守る対象のファイルシステムとボリュームの ARN に絞る。守る範囲を決めるパラメーターは現状ない |
 
 ---
 
-## パラメータリファレンス / Parameter Reference
+## 決めるパラメーター
+
+Event-Driven スタックで、自分の環境に合わせて決める項目を挙げる。3 本の柱ぜんたいの入口は[プログラム文書の「決めるパラメーター」](ja/cyber-resilience-programme.md#決めるパラメーター)にある。値の出典は `templates/event-driven.yaml` の `Parameters` と `Resources`、`Makefile`、`scripts/deploy.sh` である。
+
+| パラメーター | このリポジトリでの値 | 決め方 | 設定する場所 | 本番に入れる前の確認 |
+|---|---|---|---|---|
+| `ProjectName` | `fsxn-cyber-resilience`（`event-driven.yaml`。`deploy.sh` は同じ値を固定） | 同じアカウントに複数セットを置くときだけ変える。`<ProjectName>-fsxadmin` のシークレット名と Network スタックの Export 名が、この値に依存する | パラメーターの上書き。`deploy.sh` は変えられない | シークレット名と Network スタックの名前が合っている |
+| `Environment` | `dev`（許容値は `dev`、`staging`、`production`） | デプロイ先で決める。キューと IAM ロールの名前に入るので、同じ `ProjectName` で同じ値を 2 回使わない | `deploy.sh` の第 1 引数、`Makefile` の `ENVIRONMENT` | `production` でも `DeletionPolicy: Delete` のリソースがあることを承知している |
+| `LambdaArtifactBucket` | 既定値なし（必須） | Step 2 で作ったバケット | `deploy.sh` は環境変数 `LAMBDA_ARTIFACT_BUCKET` から渡す。`make deploy-existing` は渡さない | バケットの暗号化、バージョニング、読み取り権限 |
+| `EventTransformerS3Key`、`QuarantineActionS3Key` | 既定値なし（必須） | `lambda-packages/manifest.json` の `event-transformer`、`quarantine-action` の値 | `deploy.sh` が自動で渡す。`make deploy-existing` は渡さない | 内容のハッシュがマニフェストと一致している |
+| `NotificationEmail` | 空 | 当番が受ける宛先。本番ではチャット連携や監視ツールの宛先も | パラメーターの上書き。`deploy.sh` は渡さない。`make deploy-existing` は渡す | SNS の購読確認のメールを承認した |
+| `FallbackNotificationEmail` | 空 | `NotificationEmail` とは別のメールシステムの宛先。主の通知が失敗したときと、承認待ちアラームの通知先になる | パラメーターの上書き | テスト送信が届く |
+| `ApprovalWaitingAlarmThresholdSeconds` | 3600（範囲 300〜82800） | 承認の当番が応答できる時間より短く、承認の期限（24 時間）より十分に短く | パラメーターの上書き | アラームが宛先へ届く |
+| `ApprovalWebhookEndpoint`、`ApprovalWebhookApiKeyName`、`ApprovalWebhookApiKeyValue`、`ApprovalWebhookKmsKeyArn` | 空、`x-api-key`、空（NoEcho）、空 | SNS 以外の経路が要るときだけ。キーは対称暗号キーで、`EventBridgeApiDestinations=true` のタグが要る。タグがないと、接続は AUTHORIZED と表示されたまま、すべての配信が失敗する | パラメーターの上書き | 配信失敗のテストで、DLQ の長さが 0 のまま |
+| `LogGroupKmsKeyArn`、`LambdaEnvKmsKeyArn` | 空、空 | ログと Lambda の環境変数を自管理の KMS キーで暗号化するとき。ログ用のキーのポリシーは、CloudWatch Logs のサービスプリンシパルを許可していること。要件は[デプロイガイドの「任意: 自管理 KMS キーの指定」](ja/deployment-guide.md) | パラメーターの上書き | ロググループが作れる。デプロイするロールに `kms:CreateGrant` と `kms:Encrypt` がある |
+| 自動隔離の有効・無効 | パラメーターなし。`RuleQuarantine` は `State: ENABLED` 固定 | 誤検知で業務のボリュームを止めることを受け入れられるか。「本番移行チェックリスト」の 16 | テンプレートの変更、またはデプロイ後にルールを無効にする | 解除手順と承認の当番がある |
+| 守るボリュームの範囲 | パラメーターなし。ロールの `Resource: '*'` | 自分のファイルシステムの ARN に絞る | テンプレートの変更 | ロールが対象のファイルシステムだけを操作できる |
+| ONTAP の管理エンドポイント | パラメーターなし。Lambda の環境変数 `FSX_MANAGEMENT_ENDPOINT` も未設定 | 守るファイルシステムの管理 DNS 名 | 現状は渡す場所がない。コードの修正が要る | 隔離を起動するテストイベントで、制限が実際に適用される |
+| ONTAP への TLS 検証 | クライアントの既定が `verify_ssl=False`（`solutions/shared/ontap_client.py`）。証明書を検証しない | 検証する条件を決める。Lambda から管理エンドポイントへの経路を、Lambda のセキュリティグループに限る | コードの設定 | 経路が限定されている。ONTAP の CA 証明書で検証できるかの確認 |
+| Lambda の予約同時実行数 | 隔離 10、変換 50、PreTraffic 用 2（パラメーターではない） | 自分のイベントの流量と、アカウントの未予約枠 | テンプレートの変更 | アカウントの同時実行の上限に収まる |
 
 ### network.yaml
 
@@ -415,6 +448,12 @@ echo "All resources deleted."
 | `EventTransformerS3Key` | — | manifest.json から自動取得 | `deploy.sh` が自動設定 |
 | `QuarantineActionS3Key` | — | manifest.json から自動取得 | `deploy.sh` が自動設定 |
 | `NotificationEmail` | `''` | アラートメール送信先 | 本番では設定推奨 |
+| `FallbackNotificationEmail` | `''` | 主の通知が失敗したときと、承認待ちアラームの通知先 | 本番では `NotificationEmail` と別の経路で設定推奨 |
+| `ApprovalWaitingAlarmThresholdSeconds` | `3600` | 承認待ちアラームを鳴らす、承認キューの最も古いメッセージの経過秒数（300〜82800） | 承認の当番の応答時間に合わせる |
+| `ApprovalWebhookEndpoint` | `''` | 承認待ちアラームの状態変化を受ける HTTPS の Webhook（空なら作らない） | SNS 以外の経路が要るとき |
+| `ApprovalWebhookApiKeyName` | `x-api-key` | API キーを運ぶ HTTP ヘッダー名 | Webhook を使うとき |
+| `ApprovalWebhookApiKeyValue` | `''`（NoEcho） | API キー。`ApprovalWebhookEndpoint` を設定したとき必須 | Webhook を使うとき |
+| `ApprovalWebhookKmsKeyArn` | `''` | Webhook の接続のシークレットを暗号化する KMS キー。`EventBridgeApiDestinations=true` のタグが要る | 自管理キーで暗号化するとき |
 | `LogGroupKmsKeyArn` | `''` | Step Functions のロググループを暗号化する KMS キー ARN。空のときは CloudWatch Logs の既定の暗号化のまま | 自管理キーで暗号化するとき。要件は[デプロイガイド](ja/deployment-guide.md)の「任意: 自管理 KMS キーの指定」 |
 | `LambdaEnvKmsKeyArn` | `''` | Lambda 関数（隔離アクション、イベント変換）の環境変数を暗号化する KMS キー ARN。空のときは Lambda の既定のキーのまま | 自管理キーで暗号化するとき。要件は[デプロイガイド](ja/deployment-guide.md)の「任意: 自管理 KMS キーの指定」 |
 

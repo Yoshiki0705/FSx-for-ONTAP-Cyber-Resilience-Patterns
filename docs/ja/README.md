@@ -6,7 +6,7 @@
 
 🌐 **Language**: [English](../../README.md) | 日本語
 
-> NAS 上のファイルがランサムウェアで暗号化され始めたら？ コンパニオンの Observability リポジトリと組み合わせると、ARP の検知から 2 分以内にストレージ層で攻撃者のアクセスを遮断します（実測、ONTAP 9.17.1P7D1）。本リポジトリは Step Functions による承認つきの隔離を加えます。ARP が検知するまでの時間は、負荷とモデルの世代によって変わります。すべて CloudFormation でデプロイできます。
+> NAS 上のファイルがランサムウェアで暗号化され始めたら？ コンパニオンの Observability リポジトリの Lambda は、ARP の検知から 2 分以内にストレージ層でアクセスを遮断しました（実測、ONTAP 9.17.1P7D1。実行回数はコンパニオンリポジトリの記録にあり、ここには書いていません）。本リポジトリは Step Functions による承認つきの隔離を加えます。その所要時間は測っておらず、ワークフローは実機で通しを済ませていません。コードを読むと、先に直す点があります（下の制約の表）。ARP が検知するまでの時間は、負荷とモデルの世代によって変わります。すべて CloudFormation でデプロイできます。
 
 Amazon FSx for NetApp ONTAP 向けの多層サイバーレジリエンスパターン — ストレージネイティブセキュリティ、AI 脅威防御、イベント駆動型自動応答を組み合わせたリファレンスアーキテクチャです。
 
@@ -14,10 +14,11 @@ Amazon FSx for NetApp ONTAP 向けの多層サイバーレジリエンスパタ�
 
 ## はじめ方 / Get Started
 
-| やりたいこと | ガイド | 所要時間 |
+| やりたいこと | ガイド | 所要時間（作者の見積り） |
 |-------------|--------|---------|
 | アーキテクチャを理解する | [Architecture Overview](../architecture/overview.md) | 10 min |
 | 新規環境にデプロイする | [デプロイガイド](deployment-guide.md) | 45 min |
+| 自環境のパラメーターを 3 本の柱をまたいで決める | [サイバーレジリエンス プログラム: 決めるパラメーター](cyber-resilience-programme.md#決めるパラメーター) | 未測定 |
 | デプロイ後に通知経路を確認する | [通知経路の確認](alert-path-verification.md) | 未測定 |
 | 既存 FSx for ONTAP に追加する | [既存環境ガイド](../deployment-guide-existing-fsxn.md) | 30 min |
 | ARP アラートに対応する | [ARP Alert Triage Runbook](../runbooks/arp-alert-triage.md) | 5 min |
@@ -31,6 +32,8 @@ Amazon FSx for NetApp ONTAP 向けの多層サイバーレジリエンスパタ�
 | セルフマネージドの ONTAP をセキュリティアドバイザリに合わせてバージョンアップする | [ONTAP のバージョンアップ手順](../ontap-native/ontap-upgrade-for-security-advisories.md) | 未測定 |
 | 情報漏洩（持ち出し）を疑ったときに対応する | [Data Exfiltration Response Runbook](../runbooks/data-exfiltration-response.md) | 10 min |
 | 管理面の侵害に備えて隔離バックアップを設計する | [Logically Air-Gapped Vault Guide](../data-protection/aws-backup-logically-air-gapped-vault.md) | 15 min |
+
+所要時間は作者の見積りで、測定値ではありません。「未測定」は、手順を通しで時計を見て測っていない、という意味です。
 
 ## 役割別の読む順序
 
@@ -100,7 +103,7 @@ flowchart TB
 | イベント駆動応答 | `solutions/event-driven-response/` | FPolicy → EventBridge → Step Functions |
 | 可観測性 | `solutions/observability/` | セキュリティメトリクス & CloudWatch ダッシュボード |
 | SIEM 統合 | `solutions/siem/` | Security Hub, Splunk/QRadar/CEF コネクター |
-| コンプライアンス | `solutions/compliance/` | SOC2/ISO27001 証跡収集 |
+| 統制の確認とエクスポート | `solutions/compliance/` | ARP、FPolicy、暗号化、Snapshot ポリシーの 4 項目の状態を日次に記録してエクスポートする。コードは各項目に SOC 2 と ISO 27001 の統制番号を付けているが、番号は自分の版で確かめる候補である。エクスポートの結果は、監査の報告書でも、どちらの規格への適合の表明でもない |
 | ONTAP カタログのスナップショット | `solutions/ontap-catalog-snapshot/` | ONTAP の版ごとに、管理者が使える CLI コマンドと REST API を記録し、差分を残す Lambda（[エージェント向けプロンプト](../agent-prompts/ontap-catalog-snapshot.md)）|
 | 共有ライブラリ | `solutions/shared/` | ONTAP REST API クライアント |
 
@@ -112,6 +115,8 @@ flowchart TB
 | 制約 | 影響 | 緩和策 |
 |-----|------|--------|
 | SMB 遮断は SVM 全体に影響 | 対象ボリュームだけでなく全共有が影響 | 高リスクワークロードを専用 SVM に分離 |
+| NFS の隔離は SVM の `default` export policy に作用する | `restrict_export_policy` は SVM の `default` policy のルールをすべて削除して拒否ルール 1 本を足し、元のルールを保存しない。その policy を使うすべてのボリュームが影響を受ける。復旧は全ルールを削除して、`0.0.0.0/0` に `ro`、`rw`、`superuser` をすべて `sys` で許可する 1 本を作るので、元より広く開くことがある（`solutions/shared/ontap_client.py` と `quarantine_action.py` を読んだ結果。実機では実行していない） | テストやインシデントの前に policy のルールを記録し、復旧のあとに手で作り直す。[復旧 runbook](../runbooks/ransomware-recovery.md) は「デフォルトルールに復旧」と書くが、コードはそうしない |
+| 隔離の Lambda に ONTAP の管理エンドポイントを渡す場所がない | Lambda は環境変数 `FSX_MANAGEMENT_ENDPOINT` か、イベントの `managementEndpoint` を読む。`templates/event-driven.yaml` はどちらも設定しないので、ワークフローの最初の状態が失敗して通知に進む見込み（コードを読んだ結果。実機では実行していない） | ワークフローは未検証として扱う。本番の前にコードの修正が要る |
 | NTFS ボリューム: name-mapping deny 無効 | AD アカウント無効化 or NACL が必要 | [運用上の注意事項](operational-considerations.md) 参照 |
 | Domain Admins は遮断をバイパス | `FileSystemAdministratorsGroup` メンバーは影響を受けない | 非管理者ユーザーでテスト |
 | 同一サブネット NACL 無効 | export-policy deny のみが有効 | クライアントと FSx for ONTAP の ENI を別サブネットに配置 |
@@ -158,7 +163,7 @@ flowchart TB
 ```bash
 make setup && source .venv/bin/activate   # セットアップ
 make lint                                  # CloudFormation lint
-make test                                  # テスト実行 (285 tests)
+make test                                  # テスト実行
 ./scripts/validate-all.sh                  # プッシュ前検証
 ```
 
