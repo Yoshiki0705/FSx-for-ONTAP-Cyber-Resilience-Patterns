@@ -1,11 +1,11 @@
 """A block resumed after a stop does not send the creating call of an object the manifest already holds (the first FM1 run)."""
 from __future__ import annotations
-from benchmarks.forensics import ops_forensics as fops_mod
+
 import json
 from pathlib import Path
-
 from typing import Any
 
+from benchmarks.forensics import ops_forensics as fops_mod
 from benchmarks.forensics import runner as runner_mod
 
 
@@ -270,6 +270,7 @@ def test_a_deleted_svm_is_not_found_rather_than_an_error() -> None:
 
 def test_the_fm3_test_password_has_upper_lower_and_digit_and_no_leading_dash() -> None:
     import re  # noqa: PLC0415
+
     from benchmarks.forensics import fm3_admin_audit  # noqa: PLC0415
     for _ in range(200):
         pw = fm3_admin_audit.make_password()
@@ -279,6 +280,7 @@ def test_the_fm3_test_password_has_upper_lower_and_digit_and_no_leading_dash() -
 
 def test_audit_messages_are_read_by_time_window_unsorted_and_a_full_window_stops() -> None:
     from datetime import UTC, datetime  # noqa: PLC0415
+
     import pytest  # noqa: PLC0415
     x = object.__new__(runner_mod.FmRun)
     asked: list[dict[str, str]] = []
@@ -303,6 +305,7 @@ def test_no_forensics_code_sorts_the_management_audit_log() -> None:
 
 def test_the_fm3_account_owner_is_read_from_the_account_not_the_cluster() -> None:
     from pathlib import Path  # noqa: PLC0415
+
     from benchmarks.forensics import fm3_admin_audit  # noqa: PLC0415
     text = Path(fm3_admin_audit.__file__).read_text()
     assert '"/security/accounts", {"name": ACCOUNT, "fields": "owner.uuid"}' in text
@@ -312,6 +315,7 @@ def test_the_fm3_account_owner_is_read_from_the_account_not_the_cluster() -> Non
 def test_an_own_stale_lock_is_released_and_another_measurements_lock_is_kept(tmp_path: Any) -> None:
     import json as _json  # noqa: PLC0415
     import socket  # noqa: PLC0415
+
     from benchmarks.recovery.ledger import SessionLock  # noqa: PLC0415
     lock_path = tmp_path / "session.lock"
     x = object.__new__(runner_mod.FmRun)
@@ -327,6 +331,7 @@ def test_a_stopped_run_releases_its_own_lock_and_leaves_anyone_elses(tmp_path: A
     import json as _json  # noqa: PLC0415
     import os  # noqa: PLC0415
     import socket  # noqa: PLC0415
+
     from benchmarks.forensics import driver  # noqa: PLC0415
     from benchmarks.recovery.ledger import SessionLock  # noqa: PLC0415
     lock_path = tmp_path / "session.lock"

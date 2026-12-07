@@ -1,7 +1,11 @@
 """The client's chrony action waits for a slewing clock instead of stopping the measurement at the first reading."""
 from __future__ import annotations
+
 from typing import Any
+
 from benchmarks.forensics import client_probe as cp
+
+
 def _fake(readings: list[str]) -> Any:
     it = iter(readings)
     class R:

@@ -1,10 +1,13 @@
 """The unattended sequence (M3 finish, M4 stages, M5 stages, FM1 to FM5): order, stops, resume, Mac-only stage, cost cap. Time and commands are injected."""
 from __future__ import annotations
+
 import json
 from pathlib import Path
 from typing import Any
+
 from benchmarks.recovery import chain as rchain
 from benchmarks.recovery import sequence as seq
+
 PID = "a" * 64
 M3, M4, M5, P6 = "p5-m3-20261120", "p5-m4-20261120", "p5-m5-20261120", "p6"
 def m3_done() -> dict[str, Any]:
@@ -282,6 +285,7 @@ def test_the_third_pillar_ledger_gets_the_second_pillars_entries_merged_by_the_m
 
 def test_no_other_measurement_runs_between_two_steps_of_a_kept_measurement() -> None:
     import pytest  # noqa: PLC0415
+
     from benchmarks.forensics.chain import parse_units  # noqa: PLC0415
     from benchmarks.recovery import sequence as seq  # noqa: PLC0415
     args = ("p5-m3-20261120", "p5-m4-20261122", "p5-m5-20261122", "../phase6/p6-{fm}-20261122")

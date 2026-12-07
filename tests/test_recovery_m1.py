@@ -438,6 +438,7 @@ def test_a_sub_second_interval_in_a_one_second_record_is_valid_and_carries_the_t
     assert common.TIMESTAMP_RESOLUTION_CAVEAT in rec["caveats"]
 def test_every_child_process_gets_no_inherited_stdin() -> None:
     import inspect
+
     from benchmarks.recovery import m0_capability as m0
     from benchmarks.recovery import ontap
     for fn in (m0.Probe.aws_json, m0.Probe.aws_runner):
@@ -449,7 +450,7 @@ class _FinishManifest:
     def __init__(self, entries) -> None:  # noqa: D107 - test double
         self._e, self.deleted = entries, []
     def live(self):  # noqa: D102
-        return [e for e in self._e if e.get("state") == "created" and not e.get("deleted_at") and not e["entry_id"] in self.deleted]
+        return [e for e in self._e if e.get("state") == "created" and not e.get("deleted_at") and e["entry_id"] not in self.deleted]
     def record_delete(self, entry_id):  # noqa: D102
         self.deleted.append(entry_id)
 def test_clone_finish_removes_a_clone_whose_name_was_used_and_deleted_before(tmp_path) -> None:
@@ -552,14 +553,18 @@ def test_the_second_10_gib_groups_and_a_later_run_have_their_own_names() -> None
 
 
 def test_a_later_m1_run_has_its_own_client_stack_and_a_stack_only_stage() -> None:
-    import os, subprocess, sys  # noqa: E401, PLC0415
+    import os  # noqa: E401, PLC0415
+    import subprocess
+    import sys
     code = "from benchmarks.recovery import m1_measure as m; print(m.STACK, m.M1.STACK, m.parse_stages('stack'), m.M1.STATE_FILE)"
     out = subprocess.run([sys.executable, "-c", code], env={**os.environ, "P5_M1_RUN": "-r2"}, capture_output=True, text=True, check=True).stdout
     assert "p5m-m1-20261118-r2-client p5m-m1-20261118-r2-client [('stack', '')] state-m1-r2.json" in out
 
 
 def test_a_later_m1_run_writes_records_under_its_own_names() -> None:
-    import os, subprocess, sys  # noqa: E401, PLC0415
+    import os  # noqa: E401, PLC0415
+    import subprocess
+    import sys
     code = ("from benchmarks.recovery import m1_measure as m;"
             "r=m.build_record if hasattr(m,'build_record') else None;"
             "import inspect;src=inspect.getsource(m);print('{MID}{RUN}-' in src, m.RUN)")

@@ -314,6 +314,7 @@ def test_a_created_volume_and_the_audit_configuration_enter_the_manifest_before_
 
 def test_fm5_pins_the_log_digest_with_a_symbol_in_the_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import json as _json  # noqa: PLC0415
+
     from benchmarks.forensics import fm5_preservation as fm5  # noqa: PLC0415
     make_private(tmp_path, monkeypatch)
     instances, ids, _ = driver.build_plans(["fm5:pin"])
@@ -380,7 +381,9 @@ def test_fm5_a_resumed_flow_uses_new_names_that_dry_passes_and_later_stages_agre
 
 
 def test_every_variant_the_code_writes_is_in_the_run_record_schema() -> None:
-    import glob, json, re  # noqa: E401, PLC0415
+    import glob  # noqa: E401, PLC0415
+    import json
+    import re
     from pathlib import Path  # noqa: PLC0415
     root = Path(__file__).resolve().parent.parent
     enum = set(json.loads((root / "benchmarks/recovery/schemas/run-record.schema.json").read_text())["properties"]["variant"]["enum"])

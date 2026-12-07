@@ -746,7 +746,8 @@ def test_the_content_check_mounts_read_only_and_binds_the_documented_junction_pa
 
 
 def test_the_g10l2_series_is_one_repetition_of_g10l_on_its_own_volume() -> None:
-    import subprocess, sys  # noqa: E401, PLC0415
+    import subprocess  # noqa: E401, PLC0415
+    import sys
     code = "from benchmarks.recovery import m3_restore_testing as m; print(m.REPS, m.VOL, m.GIB, m.PROFILE, m.plan_name(1), m.CONTENT_CHECK)"
     out = subprocess.run([sys.executable, "-c", code], env={**__import__("os").environ, "P5_M3_SERIES": "g10l2"}, capture_output=True, text=True, check=True).stdout.split()
     assert out[:4] == ["1", "p5m_m3_g10l2_v1", "10", "large-file"] and out[4].endswith("_g10l2_r1") and out[5] == "False"
@@ -762,7 +763,9 @@ def test_the_content_check_reads_the_manifest_the_source_stage_wrote(monkeypatch
 
 
 def test_the_g50b_series_is_two_checked_50_gib_repetitions_on_their_own_volume() -> None:
-    import os, subprocess, sys  # noqa: E401, PLC0415
+    import os  # noqa: E401, PLC0415
+    import subprocess
+    import sys
     code = "from benchmarks.recovery import m3_restore_testing as m; print(m.REPS, m.VOL, m.GIB, m.CONTENT_CHECK, m.m2.manifest_path(m.KEY, 1))"
     out = subprocess.run([sys.executable, "-c", code], env={**os.environ, "P5_M3_SERIES": "g50b"}, capture_output=True, text=True, check=True).stdout.split()
     assert out == ["2", "p5m_m3_g50b_v1", "50", "True", "/root/man_g50b.json"]
