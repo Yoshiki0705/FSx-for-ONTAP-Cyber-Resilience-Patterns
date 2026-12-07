@@ -181,8 +181,12 @@ volume snapshot create -vserver svm-prod-dev -volume vol_prod_dev \
   -snaplock-expiry-time "<MM/DD/YYYY HH:MM:SS>"
 # Takes effect only when snapshot-locking-enabled is true on the volume;
 # otherwise the snapshot is created without retention.
+```
 
-# Check the lock: an empty value means the snapshot is not locked
+作成の直後に、ロックされたことを確かめる。値が空なら、ロックされていない。
+Right after creation, check the lock. An empty value means the snapshot is not locked.
+
+```bash
 volume snapshot show -vserver svm-prod-dev -volume vol_prod_dev \
   -snapshot <evidence-snapshot-name> -fields snaplock-expiry-time
 ```
