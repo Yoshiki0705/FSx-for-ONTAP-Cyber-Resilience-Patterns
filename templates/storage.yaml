@@ -83,8 +83,30 @@ Parameters:
     Type: String
     Default: ''
     Description: >
-      AWS Managed Microsoft AD directory ID for SMB/CIFS access.
-      Leave empty to skip AD join (NFS-only or manual join later).
+      AWS Managed Microsoft AD directory ID, kept for reference only. An SVM joins
+      a directory through AdDomainName, AdDnsIps and AdJoinSecretArn below
+      (the SelfManagedActiveDirectoryConfiguration of the FSx API, which also serves
+      AWS Managed Microsoft AD). Leave those empty to skip the join.
+  AdDomainName:
+    Type: String
+    Default: ''
+    Description: Fully qualified domain name to join svm-prod to (for example corp.example.com). Empty skips the join.
+  AdDnsIps:
+    Type: CommaDelimitedList
+    Default: ''
+    Description: Up to three DNS server or domain controller IP addresses of the directory.
+  AdJoinSecretArn:
+    Type: String
+    Default: ''
+    Description: >
+      Secrets Manager secret ARN with CUSTOMER_MANAGED_ACTIVE_DIRECTORY_USERNAME and
+      CUSTOMER_MANAGED_ACTIVE_DIRECTORY_PASSWORD for the domain join service account.
+  AdOrganizationalUnit:
+    Type: String
+    Default: ''
+    Description: >
+      Distinguished name of the OU for the SVM computer object. For AWS Managed Microsoft AD
+      use OU=Computers,OU=<short name>,DC=...; empty uses the directory default.
 
   ProductionVolumeSize:
     Type: Number
@@ -166,7 +188,11 @@ Parameters:
 # Conditions
 # -------------------------------------------------------------------
 Conditions:
-  HasActiveDirectory: !Not [!Equals [!Ref ActiveDirectoryId, '']]
+  HasActiveDirectory: !And
+    - !Not [!Equals [!Ref AdDomainName, '']]
+    - !Not [!Equals [!Ref AdJoinSecretArn, '']]
+    - !Not [!Equals [!Join ['', !Ref AdDnsIps], '']]
+  HasAdOrganizationalUnit: !Not [!Equals [!Ref AdOrganizationalUnit, '']]
   CreateNewFileSystem: !Equals [!Ref UseExistingFileSystem, 'false']
   CreateNewSvm: !Or
     - !Condition CreateNewFileSystem
@@ -295,7 +321,14 @@ Resources:
         - HasActiveDirectory
         - NetBiosName: !Sub 'FSXPROD${Environment}'
           SelfManagedActiveDirectoryConfiguration:
-            DomainName: !Ref 'AWS::NoValue'
+            DomainName: !Ref AdDomainName
+            DnsIps: !Ref AdDnsIps
+            DomainJoinServiceAccountSecret: !Ref AdJoinSecretArn
+            FileSystemAdministratorsGroup: Domain Admins
+            OrganizationalUnitDistinguishedName: !If
+              - HasAdOrganizationalUnit
+              - !Ref AdOrganizationalUnit
+              - !Ref 'AWS::NoValue'
         - !Ref 'AWS::NoValue'
       Tags:
         - Key: Name

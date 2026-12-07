@@ -438,3 +438,17 @@ class TestBringYourOwnFsx:
         """Must output ExistingVolumeId for downstream stacks."""
         outputs = template.get("Outputs", {})
         assert "ExistingVolumeIdOutput" in outputs
+
+
+def test_svm_ad_join_names_a_domain_and_dns() -> None:
+    """The SVM's AD block must carry the domain, DNS servers and join secret (all required or used by FSx)."""
+    template = load_yaml(TEMPLATES_DIR / "storage.yaml")
+    ad = template["Resources"]["SvmProduction"]["Properties"]["ActiveDirectoryConfiguration"]
+    # CfnLoader keeps a tag's value under the "" key (!If -> [condition, true, false], !Ref -> name).
+    condition, joined, _ = ad[""]
+    assert condition == "HasActiveDirectory"
+    cfg = joined["SelfManagedActiveDirectoryConfiguration"]
+    assert cfg["DomainName"] == {"": "AdDomainName"}
+    assert cfg["DnsIps"] == {"": "AdDnsIps"}
+    assert cfg["DomainJoinServiceAccountSecret"] == {"": "AdJoinSecretArn"}
+    assert cfg["FileSystemAdministratorsGroup"] == "Domain Admins"
