@@ -26,7 +26,7 @@
 | ONTAP の管理面 | 管理面の監査ログ（`security audit log` に当たる REST） | REST の変更（`PATCH`、Snapshot の作成）と CLI パススルーの `show`。欄は `user`、`location`、`state`、`application` など | REST の `GET` は記録なし（4<!-- p6:fm3-mgmt-audit-read-get-rest:n --> 回）。テスト用の管理アカウントの成功ログインは 8 回のうち 0 回 | `+09:00` つき、1 秒 | 変更と `show` と `GET` は測定 4 回、全回一致（条件つきで確認、2026-11-26）。ログインは仮説（EMS の増減が回により割れた） |
 | ONTAP の管理面 | EMS | イベントのログ。4 ラウンドのすべてでイベントが増え、ラウンドにより 4 種から 11 種 | どの操作がどのイベントを出したかの対応は、測っていない | `+09:00` つき、1 秒 | 測定 4 ラウンド。対応は測っていない |
 | ONTAP の管理面 | 管理面の監査ログの CloudWatch Logs への転送 | 時刻、ノード、接続元、ユーザー、メソッドと URL、要求の本文、状態。20 回のうち 20 回が到着（呼び出しの戻りから到着まで 3.0〜8.1 秒） | 測っていない | 到着までの秒は左の欄 | 仮説（1 回の実行、サーバー検証なしの構成。再現は未確認）。Observability の記録は検証中と明記している |
-| AWS の制御面 | CloudTrail の管理イベント | FSx API の呼び出し（タグの変更）。`eventTime`、`requestParameters`、`sourceIPAddress`、`userAgent`、`userIdentity` | ONTAP の REST で行った変更が現れるかは、対照を取っていない（測っていない。計画は「FSx API と ONTAP の REST による Snapshot 作成の対照測定計画」） | `eventTime` は 1 秒。呼び出しの中央との差は −0.33 から 0.69 秒 | 測定 4 回、全回一致（条件つきで確認）。時刻の差は 20 操作の 1 回の実行 |
+| AWS の制御面 | CloudTrail の管理イベント | FSx API の呼び出し（タグの変更）。`eventTime`、`requestParameters`、`sourceIPAddress`、`userAgent`、`userIdentity` | ONTAP の REST で作った Snapshot は現れなかった [E-063]（1 回、ONTAP 9.19.1P4、ap-northeast-1、2026-12-07。結果は「FSx API と ONTAP の REST による Snapshot 作成の対照測定の結果」）。タグ以外の REST の変更は測っていない | `eventTime` は 1 秒。呼び出しの中央との差は −0.33 から 0.69 秒 | 測定 4 回、全回一致（条件つきで確認）。時刻の差は 20 操作の 1 回の実行 |
 ### 「誰が」を答える源の分担
 - NFS: ONTAP のファイルアクセス監査が、UID と接続元 IP を答える。UID から人への対応は、サービス提供者の ID 基盤で決める。
 - SMB: ONTAP のファイルアクセス監査が、ユーザー名と接続元を答える。ただし、オブジェクトごとに最初の読み取りと書き込みだけである [E-019]。
@@ -41,13 +41,26 @@
 | CLI パススルーの `show` | 管理面の監査ログ | `user` の欄 | 4 回とも記録あり。他のコマンドは測っていない |
 | ONTAP の REST の `GET` | 管理面の監査ログに記録なし（4 回） | なし | 参照の記録そのもの |
 | 管理ログイン | 管理面の監査ログ（失敗は 3 回のうち 3 回）、EMS | 失敗のログインの `user` | 成功のログインは 8 回のうち 0 回。EMS との対応は仮説 |
-| FSx API の変更（タグ） | CloudTrail の管理イベント | `userIdentity`、`sourceIPAddress` | ONTAP の REST の変更との対応は測っていない（計画は次の小節） |
-### FSx API と ONTAP の REST による Snapshot 作成の対照測定計画
-この計画は未実行で、ここに結果はない。上の 2 つの「測っていない」を、対照を取って埋めるための手順である。
-1. 使い捨てのボリュームで、Amazon FSx API（`CreateSnapshot`）による Snapshot と、ONTAP の REST（`POST /api/storage/volumes/{volume.uuid}/snapshots`）による Snapshot を 1 つずつ作る。Snapshot の名前は別にし、ロックは付けない。各呼び出しの時刻を記録する。
-2. 各呼び出しの前後の時間幅で CloudTrail の管理イベントを検索（`lookup-events`）し、2 つの呼び出しのどちらが現れるか、現れる場合の `userIdentity`、`sourceIPAddress`、`requestParameters` を記録する。
-3. 同じ時間幅の ONTAP の管理の監査ログを読み、2 つの呼び出しのどちらが現れるか、現れる場合の `user` と `location` を記録する。
-4. 結果を 2 × 2 の表（呼び出しの経路 × 記録の源）に書く。検索の出力から読めたセルだけを測定値とし、検索を実行していないセルは「測っていない」のままにする。
+| FSx API の変更（タグ） | CloudTrail の管理イベント | `userIdentity`、`sourceIPAddress` | ONTAP の REST の Snapshot 作成は現れなかった [E-063]（1 回。次の小節） |
+### FSx API と ONTAP の REST による Snapshot 作成の対照測定の結果
+ロックなしの Snapshot を、Amazon FSx API の `CreateSnapshot` と、ONTAP の REST の `POST /api/storage/volumes/{volume.uuid}/snapshots` で 1 つずつ作り、CloudTrail の管理イベントと ONTAP の管理面の監査ログを読んだ。条件は次のとおり。各経路 1 回（n=1）で、再現は未確認。
+
+- ONTAP 9.19.1P4、ap-northeast-1、2026-12-07（UTC）、SINGLE_AZ_1 の検証用ファイルシステム 1 台。
+- 使い捨ての 1 GiB のボリュームに、ロックも期限も付けない Snapshot を 2 つ作り、測定のあとにボリュームごと削除した。
+- REST の呼び出しは `fsxadmin`（SSM のポートフォワード経由）、FSx API の呼び出しは IAM Identity Center（SSO）のロール。
+- CloudTrail は `lookup-events` で、イベント名、リソース名、`fsx.amazonaws.com` の時間幅（呼び出しの約 6 分前から約 23 分後まで）を引いた。監査ログは `GET /api/security/audit/messages` で時間幅を指定して読んだ。
+
+| 呼び出しの経路 | CloudTrail の管理イベント | ONTAP の管理面の監査ログ |
+|---|---|---|
+| FSx API の `CreateSnapshot`（16:21:16Z） | 記録あり。`eventName` は `CreateSnapshot`、`eventSource` は `fsx.amazonaws.com`、`userIdentity.type` は `AssumedRole`（ロールの引き受け）、`sourceIPAddress` は公開 IP アドレス、`managementEvent` は true、`readOnly` は false。`requestParameters` は `clientRequestToken` と `volumeId` だけで、Snapshot の名前は入らない。Snapshot の ID は `responseElements` にある | 記録あり。FSx のサービスが ONTAP の REST を呼んだ形で、`application` は `http`、`user` は `FSx-resource-management`、`role` は `fsxadmin`、`location` は公開 IP アドレス。`input` は `POST /api/storage/volumes/<uuid>/snapshots` と、`comment` に FSx の Snapshot の ID を持つ本文。続けて `PATCH`（`comment`）も記録された。`state` は `pending` と `success` の 2 行 |
+| ONTAP の REST の `POST`（16:21:29Z、HTTP 202） | 記録なし [E-063]。呼び出しの約 23 分後までの `fsx.amazonaws.com` のイベントに、Snapshot の作成は FSx API の 1 件しかなかった。リソース名（ボリューム ID、Snapshot の名前）での検索も 0 件 | 記録あり。`application` は `http`、`user` は `fsxadmin`、`role` は `fsxadmin`、`location` はプライベートアドレス（ポートフォワード先の踏み台）。`input` は `POST /api/storage/volumes/<uuid>/snapshots : {"name":"u1e-rest-..."}`。`state` は `pending` と `success` の 2 行 |
+
+- CloudTrail では、FSx API の呼び出しの約 40 秒後は 0 件で、約 3 分 15 秒後の確認で 1 件になった。確認の間隔が約 2.5 分なので、配信の遅れは 40 秒から 196 秒の間としか言えない。
+- 監査ログの設定を読む `GET /api/security/audit` は `cli`、`http`、`ontapi` がいずれも `false` だった。それでも、REST の `POST` は記録された。この設定は参照（`GET`）の記録の切り替えで、変更の記録の条件ではない（この観測の範囲）。
+- FSx API で作った Snapshot は、ONTAP の REST で一覧に出た。REST で作った Snapshot は、呼び出しから 1 分以内の `aws fsx describe-snapshots` に出ず、約 24 分後の確認では FSx の Snapshot ID と名前つきで `AVAILABLE` になっていた。現れた時刻は測っていない。ONTAP 側で REST により削除したあとも、FSx 側の一覧には約 2 分残り、`aws fsx delete-snapshot` で消した。
+- ONTAP の REST で作った Snapshot の作成者は、CloudTrail では追えず [E-063]、管理面の監査ログの `user` と `location` で追う。FSx API の作成は、CloudTrail の `userIdentity` が呼び出した IAM の側を、監査ログの `FSx-resource-management` が ONTAP 側の実行者を答える。2 つの記録は、`eventTime`（1 秒）と監査ログの `timestamp`（`+09:00`、1 秒）の時刻で突き合わせる。
+- 測っていないことは、2 回目以降の再現、ロック付きの Snapshot、`fsxadmin` 以外のロール、2.5 分より細かい CloudTrail の配信時刻、証跡（trail）を経由した S3 上のログ。
+
 ### 経路の表に入らない穴
 - SMB は、オブジェクトごとに最初の読み取りと書き込みだけを監査する [E-019]。連続した読み取りの回数は、監査ログから数えられない。
 - 監査ログの保存先ボリュームが満杯になると、クライアントのアクセスが止まる（Hub の記録、ONTAP 9.18.1P3D1、2 回）。有効にする側の副作用で、次の節に書く。

@@ -1930,6 +1930,29 @@
         "docs/ontap-native/adversarial-configuration-probe.md"
       ],
       "note": "Enabling NVE on FSx for ONTAP was not tried. A trial with the AWS KMS key manager would need long-term IAM access keys under the documented ONTAP procedure."
+    },
+    {
+      "id": "E-063",
+      "claim": "A Snapshot created through the ONTAP REST API (POST /api/storage/volumes/{volume.uuid}/snapshots) on FSx for ONTAP did not appear in the AWS CloudTrail management events of fsx.amazonaws.com, while a Snapshot created through the Amazon FSx API CreateSnapshot did. Both were recorded in the ONTAP management audit log.",
+      "subject": "CloudTrail coverage of ONTAP REST changes on FSx for ONTAP, ONTAP 9.19.1P4",
+      "tier": "verified",
+      "premise": false,
+      "sources": [],
+      "observation": "2026-12-07, ap-northeast-1, ONTAP 9.19.1P4, one SINGLE_AZ_1 file system, one run per path. The FSx API call was visible in lookup-events within 196 seconds. The REST call produced no CloudTrail event in lookups by event name, by resource name, and by event source fsx.amazonaws.com over a window ending about 23 minutes after the call. The ONTAP audit log recorded both calls (application http; user fsxadmin for the REST call, FSx-resource-management for the FSx API call) even though the audit settings for cli, http and ontapi were false. Not reproduced; roles other than fsxadmin and delivery beyond 23 minutes were not tested.",
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "An ONTAP REST call is not an AWS API call, so a CloudTrail record is not expected; the observation only fixes where each path leaves its record."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "appears_in": [
+        "docs/ja/forensics-evidence-guide.md",
+        "docs/en/forensics-evidence-guide.md",
+        "docs/ja/forensics-measurement-results.md",
+        "docs/en/forensics-measurement-results.md"
+      ],
+      "note": "The design consequence: for ONTAP REST changes use the management audit log; do not rely on CloudTrail to show who created a Snapshot through ONTAP REST."
     }
   ]
 }
