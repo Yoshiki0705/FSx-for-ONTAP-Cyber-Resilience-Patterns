@@ -429,6 +429,8 @@ aws fsx describe-file-systems --file-system-ids <file-system-id> \
 
 ### Step 3: Store fsxadmin Credentials
 
+Name the secret `<ProjectName>-fsxadmin`. The secret that the quarantine Lambda reads is fixed to `${ProjectName}-fsxadmin-*` in `templates/event-driven.yaml`. If you change `ProjectName` from the default `fsxn-cyber-resilience`, change the secret name to match.
+
 ```bash
 aws secretsmanager create-secret \
   --name "fsxn-cyber-resilience-fsxadmin" \
@@ -590,6 +592,8 @@ aws secretsmanager delete-secret \
   --secret-id fsxn-cyber-resilience-fsxadmin \
   --force-delete-without-recovery
 ```
+
+Deleting without a recovery window is the cleanup step for a verification environment. For a production secret, pass `--recovery-window-in-days` (7 to 30).
 
 > **Note**: FSx for ONTAP deletion takes ~30 minutes. The storage stack will remain in
 > `DELETE_IN_PROGRESS` until the file system is fully removed. A final backup is created

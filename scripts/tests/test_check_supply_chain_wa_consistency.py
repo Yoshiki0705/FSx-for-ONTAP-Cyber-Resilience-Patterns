@@ -99,11 +99,11 @@ def test_the_english_best_practice_table_with_one_row_removed_fails(checks: Path
     root = _real_copy(tmp_path)
     path = root / MAPPING_EN
     rows = path.read_text(encoding="utf-8").split("\n")
-    index = next(i for i, row in enumerate(rows) if row.startswith("| PDCA Act | [OPS11-BP02"))
+    index = next(i for i, row in enumerate(rows) if row.startswith("| PDCA Act | [OPS07-BP01"))
     del rows[index]
     path.write_text("\n".join(rows), encoding="utf-8")
     code, out = _run(checks, "--root", str(root))
-    assert code == 1 and ": language_mismatch:" in out and "OPS11-BP02" in out
+    assert code == 1 and ": language_mismatch:" in out and "OPS07-BP01" in out
 
 
 def test_a_category_id_is_known_through_its_subcategories(checks: Path) -> None:

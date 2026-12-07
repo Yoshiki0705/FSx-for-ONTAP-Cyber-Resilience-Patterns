@@ -429,6 +429,8 @@ aws fsx describe-file-systems --file-system-ids <file-system-id> \
 
 ### Step 3: fsxadmin 認証情報の格納
 
+シークレットの名前は `<ProjectName>-fsxadmin` にする。隔離の Lambda が読むシークレットは、`templates/event-driven.yaml` で `${ProjectName}-fsxadmin-*` に固定されている。`ProjectName` を既定の `fsxn-cyber-resilience` から変えたときは、シークレットの名前も合わせる。
+
 ```bash
 aws secretsmanager create-secret \
   --name "fsxn-cyber-resilience-fsxadmin" \
@@ -588,6 +590,7 @@ aws secretsmanager delete-secret \
   --secret-id fsxn-cyber-resilience-fsxadmin \
   --force-delete-without-recovery
 ```
+復旧期間なしの即時削除は、検証環境の後始末の手順である。本番のシークレットには `--recovery-window-in-days`（7〜30）を指定する。
 
 > **注意**: FSx for ONTAP の削除には約 30 分かかる。storage スタックはファイルシステムが
 > 完全に削除されるまで `DELETE_IN_PROGRESS` のままとなる。`SkipFinalBackup=true` を
