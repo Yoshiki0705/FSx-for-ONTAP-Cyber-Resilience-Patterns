@@ -28,6 +28,24 @@
       "groupName": "python-dependencies"
     },
     {
+      "description": "Hold boto3, botocore, s3transfer and pytest at the versions checkov 3.4.14 accepts: checkov pins boto3==1.35.49 (so botocore<1.36) and requires packaging<24, while pytest 9.2.0 requires packaging>=24. Remove this rule when a checkov release relaxes those pins. Applies to pip_requirements only; the vulnerabilityAlerts setting above is not changed",
+      "matchManagers": ["pip_requirements"],
+      "matchPackageNames": ["boto3", "botocore"],
+      "allowedVersions": "<1.36"
+    },
+    {
+      "description": "Hold s3transfer below 0.11, the range boto3 1.35.49 accepts; remove together with the boto3 hold above when checkov relaxes its pins",
+      "matchManagers": ["pip_requirements"],
+      "matchPackageNames": ["s3transfer"],
+      "allowedVersions": "<0.11"
+    },
+    {
+      "description": "Hold pytest below 9.1: pytest 9.2.0 requires packaging>=24 and checkov 3.4.14 requires packaging<24; remove when a checkov release relaxes the packaging pin",
+      "matchManagers": ["pip_requirements"],
+      "matchPackageNames": ["pytest"],
+      "allowedVersions": "<9.1"
+    },
+    {
       "description": "Require manual approval via the dependency dashboard for major version bumps",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
