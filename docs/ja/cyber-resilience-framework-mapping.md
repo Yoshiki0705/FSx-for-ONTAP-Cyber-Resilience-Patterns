@@ -96,6 +96,19 @@ AWS アカウントや ONTAP 管理者の認証情報が侵害されると、同
 
 FSx for ONTAP の制御が作用するのは、ファイル・オブジェクト・ブロックへのアクセス（SMB / NFS / S3 Access Points / iSCSI / NVMe/TCP）と管理操作の層である。アプリや DB が受け付けたクエリ・API 呼び出しの正しさはアプリ層で判定され、ストレージ層からは観測できない [E-013]。DB を iSCSI / NVMe の LUN に置いた場合、ONTAP に見えるのはブロックになる（推論）。ストレージ層が担えるのは、ファイルストアとしてのアクセス制御と監査、改ざん・削除・暗号化からの復旧点、管理面の侵害に備えた隔離コピーの 3 つである。範囲外の参照先として [AWS WAF](https://docs.aws.amazon.com/waf/latest/developerguide/) と [Amazon Inspector](https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html) を挙げる。
 
+### AWS Continuum for threats（限定プレビュー）との関係
+
+AWS は 2026-12 に AWS Continuum for threats を限定プレビューとして発表した（[発表](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-continuum-for-threats-gated-preview/)）。発表によると、Amazon GuardDuty、AWS CloudTrail、AWS Config のシグナルと利用者が与える補足情報を相関させ、絞り込んだ脅威を調査し、推奨する対応を報告する。対応の種類ごとに learn モード（人が 1 件ずつ承認する）で始まり、種類ごとに enforce モードへ移せる。限定プレビューで発表が挙げる対応は、IAM 認証情報の隔離と Amazon EC2 インスタンスの隔離の 2 つである。提供は米国東部（バージニア北部）、米国西部（オレゴン）、欧州（フランクフルト）。このリポジトリでは使っておらず、測ってもいない。
+
+| 項目 | イベント駆動の対応層（このリポジトリ） | AWS Continuum for threats（限定プレビュー） |
+|---|---|---|
+| シグナル | FPolicy のイベント（NFS / SMB）、ARP の検知 | GuardDuty、CloudTrail、AWS Config、利用者が与える補足情報 |
+| 挙げられている対応 | SMB の name-mapping 拒否、NFS のエクスポートポリシー拒否、NACL 拒否。Step Functions の承認ワークフロー | IAM 認証情報の隔離、EC2 インスタンスの隔離 |
+| 承認の方式 | Step Functions のワークフローの承認ステップ | learn モードで 1 件ずつ承認。enforce モードは対応の種類ごと |
+| 制約 | FPolicy は NFS / SMB のみ。拒否は SVM 全体に及ぶ | アクセス申請が要る限定プレビュー。リージョンは 3 つ |
+
+重なるのは、盗まれた IAM 認証情報のような AWS 側のイベントに対する RS.AN（分析）と RS.MI（緩和）である。違いは対応が作用する先で、発表が挙げる対応は IAM 認証情報と EC2 インスタンスへのものであり、このリポジトリのストレージ側の対応（SVM のプロトコルアクセスの停止、Snapshot の取得）は上記の対応層が行う。選び方: シグナルが FPolicy や ARP から来て、対応が SVM に対するものなら、イベント駆動の対応層を使う。AWS 側のシグナルと、発表が挙げる対応には、アクセスが許可されたら Continuum for threats を使う。両方を動かすなら、IAM 側とストレージ側の対応は、それぞれの仕組みで承認する。
+
 ## NIST SP 800-61r3 インシデントハンドリングライフサイクル
 
 本プロジェクトを SP 800-61 のインシデントハンドリングフェーズにマッピングします。
