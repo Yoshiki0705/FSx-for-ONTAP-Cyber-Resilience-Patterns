@@ -1,10 +1,10 @@
 # 復旧の所要時間は、1 台の検証用ファイルシステムでは、データ量よりも経路とファイルの形によって、数秒から千秒を超える値まで変わった
 
-> **概要**: Amazon FSx for NetApp ONTAP の復旧に関わる 6 種の操作（M1 から M6）の所要時間を、東京リージョンの検証用ファイルシステム 1 台で測った結果をまとめる。どの値も特定の環境での sample run で、本番の見積りではない。本番の見積りは外挿の仮説として別の節に分けた。目標値（RTO と RPO）の決め方は[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)にあり、この文書は、そのガイドが入力に使う実測値だけを置く。 1 つのファイルシステム、同一構成の反復で測った sample run である。本番の見積りではなく、他の構成の値でもない。
+> **概要**: Amazon FSx for NetApp ONTAP の復旧に関わる 6 種の操作（M1 から M6）の所要時間を、東京リージョンの検証用ファイルシステム 1 台で測った結果をまとめる。どの値も、1 台のファイルシステムで同一構成を反復して測った 1 回分の測定（sample run）で、本番の見積りでも、他の構成の値でもない。本番の見積りは外挿の仮説として別の節に分けた。目標値（RTO と RPO）の決め方は[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)にあり、この文書は、そのガイドが入力に使う実測値だけを置く。
 
 ## 結論（測ったことと測らなかったこと）
 
-測ったのは、次の 6 種である。1 台のファイルシステム（第 1 世代、SINGLE_AZ_1、スループット容量 128 MBps）で、1 GiB、10 GiB、50 GiB のデータについて、1 つの条件を同じ構成で直列に 4 回ずつ測った（例外は各表の試行数に書いた）。
+測ったのは、次の 6 種である。1 台のファイルシステム（第 1 世代、SINGLE_AZ_1、スループット容量 128 MBps）で、1 GiB、10 GiB、50 GiB のデータについて、1 つの条件を同じ構成で直列に 4 回ずつ測った（例外は各表の試行数に書いた）。M3 の続きとして、論理エアギャップボールトの経路（バックアップ、コピー、復元）も別に測った。
 
 - M1: ONTAP の Snapshot からの復元（ボリューム単位、ファイル単位）と、`.snapshot` からのコピー、FlexClone の作成
 - M2: FSx for ONTAP のバックアップの作成と、バックアップからのボリュームの復元
@@ -16,7 +16,8 @@
 主な観測は次のとおりである。いずれも、環境と回数は後の節の表に書いた。
 
 - ONTAP の Snapshot からボリュームを戻す時間は、大きなファイルでは 1 GiB で中央値 2.0<!-- p5:m1-volume-snapshot-restore-1gib-large-file-rest-patch:median --> 秒、10 GiB で 2.5<!-- p5:m1-volume-snapshot-restore-10gib-large-file-rest-patch:median --> 秒、50 GiB で 7.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:median --> 秒だった。同じ 10 GiB でも、小さなファイル（81920 個）では中央値 168.5<!-- p5:m1-volume-snapshot-restore-10gib-small-file-rest-patch:median --> 秒だった。
-  同じ 10 GiB で比べると、ファイルが小さい形のほうが、復元で約 70 倍（中央値 168.5 秒と 2.5 秒）、クローン作成で約 80 倍（193.0 秒と 2.5 秒）長かった（1 回目の測定、ONTAP 9.18.1P6、各 4 回。値は M1 の表と同じ）。理由は確かめていない。
+  同じ 10 GiB で比べると、ファイルが小さい形のほうが、復元で約 67 倍（中央値 168.5 秒と 2.5 秒）、クローン作成で約 77 倍（193.0 秒と 2.5 秒）長かった（1 回目の測定、ONTAP 9.18.1P6、各 4 回。値は M1 の表と同じ）。理由は確かめていない。
+
 - FSx for ONTAP のバックアップからの復元は、大きなファイルで 1 GiB が中央値 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> 秒、10 GiB が 368.35<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:median --> 秒、50 GiB が 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> 秒だった。10 GiB の小さなファイルは 1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> 秒だった。
 - AWS Backup のリストア試験で、復元ジョブ自体にかかった時間は、1 GiB が中央値 496.1<!-- p5:m3-restore-testing-1gib-large-file-aws-backup:median --> 秒、10 GiB が 496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> 秒、50 GiB が 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> 秒だった。予定時刻からジョブが作られるまでの待ちは、中央値で 808.9<!-- p5:m3-restore-testing-1gib-large-file-aws-backup@start_wait_seconds:median --> から 1984.65<!-- p5:m3-restore-testing-50gib-large-file-aws-backup@start_wait_seconds:median --> 秒の幅があった。
 - 固定した版から計算資源を作り直し、同じボリュームを再接続して読めるまでの時間は、データ量 1 GiB、10 GiB、50 GiB のどれでも中央値 198.1<!-- p5:m4-reattach-1gib-large-file-cloudformation:median --> から 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> 秒だった。
@@ -85,7 +86,7 @@ ONTAP は、2026-11-20 の未明（日本時間）に 9.18.1P6 から 9.19.1P4 �
 
 ## 先行記録との関係
 
-この文書は、先行記録がすでに測った条件を再測定せず、測っていない条件だけを足している。先行記録には参考文献の番号を付けた。リポジトリは、Hub（[FSx-for-ONTAP-Adoption-Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook)）、S3 Access Points のサーバーレスパターン（[FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns)）、Observability（[FSx-for-ONTAP-Observability-integrations](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations)）、Container Datastore（[FSx-for-ONTAP-Container-Datastore-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-Container-Datastore-Patterns)）、RAG（[FSx-for-ONTAP-Agentic-Access-Aware-RAG](https://github.com/Yoshiki0705/FSx-for-ONTAP-Agentic-Access-Aware-RAG)）、lakehouse（[fsxn-lakehouse-integrations](https://github.com/Yoshiki0705/fsxn-lakehouse-integrations)）である。
+この文書は、先行記録がすでに測った条件を再測定せず、測っていない条件だけを足している。先行記録には参考文献の番号を付けた。リポジトリは、Hub（[FSx-for-ONTAP-Adoption-Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook)）、S3 Access Points のサーバーレスパターン（[FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns)）、Observability（[FSx-for-ONTAP-Observability-integrations](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations)）、Container Datastore（[FSx-for-ONTAP-Container-Datastore-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-Container-Datastore-Patterns)）、RAG（[FSx-for-ONTAP-Agentic-Access-Aware-RAG](https://github.com/Yoshiki0705/FSx-for-ONTAP-Agentic-Access-Aware-RAG)）、lakehouse（[FSx-for-ONTAP-Lakehouse-Integrations](https://github.com/Yoshiki0705/FSx-for-ONTAP-Lakehouse-Integrations)）である。
 
 | 測定 | 先行記録（場所、日付、環境、回数） | 先行記録が示していること | この文書が足した条件 |
 |---|---|---|---|
@@ -98,7 +99,8 @@ ONTAP は、2026-11-20 の未明（日本時間）に 9.18.1P6 から 9.19.1P4 �
 | 共有ボールトと論理エアギャップボールト | S3 Access Points のサーバーレスパターンの共有ボールトのラボ V1 から V7 [14]（2026-10-12、2 アカウント、各 1 回） | 共有の可視性、取り消しの反映 | 再測定しない。V6 と V7 は 1 回の行で、記録の status 行は現在のポータルについて記録していないと書く |
 | Multi-AZ のフェイルオーバー | Hub のブロックストレージのノート [21]（2026-09-05、第 2 世代 MULTI_AZ_2、ONTAP 9.18.1P5、設定変更で誘発、1 回） | フェイルオーバーの実測が 1 回あること | 引用のみ。検証用ファイルシステムは SINGLE_AZ_1 のため測れない |
 
-S3-Burst-on-ONTAP-Files の[性能テストの手引き](https://github.com/Yoshiki0705/S3-Burst-on-ONTAP-Files/blob/main/docs/ja/reference/performance-testing-guide.md)は、踏んだ項目として、280 GiB のデータ（メモリ上の 256 GB の層を 18% 超える量）でも読み出しの 98.5〜99.9% がディスクに行かなかったことを挙げる。クライアントの再マウントではストレージ側のメモリは空にならないので、M2 の復元直後の読み戻しの時間にはキャッシュの効果が入りうる（推論であり、この project では測っていない）。
+S3-Burst-on-ONTAP-Files の[性能テストの手引き](https://github.com/Yoshiki0705/S3-Burst-on-ONTAP-Files/blob/main/docs/ja/reference/performance-testing-guide.md)は、踏んだ項目として、280 GiB のデータ（メモリ上の 256 GB の層を 18% 超える量）でも読み出しの 98.5〜99.9% がディスクに行かなかったことを挙げる。クライアントの再マウントではストレージ側のメモリは空にならないので、M2 の復元直後の読み戻しの時間にはキャッシュの効果が入りうる（推論であり、このプロジェクトでは測っていない）。
+
 ## M1 から M6 の結果
 
 各節は、表の直前に条件（データ量、ファイルの形、回数、単位）を 1 行で書く。「根拠」の列の意味は[根拠の表記](#根拠の表記)にある。
@@ -293,9 +295,9 @@ AWS Backup Audit Manager の統制「Restore time for resources meet target」�
 
 | 条件 | 反復 | 結果 | 根拠 |
 |---|---|---|---|
-| AWS マネージドキーで暗号化したファイルシステムのバックアップのコピー | 2 回目と 3 回目（集計の n は 2） | 2 回ともコピーが拒否された [E-009] | 仮説（3 回に満たない） |
+| AWS マネージドキーで暗号化したファイルシステムのバックアップのコピー | 2 回目と 3 回目（集計の n は 2） | 2 回ともコピーが拒否された [E-009] | 2 回だけ測った、再現は未確認 |
 
-1 回目の反復も同じ形だったと記録の注記にあるが、その記録は集計に入っていないので、この表に数えていない。AWS Backup の文書は、完全な管理の対象でないリソースで AWS マネージドキーのバックアップは、このボールトへコピーできないと書く [E-009]。この観測は、その記述と合っている。
+1 回目の反復も同じ形だったと記録の注記にあるが、その記録は集計に入っていないので、この表に数えていない。AWS Backup の文書は、完全な管理の対象でないリソースのうち、AWS マネージドキーで暗号化したバックアップは、このボールトへコピーできないと書く [E-009]。この観測は、その記述と合っている。
 
 ### M4: クリーンな作り直し
 
@@ -370,7 +372,7 @@ M5 の最初の実行である。同一 SVM（関係を 1 つの SVM の中で�
 | 別のファイルシステム | 11.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_min_seconds:min --> | 173.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch:median --> | 293.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_p95_seconds:max --> | 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> | 1<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch:n --> 回だけ測った、再現は未確認 |
 | 同一 SVM（2 回目） | 6.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_min_seconds:min --> | 127.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2:median --> | 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_p95_seconds:max --> | 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> | 1<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2:n --> 回だけ測った、再現は未確認 |
 
-どちらも最大は、5 分（300 秒）の更新間隔の内側に収まった。同一 SVM の窓は、取得中に ONTAP の認証が止まった時間があり、24 時間のうち約 3.9 時間の値が欠けている。この窓の「サンプルが 95% 以上」という確認は、試行の数を数えていたため、欠けを検出できなかった（コードは直した）。1 回の窓で、時間の経過による変化は見ていない。
+どちらも最大は、5 分（300 秒）の更新間隔の内側に収まった。同一 SVM の窓は、取得中に ONTAP の認証が止まった時間があり、24 時間のうち約 3.9 時間の値が欠けている。この窓の「サンプルが 95% 以上」という確認は、試行の数を数えていたため、欠けを検出できなかった（測定スクリプトは、取得できた時間で数えるように直した）。1 回の窓で、時間の経過による変化は見ていない。
 
 別のファイルシステム間の SnapMirror は、1 回目に 1 GiB と 10 GiB を各 4 回測り、8 回とも初期化と更新が成功した。値は、下の「別のファイルシステムの宛先」の表にある。
 
@@ -378,7 +380,7 @@ M5 の最初の実行である。同一 SVM（関係を 1 つの SVM の中で�
 
 #### 2 回目の実行
 
-2 回目は、1 回目と同じ構成の再測定である。測定日は 2026-12-04 から 12-06（UTC）、ONTAP は 9.19.1P4、検証用ファイルシステムは 1 回目と同じもの（第 1 世代、SINGLE_AZ_1、128 MBps）で、時計の誤差は 1 回目と同じ約 2 秒である。別のファイルシステムの宛先には、この測定のために作った別の第 1 世代 SINGLE_AZ_1 のファイルシステムを使った。100 GiB は 2 回目で加えたデータ量である。切り戻しの連鎖は、どの腕でも各反復に 1 回行った。連鎖の途中で止めた組は、別の名前の追加の反復として取り直した。群に入れたのは、最後まで終わった組だけである。各群は 4 回（別のファイルシステムの 1 GiB だけ 5 回）で、1 回目の群とは混ぜず、別の ID で集計した。
+2 回目は、1 回目と同じ構成の再測定である。測定日は 2026-12-04 から 12-06（UTC）、ONTAP は 9.19.1P4、検証用ファイルシステムは 1 回目と同じもの（第 1 世代、SINGLE_AZ_1、128 MBps）で、時計の誤差は 1 回目と同じ約 2 秒である。別のファイルシステムの宛先には、この測定のために作った別の第 1 世代 SINGLE_AZ_1 のファイルシステムを使った。100 GiB は 2 回目で加えたデータ量である。切り戻しの連鎖は、どの群（データ量と関係の組み合わせ）でも各反復に 1 回行った。連鎖の途中で止めた組は、別の名前の追加の反復として取り直した。群に入れたのは、最後まで終わった組だけである。各群は 4 回（別のファイルシステムの 1 GiB だけ 5 回）で、1 回目の群とは混ぜず、別の ID で集計した。
 
 次の表は、2 回目の初期化（`initialize_seconds`）である。
 
@@ -405,7 +407,7 @@ M5 の最初の実行である。同一 SVM（関係を 1 つの SVM の中で�
 | 10 GiB 別のファイルシステム | 14.8<!-- p5:m5-cross-fs-10gib-large-file-rest-patch-run2@update_seconds:min --> | 23.65<!-- p5:m5-cross-fs-10gib-large-file-rest-patch-run2@update_seconds:median --> | 26.5<!-- p5:m5-cross-fs-10gib-large-file-rest-patch-run2@update_seconds:max --> | 4<!-- p5:m5-cross-fs-10gib-large-file-rest-patch-run2@update_seconds:n --> |
 | 100 GiB 別のファイルシステム | 12.8<!-- p5:m5-cross-fs-100gib-large-file-rest-patch-run2@update_seconds:min --> | 15.8<!-- p5:m5-cross-fs-100gib-large-file-rest-patch-run2@update_seconds:median --> | 16.8<!-- p5:m5-cross-fs-100gib-large-file-rest-patch-run2@update_seconds:max --> | 4<!-- p5:m5-cross-fs-100gib-large-file-rest-patch-run2@update_seconds:n --> |
 
-次の表は、2 回目の切り戻しの連鎖の各手順の中央値である。1 回目は 2 つの SVM の 1 GiB だけだったが、2 回目は 1 GiB と 10 GiB の 6 つの腕で行った。回数は、別のファイルシステムの 1 GiB が 5 回、他は 4 回である。ただし最後の行は回数が少なく、2 つの SVM の 1 GiB と別のファイルシステムの 1 GiB が 3 回、同一 SVM の 1 GiB が 4 回である。最後の行の「値なし」は、その群の集計にこの値がないことを指す。100 GiB の群には、切り戻しの値が集計にない。最小と最大は集計ファイルにある。
+次の表は、2 回目の切り戻しの連鎖の各手順の中央値である。1 回目は 2 つの SVM の 1 GiB だけだったが、2 回目は 1 GiB と 10 GiB の 6 つの群で行った。回数は、別のファイルシステムの 1 GiB が 5 回、他は 4 回である。break から FSx API が宛先を RW と返すまでの行だけは回数が少なく、2 つの SVM の 1 GiB と別のファイルシステムの 1 GiB が各 3 回、同一 SVM の 1 GiB が 4 回である。最後の行の「値なし」は、その群の集計にこの値がないことを指す。100 GiB の群には、切り戻しの値が集計にない。最小と最大は集計ファイルにある。
 
 | 手順（中央値、秒） | 1 GiB 同一 SVM | 10 GiB 同一 SVM | 1 GiB 2 つの SVM | 10 GiB 2 つの SVM | 1 GiB 別のファイルシステム | 10 GiB 別のファイルシステム |
 |---|---|---|---|---|---|---|
@@ -459,7 +461,7 @@ CloudWatch Logs に残る AWS Backup のイベントのログ（保持 7 日）�
 
 ## ばらつきと差の読み方
 
-差があると言うには、まず、同じ構成を繰り返したときのばらつきを見る。次の表は、比較の基準として同じ構成を繰り返した群である。各群の範囲は、次に書く比較で「差」と呼べる最小の大きさの目安になる。
+差があると言うには、まず、同じ構成を繰り返したときのばらつきを見る。次の表は、比較の基準として同じ構成を繰り返した群である。各群の範囲は、次に書く比較で「差」と呼べる最小の大きさの基準になる。
 
 | 群 | 条件 | 成功 | 最小（秒） | 中央値（秒） | 最大（秒） |
 |---|---|---|---|---|---|
@@ -499,10 +501,10 @@ CloudWatch Logs に残る AWS Backup のイベントのログ（保持 7 日）�
 
 この節の値は、測った点の外への外挿で、仮説である。測った値ではない。入力は上の節の中央値で、式と仮定を各行に書いた。見積りは、1 台のファイルシステム、同じ構成（第 1 世代、SINGLE_AZ_1、128 MBps、東京リージョン）、同じ形のデータを前提にする。ばらつきは見積もっていない。
 
-| 見積り | 式 | 入力 | 仮定 | 結果（約） |
+| 見積り | 式 | 入力 | 仮定 | 結果（10 秒単位に丸めた値。再構築の行は 1 秒単位） |
 |---|---|---|---|---|
 | バックアップからの復元、大きなファイル 200 GiB | 50 GiB の中央値 + （50 GiB の中央値 − 10 GiB の中央値）÷ 40 × 150 | 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> 秒、368.35<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:median --> 秒 | 10 GiB から 50 GiB の傾きが 50 GiB を超えても続く。同じファイルシステム、同じ形のデータ | 1240 秒（約 21 分） |
-| バックアップからの復元、小さなファイル 100 GiB（819200 ファイル） | 1 GiB の中央値 + （10 GiB 小さなファイルの中央値 − 1 GiB の中央値）÷ 81920 × 819200 | 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> 秒、1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> 秒 | 固定の部分は 1 GiB の値で、超過分はファイル数に比例する。小さなファイルの点は 1 つだけで、根拠が弱い | 7100 秒（約 2.0 時間） |
+| バックアップからの復元、小さなファイル 100 GiB（819200 ファイル） | 1 GiB の中央値 + （10 GiB 小さなファイルの中央値 − 1 GiB の中央値）÷ 81920 × 819200 | 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> 秒、1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> 秒 | 固定の部分は 1 GiB の値で、超過分はファイル数に比例する。小さなファイルの点は 1 つだけで、根拠が弱い | 7050 秒（約 2.0 時間） |
 | クリーンな作り直し、大きなファイル 500 GiB | 50 GiB の中央値 | 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> 秒 | データ量に依存しない（1、10、50 GiB で範囲が重なった）。ファイル数が増えたときの簡易確認と、全確認は含めない | 199 秒 |
 | リストア試験の復元ジョブ、大きなファイル 200 GiB | 50 GiB の中央値 + （50 GiB の中央値 − 10 GiB の中央値）÷ 40 × 150 | 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> 秒、496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> 秒 | 10 GiB から 50 GiB の傾きが続く（1 GiB と 10 GiB は同じ値で、傾きの根拠は 2 点）。開始待ちと自動削除までは含めない | 2780 秒（約 46 分） |
 
@@ -516,7 +518,7 @@ CloudWatch Logs に残る AWS Backup のイベントのログ（保持 7 日）�
 
 | 項目 | 理由と状態 |
 |---|---|
-| SSD 容量の拡張を伴う条件 | 検証用ファイルシステムの容量の変更を、測定の承認の範囲に含めなかった。50 GiB を超えるデータ量は、この文書にない |
+| SSD 容量の拡張を伴う条件 | 検証用ファイルシステムの容量の変更を、測定の承認の範囲に含めなかった。M1 から M4 では 50 GiB を超えるデータ量を測っていない。100 GiB（M5 の 2 回目）と 120 GiB（論理エアギャップボールトの経路）は、それぞれの節の条件だけで成り立つ値である |
 | Multi-Admin Verification | `fsxadmin` で有効にしようとして拒否された（ONTAP 9.18.1P6、1 回の観測）[E-025]。復旧の承認フローとしては測っていない |
 | SnapLock とロックした Snapshot | ロックした Snapshot は期限まで消せないため、測定後に撤去できる前提と合わない。SnapLock ボリュームの作成は範囲外とした |
 | ロックを有効にしたボリュームでの FlexClone の作成とコピーバック | 上の行と同じ理由で測っていない。ロック付き Snapshot を使う構成では `volume snapshot restore` が失敗しうるので、この経路が基本の経路になるが、所要時間は不明である。使い捨てのファイルシステムで 1 回測るには、費用の承認が要る |

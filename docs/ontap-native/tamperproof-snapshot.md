@@ -2,7 +2,7 @@
 
 ## 概要 / Overview
 
-Tamperproof Snapshot（スナップショットロック）は、指定した Snapshot を保持期間中は
+Tamperproof Snapshot（Snapshot locking）は、指定した Snapshot を保持期間中は
 管理者を含む誰も削除できないようにする機能。ランサムウェアが管理者権限を奪取しても
 復旧ポイントを保護する。
 
@@ -14,20 +14,24 @@ an attacker gains admin credentials.
 
 - ONTAP 9.12.1 以降（CLI で設定する場合、クラスタの全ノード）
   ONTAP 9.12.1 or later on all nodes in the cluster when you configure it with the CLI.
+
 - SnapLock ライセンス（ONTAP One に含まれる）がインストールされ、コンプライアンスクロックが初期化されていること（documented、[snapshot-lock-concept.html](https://docs.netapp.com/us-en/ontap/snaplock/snapshot-lock-concept.html)）。FSx for ONTAP でのライセンスの手続きと課金の扱いは確認できていない
   The SnapLock license (included in ONTAP One) must be installed and the compliance clock initialized (documented, snapshot-lock-concept.html); how FSx for ONTAP handles the license and its billing is not established.
+
 - ボリュームレベルで設定
   Configured per volume.
-- Tamperproof Snapshot と FabricPool は同じボリュームで併用できない [E-016]。FSx for ONTAP の容量プールへの階層化を使うボリュームにも同じ制約がかかるかは確認できていない（推論）
-  Tamperproof snapshots and FabricPool cannot be enabled on the same volume [E-016]; whether the same applies to volumes that tier to the FSx for ONTAP capacity pool is an inference and unverified.
-- 手動で作成する Snapshot の保持期間（`-snaplock-expiry-time`）が効くのは、ボリュームで `snapshot-locking-enabled` が true のとき（documented、[volume-snapshot-create.html](https://docs.netapp.com/us-en/ontap-cli/volume-snapshot-create.html)）
+
+- Tamperproof Snapshot と FabricPool は同じボリュームで併用できない [E-016]。FSx for ONTAP の容量プールへの階層化を使うボリュームにも同じ制約がかかるかは、文書に書かれておらず、測っていない
+  Tamperproof snapshots and FabricPool cannot be enabled on the same volume [E-016]; whether the same restriction applies to volumes that tier to the FSx for ONTAP capacity pool is not documented, and I did not test it.
+
+- 手動で作成する Snapshot の保持期間（`-snaplock-expiry-time`）が適用されるのは、ボリュームで `snapshot-locking-enabled` が true のとき（documented、[volume-snapshot-create.html](https://docs.netapp.com/us-en/ontap-cli/volume-snapshot-create.html)）
   A retention period set on a manually created snapshot takes effect when `snapshot-locking-enabled` is true on the volume (documented, volume-snapshot-create.html).
 
 ## 設定手順
 
 ### Step 1: ボリュームでの snapshot locking の有効化
 
-保持期間はボリュームで snapshot locking を有効にしてから効くので、先にボリュームを設定する。
+保持期間はボリュームで snapshot locking を有効にしてから適用されるので、先にボリュームを設定する。
 Retention takes effect once snapshot locking is enabled on the volume, so configure the volume first.
 
 ```bash
@@ -120,8 +124,8 @@ This repository has not run the Amazon FSx API path (not measured). The command 
 
 ### CloudFormation の `AWS::FSx::Snapshot`
 
-リソースの文書に載るプロパティは `Name`（必須）、`VolumeId`（必須、変更すると置き換え）、`Tags` である。`OntapConfiguration`、`ExpiryTime`、`SnaplockExpiryTime` はプロパティの一覧にない（[AWS::FSx::Snapshot](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapshot.html)、読んだ時点）。このため、この文書は CloudFormation でロック付き Snapshot を作る例を載せない。SnapMirror 関係のリソースは `AWS::FSx::SnapmirrorRelationship` である（[リソースの文書](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapmirrorrelationship.html)）。
-The properties listed in the resource documentation are `Name` (required), `VolumeId` (required; a change replaces the resource) and `Tags`. `OntapConfiguration`, `ExpiryTime` and `SnaplockExpiryTime` are not in the property list ([AWS::FSx::Snapshot](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapshot.html), as read). For that reason this document shows no CloudFormation example of a locked snapshot. The SnapMirror relationship resource is `AWS::FSx::SnapmirrorRelationship` ([resource documentation](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapmirrorrelationship.html)).
+リソースの文書に載るプロパティは `Name`（必須）、`VolumeId`（必須、変更すると置き換え）、`Tags` である。`OntapConfiguration`、`ExpiryTime`、`SnaplockExpiryTime` はプロパティの一覧にない（[AWS::FSx::Snapshot](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapshot.html)、2026-12-08 に確認）。このため、この文書は CloudFormation でロック付き Snapshot を作る例を載せない。SnapMirror 関係のリソースは `AWS::FSx::SnapmirrorRelationship` である（[リソースの文書](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapmirrorrelationship.html)）。
+The properties listed in the resource documentation are `Name` (required), `VolumeId` (required; a change replaces the resource) and `Tags`. `OntapConfiguration`, `ExpiryTime` and `SnaplockExpiryTime` are not in the property list ([AWS::FSx::Snapshot](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapshot.html), checked 2026-12-08). For that reason this document shows no CloudFormation example of a locked snapshot. The SnapMirror relationship resource is `AWS::FSx::SnapmirrorRelationship` ([resource documentation](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapmirrorrelationship.html)).
 
 ### 経路の比較と選び方 / Comparing the paths and how to choose
 
@@ -130,19 +134,23 @@ The properties listed in the resource documentation are `Name` (required), `Volu
 | 認証 / Authentication | ONTAP の認証情報（`fsxadmin` など）と管理エンドポイントへの到達性 / ONTAP credentials (such as `fsxadmin`) and reachability to the management endpoint | IAM | IAM（スタックを操作するプリンシパル）/ IAM (the principal operating the stack) |
 | 記録 / Record | ONTAP の管理の監査ログ（[フォレンジック証跡ガイド](../ja/forensics-evidence-guide.md)）/ ONTAP management audit log ([forensics evidence guide](../en/forensics-evidence-guide.md)) | CloudTrail のイベント（AWS の文書に記述あり）/ CloudTrail events (stated in AWS documentation) | CloudTrail のイベント（AWS の文書に記述あり）/ CloudTrail events (stated in AWS documentation) |
 | ロック期限の項目 / Lock expiry field | `snaplock_expiry_time`、`-snaplock-expiry-time` | `OntapConfiguration.SnaplockExpiryTime` | プロパティの一覧に項目なし / no field in the property list |
-| このリポジトリでの実行 / Run in this repository | 上に手順を記載。この追記のために実行してはいない / steps documented above; not run for this addition | 測っていない / not measured | 測っていない / not measured |
+| このリポジトリでの実行 / Run in this repository | 上に手順を記載。この文書を書くときに実行していない / steps documented above; not run when this document was written | 測っていない / not measured | 測っていない / not measured |
 
 選び方は次のとおり。
 How to choose:
 
 - ONTAP の認証情報で運用し、ボリュームごとのポリシーも ONTAP 側で管理しているなら、CLI か REST が既存の手順に合う。管理エンドポイントへ到達できる場所から実行する。
   If you operate with ONTAP credentials and manage per-volume policy on the ONTAP side, the CLI or REST fits the existing procedure. Run it from a place that can reach the management endpoint.
+
 - 呼び出し元を IAM で認可し、CloudTrail に残したいなら、Amazon FSx API が合う。自動化のロールのように、IAM の権限だけで動く実行主体にも向く。
   If you want to authorize the caller with IAM and leave a CloudTrail record, the Amazon FSx API fits. It also suits an executor that works with IAM permissions alone, such as an automation role.
+
 - Snapshot をスタックの資源として宣言したいなら、CloudFormation が合う。ロック期限は、上のとおりプロパティの一覧にないので、ロックが要る場合は別の経路を併用する。
   If you want to declare snapshots as stack resources, CloudFormation fits. The lock expiry is not in the property list, so use another path when you need the lock.
+
 - どの経路でも、ロックは期限の前に外せない。経路を選ぶ前に、[不可逆な決定の確認先](#不可逆な決定の確認先--where-the-irreversible-decisions-are-discussed)を読む。
   On every path, a lock cannot be removed before its expiry. Read [where the irreversible decisions are discussed](#不可逆な決定の確認先--where-the-irreversible-decisions-are-discussed) before choosing.
+
 - 一方の経路で付けたロックが、もう一方の経路から同じ値で見えるかは、測っていない。経路を混ぜる前に、1 回の確認をする。
   Whether a lock set through one path shows the same value through the other path is not measured. Check once before you mix paths.
 
@@ -151,9 +159,9 @@ How to choose:
 次の表は例である。値を導いた、侵害から検知までの時間、容量、費用の入力は、このリポジトリにない。自組織の値は、表の後の「決め方」で決める。
 The table below is an example. This repository has no input (time from compromise to detection, capacity, cost) from which the values were derived. Set your own values with "How to choose" after the table.
 
-| Schedule | Count | Retention (Lock) | Purpose |
+| スケジュール / Schedule | 個数 / Count | 保持期間（ロック）/ Retention (Lock) | 目的 / Purpose |
 |----------|-------|------------------|---------|
-| Hourly | 24 | 72 hours | 短期復旧（ランサムウェア検知後の immediate recovery） |
+| Hourly | 24 | 72 hours | 短期復旧（ランサムウェアの検知後にすぐ戻す） |
 | Daily | 14 | 30 days | 中期復旧 |
 | Weekly | 4 | 90 days | 長期復旧 + コンプライアンス |
 
@@ -161,10 +169,13 @@ The table below is an example. This repository has no input (time from compromis
 
 - ロックの保持期間は、想定する侵害から検知までの最長の時間と、復旧点を選ぶ調査の時間を足した値より長くする。AWS Well-Architected Framework の REL09-BP05 は、保持期間を侵害から検知までの時間より長くすることを求める。
   Make the lock period longer than the longest time you expect between a compromise and its detection plus the time to investigate and choose a recovery point. REL09-BP05 of the AWS Well-Architected Framework asks for a retention period longer than the time from compromise to detection.
-- ロックの保持期間は、Snapshot の保持数（count）より優先される。期限が切れていない間は、count を超えても Snapshot は消えない（documented、snapshot-lock-concept.html）。したがって、残る Snapshot の数は、おおよそ「ロックの保持期間 ÷ 作成の間隔」になる。この表の Hourly は、count が 24 でもロックが 72 時間なので、最大で約 72 個が残る。Weekly は、count が 4 でもロックが 90 日なので、約 13 個が残る。
-  The lock period takes precedence over the keep count: an unexpired snapshot is not removed even when the count is exceeded (documented). The number of snapshots that remain is therefore about the lock period divided by the creation interval. With Hourly in this table the count is 24 but the lock is 72 hours, so up to about 72 snapshots remain; Weekly has a count of 4 but a 90-day lock, so about 13 remain.
-- 容量は、「ボリュームの変更量 × ロックの保持期間」を目安に見積もる。決める前に、ボリュームあたりの Snapshot の数の上限（Hub のノートが引く）までの距離と、Snapshot の使用容量を確かめる。この見積りの式は、このリポジトリでは測っていない。
-  Estimate capacity as the volume's change volume times the lock period. Before you decide, check the distance to the per-volume snapshot limit (cited in the Hub note) and the capacity the snapshots use. This repository has not measured this formula.
+
+- ロックの保持期間は、Snapshot の保持数（count）より優先される。期限が切れていない間は、count を超えても Snapshot は消えない（documented、snapshot-lock-concept.html）。したがって、残る Snapshot の数は、おおよそ「ロックの保持期間 ÷ 作成の間隔」になる。この表の Hourly は、count が 24 でもロックが 72 時間なので、最大で約 72 個が残る。Daily は、count が 14 でもロックが 30 日なので、約 30 個が残る。Weekly は、count が 4 でもロックが 90 日なので、約 13 個が残る。
+  The lock period takes precedence over the keep count: an unexpired snapshot is not removed even when the count is exceeded (documented). The number of snapshots that remain is therefore about the lock period divided by the creation interval. With Hourly in this table the count is 24 but the lock is 72 hours, so up to about 72 snapshots remain; Daily has a count of 14 but a 30-day lock, so about 30 remain; Weekly has a count of 4 but a 90-day lock, so about 13 remain.
+
+- 容量は、ボリュームの 1 日あたりの変更量（GiB）に、ロックの保持日数を掛けて見積もる。決める前に、ボリュームあたりの Snapshot の数の上限（Hub のノートが引く）までの距離と、Snapshot の使用容量を確かめる。この見積りの式は、このリポジトリでは測っていない。
+  Estimate capacity as the volume's daily change volume (GiB) multiplied by the lock period in days. Before you decide, check the distance to the per-volume snapshot limit (cited in the Hub note) and the capacity the snapshots use. This repository has not measured this formula.
+
 - ロックは期限まで戻せない。使い捨てのボリュームで、短い期限（数分から数時間）の動作を 1 回確かめてから、本番の期限を決める。
   A lock cannot be undone before its expiry. Check the behavior once on a throwaway volume with a short expiry (minutes to hours) before you set the production expiry.
 
@@ -178,8 +189,9 @@ The same documentation says volume clones can be created from a locked snapshot 
 
 ## ARP Snapshot との関係
 
-- ARP が自動作成する Snapshot にロックをかけられるかは、確かめていない（推論。未確認）
-  Whether the snapshots that ARP creates can be locked has not been checked (inference, unverified).
+- ARP が自動作成する Snapshot にロックをかけられるかは、確かめていない。ARP の文書を読んでおらず、測っていない
+  Whether the snapshots that ARP creates can be locked has not been checked: I did not read the ARP documentation on this and did not test it.
+
 - ARP Snapshot 名: `anti_ransomware_backup.*`
 - ARP の検知から、Snapshot の作成、ロックの付与までを自動にする前に、ARP の Snapshot がロックできるかを確かめる。ロックは期限まで戻せず、ロックした Snapshot は期限まで容量を使い続ける。試すときは、使い捨てのボリュームで短い期限にする。
   Before you automate ARP detection, snapshot creation and locking, check whether ARP snapshots can be locked. A lock cannot be undone before its expiry, and a locked snapshot keeps using capacity until then. Try it on a throwaway volume with a short expiry.
@@ -188,23 +200,26 @@ The same documentation says volume clones can be created from a locked snapshot 
 
 - Snapshot locking の有効化: `fsxadmin` で行える（[fsxadmin-limitations.md](fsxadmin-limitations.md) の表）。
   Enabling snapshot locking: possible with `fsxadmin` (table in fsxadmin-limitations.md).
+
 - Snapshot locking の無効化: すべてのロック済み Snapshot が期限を過ぎて削除されるまで、行えない（documented、snapshot-lock-concept.html）。期限内のロック済み Snapshot があるボリュームは削除できず、ONTAP を以前の版へ戻すこともできない [E-057]。`fsxadmin` が無効化の操作そのものを許されるかは、測っていない。
   Disabling snapshot locking: not possible until every locked snapshot is past its expiry and deleted (documented). A volume with unexpired locked snapshots cannot be deleted, and ONTAP cannot be reverted to an earlier version [E-057]. Whether `fsxadmin` is allowed the disable operation itself has not been measured.
+
 - ロック済み Snapshot の削除: 保持期間の満了まで、行えない（documented）。
   Deleting a locked snapshot: not possible until the retention period expires (documented).
-- ロック済み Snapshot の保持期間の変更: 変更のコマンドは `volume snapshot modify-snaplock-expiry-time` である（documented、snapshot-lock-concept.html）。期限の延長ができるか、短縮ができないかは、出典を読んでおらず、測っていない。
-  Changing the retention period of a locked snapshot: the command is `volume snapshot modify-snaplock-expiry-time` (documented). Whether extending is allowed and whether shortening is refused is not sourced and has not been measured.
+
+- ロック済み Snapshot の保持期間の変更: 変更のコマンドは `volume snapshot modify-snaplock-expiry-time` である（documented、snapshot-lock-concept.html）。期限を延長できるか、短縮が拒否されるかは、出典を読んでおらず、測っていない。
+  Changing the retention period of a locked snapshot: the command is `volume snapshot modify-snaplock-expiry-time` (documented). Whether extending is allowed and whether shortening is refused is not sourced, and I did not measure it.
 
 ## 不可逆な決定の確認先 / Where the irreversible decisions are discussed
 
 Snapshot locking の有効化は、ロック済み Snapshot の保持期間が満了するまで戻せない。承認の
 取り方と影響範囲（どのボリューム・どの SVM・どのファイルシステムがいつまで削除できなくなるか）は
-FSx for ONTAP Adoption Playbook のモジュールハブにある。本リポジトリは実装手順を持ち、
-Playbook が設計判断を持つ。同じ内容を両方に置かない。
+FSx-for-ONTAP-Adoption-Playbook（以下 Hub）のモジュールハブにある。本リポジトリは実装手順を持ち、
+Hub が設計判断を持つ。同じ内容を両方に置かない。
 
 Enabling snapshot locking cannot be undone until the locked snapshots' retention expires. How to
-gate it, and which resources become undeletable for how long, is covered in the Adoption Playbook
-module hubs. This repository holds the implementation steps; the Playbook holds the design
+gate it, and which resources become undeletable for how long, is covered in the module hubs of the
+FSx-for-ONTAP-Adoption-Playbook repository (the Hub). This repository holds the implementation steps; the Hub holds the design
 guidance. The material is not duplicated.
 
 | モジュール / Module | 扱う範囲 / Scope |

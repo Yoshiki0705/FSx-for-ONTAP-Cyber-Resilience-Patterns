@@ -1,10 +1,10 @@
 # On one test file system, recovery time ranged from seconds to over a thousand seconds, and it varied more with the recovery path and the file shape than with the data size
 
-> **Summary**: This document reports how long six recovery-related operations (M1 to M6) took on Amazon FSx for NetApp ONTAP, measured on one verification file system in the Tokyo Region. Every value is a sample run in one specific environment, not a production estimate. Production estimates are kept in a separate section as extrapolated hypotheses. How to set recovery targets (RTO and RPO) is in the [guide to recovery time and recovery point objectives](recovery-objectives-guide.md); this document holds only the measured values that the guide takes as input. This is a sample run on one file system, repeating one configuration. It is not a production estimate and not a value for other configurations.
+> **Summary**: This document reports how long six recovery-related operations (M1 to M6) took on Amazon FSx for NetApp ONTAP, measured on one verification file system in the Tokyo Region. Every value comes from one test file system with one configuration, repeated several times (a sample run); it is not a production estimate and not a value for other configurations. Production estimates are kept in a separate section as extrapolated hypotheses. How to set recovery targets (RTO and RPO) is in the [guide to recovery time and recovery point objectives](recovery-objectives-guide.md); this document holds only the measured values that the guide takes as input.
 
 ## What was measured and what was not
 
-Six kinds of operation were measured. On one file system (first generation, SINGLE_AZ_1, throughput capacity 128 MBps), each condition was run in the same configuration, one after another, four times each for 1 GiB, 10 GiB and 50 GiB of data (exceptions are in the attempt counts of each table).
+Six kinds of operation were measured. On one file system (first generation, SINGLE_AZ_1, throughput capacity 128 MBps), each condition was run in the same configuration, one after another, four times each for 1 GiB, 10 GiB and 50 GiB of data (exceptions are in the attempt counts of each table). As a continuation of M3, the logically air-gapped vault path (backup, copy, restore) was measured separately.
 
 - M1: restore from an ONTAP Snapshot (whole volume and single file), copy from `.snapshot`, and FlexClone creation
 - M2: creating a backup of FSx for ONTAP, and restoring a volume from it
@@ -16,7 +16,8 @@ Six kinds of operation were measured. On one file system (first generation, SING
 The main observations follow. Environment and counts are in the tables of the later sections.
 
 - Restoring a volume from an ONTAP Snapshot took a median of 2.0<!-- p5:m1-volume-snapshot-restore-1gib-large-file-rest-patch:median --> s at 1 GiB, 2.5<!-- p5:m1-volume-snapshot-restore-10gib-large-file-rest-patch:median --> s at 10 GiB and 7.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:median --> s at 50 GiB with large files. At the same 10 GiB with small files (81920 files), the median was 168.5<!-- p5:m1-volume-snapshot-restore-10gib-small-file-rest-patch:median --> s.
-  At the same 10 GiB, the small-file shape took about 70 times as long for restore (medians 168.5 and 2.5 seconds) and about 80 times as long for clone creation (193.0 and 2.5 seconds) (first run, ONTAP 9.18.1P6, 4 runs each; the values are those of the M1 tables). The reason was not checked.
+  At the same 10 GiB, the small-file shape took about 67 times as long for restore (medians 168.5 and 2.5 seconds) and about 77 times as long for clone creation (193.0 and 2.5 seconds) (first run, ONTAP 9.18.1P6, 4 runs each; the values are those of the M1 tables). The reason was not checked.
+
 - Restoring from an FSx for ONTAP backup took a median of 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> s at 1 GiB, 368.35<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:median --> s at 10 GiB and 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> s at 50 GiB with large files. Ten GiB of small files took 1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> s.
 - In AWS Backup restore testing, the restore job itself took a median of 496.1<!-- p5:m3-restore-testing-1gib-large-file-aws-backup:median --> s at 1 GiB, 496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> s at 10 GiB and 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> s at 50 GiB. The wait from the scheduled time until the job was created had medians between 808.9<!-- p5:m3-restore-testing-1gib-large-file-aws-backup@start_wait_seconds:median --> s and 1984.65<!-- p5:m3-restore-testing-50gib-large-file-aws-backup@start_wait_seconds:median --> s.
 - Rebuilding compute from pinned versions, reattaching the same volume and reading the data took a median of 198.1<!-- p5:m4-reattach-1gib-large-file-cloudformation:median --> s to 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> s at 1 GiB, 10 GiB and 50 GiB alike.
@@ -85,7 +86,7 @@ A difference is claimed only when both groups have four or more runs, their rang
 
 ## Relation to earlier records
 
-This document does not re-measure conditions that earlier records already measured; it adds only conditions that were not measured. Earlier records carry a reference number. The repositories are the Hub ([FSx-for-ONTAP-Adoption-Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook)), the S3 Access Points serverless patterns ([FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns)), Observability ([FSx-for-ONTAP-Observability-integrations](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations)), Container Datastore ([FSx-for-ONTAP-Container-Datastore-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-Container-Datastore-Patterns)), RAG ([FSx-for-ONTAP-Agentic-Access-Aware-RAG](https://github.com/Yoshiki0705/FSx-for-ONTAP-Agentic-Access-Aware-RAG)) and lakehouse ([fsxn-lakehouse-integrations](https://github.com/Yoshiki0705/fsxn-lakehouse-integrations)).
+This document does not re-measure conditions that earlier records already measured; it adds only conditions that were not measured. Earlier records carry a reference number. The repositories are the Hub ([FSx-for-ONTAP-Adoption-Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook)), the S3 Access Points serverless patterns ([FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns)), Observability ([FSx-for-ONTAP-Observability-integrations](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations)), Container Datastore ([FSx-for-ONTAP-Container-Datastore-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-Container-Datastore-Patterns)), RAG ([FSx-for-ONTAP-Agentic-Access-Aware-RAG](https://github.com/Yoshiki0705/FSx-for-ONTAP-Agentic-Access-Aware-RAG)) and lakehouse ([FSx-for-ONTAP-Lakehouse-Integrations](https://github.com/Yoshiki0705/FSx-for-ONTAP-Lakehouse-Integrations)).
 
 | Measurement | Earlier record (place, date, environment, count) | What the earlier record shows | Condition added here |
 |---|---|---|---|
@@ -99,6 +100,7 @@ This document does not re-measure conditions that earlier records already measur
 | Multi-AZ failover | The Hub's block-storage note [21] (2026-09-05, second generation MULTI_AZ_2, ONTAP 9.18.1P5, triggered by a configuration change, one run) | One measured failover exists | Cited only. The verification file system is SINGLE_AZ_1, so it is not measured here |
 
 The S3-Burst-on-ONTAP-Files [performance testing guide](https://github.com/Yoshiki0705/S3-Burst-on-ONTAP-Files/blob/main/docs/en/reference/performance-testing-guide.md) lists, among the items it hit, that a 280 GiB data set (18% over the 256 GB in-memory tier) still had 98.5% to 99.9% of its reads not going to disk. Remounting the client does not clear storage-side memory, so the read-back time right after an M2 restore may include a cache effect (an inference, not measured here).
+
 ## Results of M1 to M6
 
 Each section gives the conditions (data size, file shape, count, unit) in one line just before the table. What the "Basis" column means is in [How the basis column is worded](#how-the-basis-column-is-worded).
@@ -292,7 +294,7 @@ The next table gives the result of copying a backup of a file system encrypted w
 
 | Condition | Repetitions | Result | Basis |
 |---|---|---|---|
-| Copy of a backup of a file system encrypted with the AWS managed key | Repetitions 2 and 3 (n is 2 in the aggregate) | The copy was refused in both [E-009] | Hypothesis (fewer than 3) |
+| Copy of a backup of a file system encrypted with the AWS managed key | Repetitions 2 and 3 (n is 2 in the aggregate) | The copy was refused in both [E-009] | Measured twice only; not reproduced |
 
 The record's note says repetition 1 had the same shape, but that record is not in the aggregate, so it is not counted in this table. The AWS Backup documentation says that for a resource without full AWS Backup management, a backup under an AWS managed key cannot be copied to this vault [E-009]. This observation agrees with that statement.
 
@@ -369,7 +371,7 @@ The table below shows the 24-hour lag. On a 5-minute schedule, 100 MiB was writt
 | Between file systems | 11.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_min_seconds:min --> | 173.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch:median --> | 293.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_p95_seconds:max --> | 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> | measured 1<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch:n --> time only; not reproduced |
 | Same-SVM (second run) | 6.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_min_seconds:min --> | 127.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2:median --> | 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_p95_seconds:max --> | 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> | measured 1<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2:n --> time only; not reproduced |
 
-In both, the maximum stayed inside the 5-minute (300-second) update interval. In the same-SVM window, ONTAP authentication stopped for part of the collection, and about 3.9 hours of the 24 are missing. The check for "at least 95% of samples" in this window counted attempts rather than values, so it did not detect the gap (the code has since been corrected). Change over time within a single window was not examined.
+In both, the maximum stayed inside the 5-minute (300-second) update interval. In the same-SVM window, ONTAP authentication stopped for part of the collection, and about 3.9 hours of the 24 are missing. The check for "at least 95% of samples" in this window counted attempts rather than values, so it did not detect the gap (the measurement script now counts the time for which values were obtained). Change over time within a single window was not examined.
 
 SnapMirror between file systems was measured four times each at 1 GiB and 10 GiB in the first run, and initialization and update succeeded in all eight runs. The values are in the table under "Separate file system as the destination" below.
 
@@ -377,7 +379,7 @@ In the second run, the maximum of the same-SVM window was 247.0<!-- p5:m5-lag-24
 
 #### Second run
 
-The second run repeats the first in the same configuration. It was measured 2026-12-04 to 12-06 (UTC) on ONTAP 9.19.1P4, on the same verification file system as the first run (first generation, SINGLE_AZ_1, 128 MBps), with the same clock error of about 2 s. The separate-file-system destination was another first-generation SINGLE_AZ_1 file system created for this measurement. 100 GiB is a data size added in the second run. The failback chain ran once per repetition on every arm. Pairs that were stopped partway through the chain were re-run as additional repetitions under new names; only pairs that completed are in the groups. Each group has 4 runs (5 for the 1 GiB separate-file-system group), and none is merged with a first-run group; they are aggregated under separate IDs.
+The second run repeats the first in the same configuration. It was measured 2026-12-04 to 12-06 (UTC) on ONTAP 9.19.1P4, on the same verification file system as the first run (first generation, SINGLE_AZ_1, 128 MBps), with the same clock error of about 2 s. The separate-file-system destination was another first-generation SINGLE_AZ_1 file system created for this measurement. 100 GiB is a data size added in the second run. The failback chain ran once per repetition on every group (a combination of data size and relationship). Pairs that were stopped partway through the chain were re-run as additional repetitions under new names; only pairs that completed are in the groups. Each group has 4 runs (5 for the 1 GiB separate-file-system group), and none is merged with a first-run group; they are aggregated under separate IDs.
 
 The table below shows initialization (`initialize_seconds`) in the second run.
 
@@ -404,7 +406,7 @@ The table below shows the update (`update_seconds`, after a 100 MiB change) in t
 | 10 GiB separate file system | 14.8<!-- p5:m5-cross-fs-10gib-large-file-rest-patch-run2@update_seconds:min --> | 23.65<!-- p5:m5-cross-fs-10gib-large-file-rest-patch-run2@update_seconds:median --> | 26.5<!-- p5:m5-cross-fs-10gib-large-file-rest-patch-run2@update_seconds:max --> | 4<!-- p5:m5-cross-fs-10gib-large-file-rest-patch-run2@update_seconds:n --> |
 | 100 GiB separate file system | 12.8<!-- p5:m5-cross-fs-100gib-large-file-rest-patch-run2@update_seconds:min --> | 15.8<!-- p5:m5-cross-fs-100gib-large-file-rest-patch-run2@update_seconds:median --> | 16.8<!-- p5:m5-cross-fs-100gib-large-file-rest-patch-run2@update_seconds:max --> | 4<!-- p5:m5-cross-fs-100gib-large-file-rest-patch-run2@update_seconds:n --> |
 
-The table below shows the median of each step of the failback chain in the second run. The first run did this for 1 GiB between two SVMs only; the second run did it on six arms at 1 GiB and 10 GiB. The runs are 5 for the 1 GiB separate-file-system arm and 4 for the others. The last row has fewer: 3 for 1 GiB between two SVMs and for 1 GiB on the separate file system, and 4 for 1 GiB same-SVM. "No value" in the last row means the aggregate has no such value for that group. The 100 GiB groups have no failback values in the aggregate. Minimums and maximums are in the aggregate file.
+The table below shows the median of each step of the failback chain in the second run. The first run did this for 1 GiB between two SVMs only; the second run did it on six groups at 1 GiB and 10 GiB. The runs are 5 for the 1 GiB separate-file-system group and 4 for the others. Only the last row (from the break until the FSx API returns the destination as RW) has fewer runs: 3 each for 1 GiB between two SVMs and for 1 GiB on the separate file system, and 4 for 1 GiB same-SVM. "No value" in the last row means the aggregate has no such value for that group. The 100 GiB groups have no failback values in the aggregate. Minimums and maximums are in the aggregate file.
 
 | Step (median, s) | 1 GiB same-SVM | 10 GiB same-SVM | 1 GiB two SVMs | 10 GiB two SVMs | 1 GiB separate file system | 10 GiB separate file system |
 |---|---|---|---|---|---|---|
@@ -458,7 +460,7 @@ From the CloudWatch Logs log of AWS Backup events (retention 7 days), 179 events
 
 ## Variation and how to read differences
 
-To claim a difference, first look at the variation when the same configuration is repeated. The table below shows the groups that repeated the same configuration as a baseline. The range of each group is a guide to the smallest size that can be called a "difference" in the comparisons that follow.
+To claim a difference, first look at the variation when the same configuration is repeated. The table below shows the groups that repeated the same configuration as a baseline. The range of each group is a reference for the smallest size that can be called a "difference" in the comparisons that follow.
 
 | Group | Condition | Succeeded | Min (s) | Median (s) | Max (s) |
 |---|---|---|---|---|---|
@@ -498,10 +500,10 @@ The cause of none of these differences was checked. Only the observed values and
 
 The values in this section are extrapolations beyond the measured points. They are hypotheses and not measured values. The inputs are the medians from the sections above, and the formula and assumptions are in each row. The estimates presume one file system, the same configuration (first generation, SINGLE_AZ_1, 128 MBps, Tokyo Region) and the same data shape. Variation is not estimated.
 
-| Estimate | Formula | Input | Assumption | Result (approx.) |
+| Estimate | Formula | Input | Assumption | Result (rounded to 10 s; the rebuild row to 1 s) |
 |---|---|---|---|---|
 | Backup restore, large files, 200 GiB | median at 50 GiB + (median at 50 GiB − median at 10 GiB) ÷ 40 × 150 | 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> s, 368.35<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:median --> s | The slope from 10 GiB to 50 GiB continues beyond 50 GiB. Same file system, same data shape | 1240 s (about 21 min) |
-| Backup restore, small files, 100 GiB (819200 files) | median at 1 GiB + (median at 10 GiB small files − median at 1 GiB) ÷ 81920 × 819200 | 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> s, 1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> s | The fixed part is the 1 GiB value, and the excess grows with the file count. There is only one small-file point, so the basis is weak | 7100 s (about 2.0 h) |
+| Backup restore, small files, 100 GiB (819200 files) | median at 1 GiB + (median at 10 GiB small files − median at 1 GiB) ÷ 81920 × 819200 | 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> s, 1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> s | The fixed part is the 1 GiB value, and the excess grows with the file count. There is only one small-file point, so the basis is weak | 7050 s (about 2.0 h) |
 | Clean rebuild, large files, 500 GiB | median at 50 GiB | 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> s | Independent of the data size (the ranges at 1, 10 and 50 GiB overlapped). The quick check at a higher file count and the full check are not included | 199 s |
 | Restore testing job, large files, 200 GiB | median at 50 GiB + (median at 50 GiB − median at 10 GiB) ÷ 40 × 150 | 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> s, 496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> s | The slope from 10 GiB to 50 GiB continues (the medians at 1 GiB and 10 GiB were equal, so the slope rests on two points). The start wait and the time to automatic deletion are not included | 2780 s (about 46 min) |
 
@@ -515,7 +517,7 @@ The items below are outside the measurements in this document. The reason is the
 
 | Item | Reason and status |
 |---|---|
-| Conditions that involve expanding SSD capacity | Changing the capacity of the verification file system was not included in the approved scope. Data sizes above 50 GiB are not in this document |
+| Conditions that involve expanding SSD capacity | Changing the capacity of the verification file system was not included in the approved scope. M1 to M4 did not measure data sizes above 50 GiB. The 100 GiB (M5, second run) and 120 GiB (logically air-gapped vault path) values hold only for the conditions of their own sections |
 | Multi-Admin Verification | An attempt to enable it with `fsxadmin` was refused (ONTAP 9.18.1P6, one observation) [E-025]. It was not measured as an approval flow for recovery |
 | SnapLock and locked Snapshots | A locked Snapshot is kept until its expiry, which conflicts with the premise that everything can be torn down after measuring. Creating a SnapLock volume was left out of scope |
 | Creating a FlexClone and copying back on a volume with locking enabled | Not measured, for the same reason as the row above. In a configuration that uses locked snapshots `volume snapshot restore` can fail, so this path becomes the primary path, but its duration is unknown. Measuring it once on a throwaway file system needs a cost approval |

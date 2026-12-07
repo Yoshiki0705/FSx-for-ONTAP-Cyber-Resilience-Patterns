@@ -194,7 +194,7 @@ volume snapshot show -vserver svm-prod-dev -volume vol_prod_dev \
 このリポジトリの証拠保全の所要時間の測定（[証跡と証拠保全のガイド](../ja/forensics-evidence-guide.md#データ側の証拠保全の手順)）は、ロックなしの Snapshot で行った。ロック付きの Snapshot の所要時間は測っていないので、この手順の所要時間として引用しない。
 The evidence-preservation durations measured in this repository ([forensics evidence guide](../en/forensics-evidence-guide.md#data-side-evidence-preservation-procedure)) were taken with snapshots without a lock. The duration of a locked snapshot was not measured, so do not quote those figures as the duration of this step.
 
-この Snapshot は、ロック付きの Snapshot より新しい Snapshot になる。Phase 4 の Option A / B の注意（`volume snapshot restore` が失敗する場合）を先に読む。
+この手順で作るロックなしの Snapshot は、先に作ったロック付きの Snapshot より新しくなる。Phase 4 の Option A / B の注意（`volume snapshot restore` が失敗する場合）を先に読む。
 This snapshot is newer than the locked snapshots made before it. Read the note in Option A / B of Phase 4 first (when `volume snapshot restore` fails).
 
 ## Phase 3: 調査 (Investigation)
@@ -238,6 +238,7 @@ What is needed before recovery is the minimum preservation: the snapshot, finali
 
 1. FlexClone 作成時刻・元 Snapshot を記録
 2. **FlexClone のデータ整合性を検証**:
+
    ```bash
    # Calculate SHA-256 hash of key evidence files
    find /mnt/forensics -type f -exec sha256sum {} \; > /tmp/forensic-manifest-$(date +%Y%m%d).sha256
@@ -246,13 +247,15 @@ What is needed before recovery is the minimum preservation: the snapshot, finali
    # the template sets privileged delete to PERMANENTLY_DISABLED, but Legal Hold is Compliance-only)
    cp /tmp/forensic-manifest-*.sha256 /mnt/compliance/evidence/
    ```
+
    ファイル名に改行や `\` が含まれる場合の扱いは、ガイドの手順の注意に従う。マニフェストは、同じファイルシステムの `/compliance` に加えて、ファイルシステムの外の保存先（別アカウントなど。保存先は Phase 0 で決める）にも置く。管理面の侵害を疑うときは、同じファイルシステムだけの保存は、侵害の範囲に入りうる。
    Follow the guide's note on file names that contain newlines or `\`. Place the manifest in `/compliance` of the same file system and also in a location outside the file system (such as another account; decide it in Phase 0). When a management-plane compromise is suspected, a copy held only in the same file system may be inside the scope of the compromise.
+
 3. アクセスログを SnapLock ボリュームにコピー（監査ログは、先に `vserver audit rotate-log` で確定させてから複写する。手順は[持ち出し対応の runbook](data-exfiltration-response.md) の Phase 2）
 4. 調査担当者のアクセスを監査ログで記録
 5. 調査完了後、FlexClone を保持（削除しない）
-6. **Evidence integrity log**（取り扱い記録）に以下を記録（改ざんの検出。形式は[証跡と証拠保全のガイドの「取り扱い記録と改ざんの検出」](../ja/forensics-evidence-guide.md#取り扱い記録と改ざんの検出)）:
-   - Clone作成日時、元Snapshot名、作成者
+6. **取り扱い記録**（Chain of Custody）に以下を記録（改ざんの検出。形式は[証跡と証拠保全のガイドの「取り扱い記録と改ざんの検出」](../ja/forensics-evidence-guide.md#取り扱い記録と改ざんの検出)）:
+   - クローンの作成日時、元の Snapshot の名前、作成者
    - SHA-256マニフェストのハッシュ値
    - 関与した調査担当者の識別子（`actor_ref`。ID 基盤で解決できるもの）と役割。個人名は記録に書かない。調査は、共有の `fsxadmin` ではなく、個人に紐づく ID で行う方針にする（`fsxadmin` の権限の範囲は [fsxadmin-limitations.md](../ontap-native/fsxadmin-limitations.md)）
 
@@ -280,6 +283,10 @@ Record the following three items so that the recovery duration and the reason fo
 
 ARP が作る Snapshot に、暗号化の開始後の内容が含まれるかは、ARP の文書を読んでおらず、確かめていない。ARP の Snapshot も、上の手順 3 の確かめを通してから使う。
 Whether an ARP snapshot can contain content from after encryption started has not been checked against the ARP documentation. Pass ARP snapshots through step 3 as well before you use them.
+
+Option A から D のどれを選んでも、復旧のあとは、共通の手順（認証情報の回転と侵入経路の確認、アクセス復旧）に進む。
+
+After any of Options A to D, continue to the common steps: rotate credentials and confirm the intrusion path is closed, then restore access.
 
 ### Option A: ARP Snapshot からの復旧
 
@@ -355,8 +362,8 @@ snapmirror resync -source-path svm-dr:vol_prod_dr -destination-path svm-prod-dev
 
 ### Option D: 論理エアギャップボールトからの復旧
 
-AWS アカウントや ONTAP 管理者が侵害され、同じ管理境界の中の Snapshot や SnapMirror の宛先も改ざん・削除された疑いがある場合の経路。手順は AWS の公開文書に基づく（documented、[ボールト文書](../data-protection/aws-backup-logically-air-gapped-vault.md)）。共有したボールトから別アカウントの既存のファイルシステムへの復元は、コンパニオンのリポジトリのラボで 1 回確かめた（ボールト文書の「検証状況と確認日」）。この runbook の手順を通しで実施したことはない。
-This path is for when the AWS account or an ONTAP administrator is compromised and snapshots or SnapMirror destinations inside the same boundary may also have been tampered with or deleted. The steps follow AWS public documentation (documented). A restore from a shared vault into another account's existing file system was checked once in the companion repository's lab (see Verification Status in the vault guide). This runbook has not been run end to end.
+AWS アカウントや ONTAP 管理者が侵害され、同じ管理境界の中の Snapshot や SnapMirror の宛先も改ざん・削除された疑いがある場合の経路。手順は AWS の公開文書に基づく（documented、[ボールト文書](../data-protection/aws-backup-logically-air-gapped-vault.md)）。共有したボールトから別アカウントの既存のファイルシステムへの復元は、S3 Access Points のサーバーレスパターンのリポジトリ（FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns）のラボで 1 回確かめた（ボールト文書の「検証状況と確認日」）。この runbook の手順を通しで実施したことはない。
+This path is for when the AWS account or an ONTAP administrator is compromised and snapshots or SnapMirror destinations inside the same boundary may also have been tampered with or deleted. The steps follow AWS public documentation (documented). A restore from a shared vault into another account's existing file system was checked once in the lab of the S3 Access Points serverless patterns repository (FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns) (see Verification Status in the vault guide). This runbook has not been run end to end.
 
 #### 事前に用意するもの / Prepare in advance
 
@@ -368,7 +375,7 @@ When the restore target in the recovery account is created on the day, its creat
 | 復旧アカウント | 復旧作業をするアカウント。侵害を疑う本番のアカウントでは復旧作業をしない |
 | 復元先のファイルシステムと SVM | 待機で持つか、事象のあとに作るか。作る場合の所要時間は、このリポジトリでは測っていない。RTO と費用から決める |
 | IAM ロール | `start-restore-job` に渡すロール（下の例の `AWSBackupDefaultServiceRole` に当たるもの） |
-| MPA の承認チーム | ボールトの所有アカウントが使えないときの承認者の役割と、承認を依頼する経路。別の AWS Organizations に置く |
+| マルチパーティ承認（MPA）の承認チーム | ボールトの所有アカウントが使えないときの承認者の役割と、承認を依頼する経路。別の AWS Organizations に置く |
 | `--backup-vault-account-id` の値 | ボールトを持つアカウントの ID。共有したボールトの復旧ポイントの一覧に要る |
 
 復元に要する時間の見込みは、[復旧の測定結果](../ja/recovery-measurement-results.md#論理エアギャップボールトの経路バックアップコピー復元)にある（検証用ファイルシステム 1 台、1 GiB と 50 GiB、各 4 回）。自分の環境で測り直す。
@@ -376,12 +383,16 @@ The measured restore durations are in the [recovery measurement results](../en/r
 
 1. 復旧アカウントで、共有された論理エアギャップボールトの復旧ポイントを確認する。RAM で共有されたボールトへの要求には `--backup-vault-account-id` が要る（documented）。
    In the recovery account, list the recovery points in the shared vault; requests against a RAM-shared vault need `--backup-vault-account-id` (documented).
-2. 復旧アカウント側に、復元先の FSx for ONTAP ファイルシステムと SVM があることを確認する（推論。未確認）。
-   Confirm that the recovery account has a target FSx for ONTAP file system and SVM (inference, unverified).
+
+2. 復旧アカウント側に、復元先の FSx for ONTAP ファイルシステムと SVM があることを確認する。ない場合は、事前に用意するもの（上の表）に従って作る。
+   Confirm that the recovery account has a target FSx for ONTAP file system and SVM. If it does not, create them as listed in the prerequisites table above.
+
 3. AWS Backup の復元ジョブで、新しいボリュームへ復元する。FSx for ONTAP の復元で指定できるメタデータは `Name` と `OntapConfiguration`（`junctionPath`、`sizeInMegabytes`、`storageEfficiencyEnabled`、`storageVirtualMachineId`、`tieringPolicy`）（documented、[restoring-fsx.html](https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-fsx.html)）。
    Restore to a new volume with an AWS Backup restore job; the FSx for ONTAP restore metadata is `Name` and `OntapConfiguration` with the listed sub-fields (documented).
+
 4. 復元したボリュームの中身を FlexClone + S3 Access Points 経由のスキャンで確かめる。Malware Protection for AWS Backup は FSx for ONTAP の復旧ポイントを対象にしない [E-008]。
    Check the restored volume with FlexClone and a scan through S3 Access Points; Malware Protection for AWS Backup does not scan FSx for ONTAP recovery points [E-008].
+
 5. ボールト所有アカウントが使えない場合は、マルチパーティ承認（MPA）で復旧アカウントからアクセスする（documented、[multipartyapproval.html](https://docs.aws.amazon.com/aws-backup/latest/devguide/multipartyapproval.html)）。
    If the vault-owning account is unavailable, reach the vault from the recovery account through multi-party approval (MPA) (documented).
 
@@ -410,7 +421,7 @@ A minimal `restore-metadata.json` (replace the values; the key names are in the 
 }
 ```
 
-### 認証情報の回転と侵入経路の確認 / Rotate credentials and confirm the intrusion path is closed
+### どの Option でも行う手順: 認証情報の回転と侵入経路の確認 / Rotate credentials and confirm the intrusion path is closed
 
 アクセスを再開する前に、事象の期間に有効だった認証情報を回転し、侵入経路が閉じたことを確かめる。回転しないまま再開すると、同じ認証情報で再び暗号化されうる。AWS Well-Architected の REL09-BP05 は、事象の期間にあった認証情報を回転してから、本番へ戻すことを求める。
 Before access is re-enabled, rotate the credentials that were active during the incident window and confirm that the intrusion path is closed. If you re-enable without rotating, the same credentials can be used to encrypt again. REL09-BP05 of the AWS Well-Architected Framework asks for rotating the credentials that were present in the incident window before the workload returns to production.
@@ -426,7 +437,7 @@ Before access is re-enabled, rotate the credentials that were active during the 
 AD 自体の侵害が疑われる場合の認証情報の扱いは、この runbook の範囲外である。回転の所要時間は、訓練で測り、RTO に含める。
 The handling of credentials when AD itself is suspected to be compromised is outside this runbook. Measure the rotation time in a drill and include it in the RTO.
 
-### アクセス復旧
+### どの Option でも行う手順: アクセス復旧
 
 復旧後にアクセスを戻す先は、Phase 2 の冒頭で記録した、隔離前の export policy の名前とルールである。`default_export_policy` という名前は、環境によって存在しない。記録した名前を使う。
 The policy to return to is the name and rules recorded at the start of Phase 2 before containment. A policy named `default_export_policy` does not exist in every environment; use the recorded name.
@@ -450,11 +461,12 @@ For SMB and S3 Access Points, undo the means used in the "Containment by access 
 For each item, decide the role, the deadline and where the output is kept. Set the default deadlines according to your organization's existing rules.
 
 - [ ] インシデントレポート作成（タイムライン、影響範囲、復旧時間。時刻は Phase 4 の「記録する時刻と判断」の T2〜T6 から計算する）
-- [ ] ARP 学習データが汚染されていないか確認（確認の方法と、汚染されていたときの手順は、ARP の文書を読んで足す。まだ書いていない）
-- [ ] FPolicy フィルタの見直し（攻撃ベクトルを追加）。**S3 Access Point 経由の書き込みは FPolicy フィルタでは閉じられない**（実測 2026-08-26）。その経路は ARP と、S3 側のアクセスポイントポリシー / IAM で塞ぐ
+- [ ] ARP の学習データが汚染されていないかの確認（確認の方法と、汚染されていたときの手順は、このランブックに書いていない。ARP の文書を読んでいない）
+- [ ] FPolicy フィルタの見直し（攻撃ベクトルを追加）。**S3 Access Points 経由の書き込みは FPolicy フィルタでは閉じられない**（実測 2026-08-26）。その経路は ARP と、S3 側のアクセスポイントポリシー / IAM で塞ぐ
 - [ ] スキャンサーバーのシグネチャ/モデル更新確認
 - [ ] 影響を受けたユーザーへの通知。通知の要否と方法は法務・個人情報の担当が判断する。本 runbook は法的判断をしない
   Whether and how to notify is decided by the legal and privacy owners; this runbook makes no legal judgement.
+
 - [ ] 再発防止策の検討・実装
 
 ### DR テストの計画 / DR test plan
@@ -482,8 +494,8 @@ When a drill misses the objective, the decider chooses between revising the obje
 | L3 | Business-critical data affected | CISO + Executive team |
 | External | Law enforcement needed | Legal team + External IR firm |
 
-連絡の経路、最初の連絡までの目標、通信手段が侵害されたときの代替の連絡経路は、読者が決める値で、この表には値を書いていない。受け付けの宛先（SNS の購読者）は、現在の担当者であることを平時に確かめる。小さな組織で 1 人が複数の役割を兼ねるときは、L3 の判断を外部の相談先へ回すなど、読み替えを決めておく。AWS のサポートとストレージのベンダーのサポートへ、いつ、何を添えて連絡するかは、自組織のサポートの契約に合わせて決める。
-The contact path, the target time to first contact, and a fallback path for when the usual channels are compromised are values you set, and this table gives none. Check in normal operation that the intake destinations (SNS subscribers) are the current owners. When one person holds several roles in a small organization, decide the reading in advance, for example routing the L3 decision to an external adviser. When and with what attachments to contact AWS Support and the storage vendor's support is decided to match your own support agreements.
+連絡の経路、最初の連絡までの目標、通信手段が侵害されたときの代替の連絡経路は、読者が決める値で、この表には値を書いていない。受け付けの宛先（SNS の購読者）は、現在の担当者であることを平時に確かめる。小さな組織で 1 人が複数の役割を兼ねるときは、上の表の L3（事業の重要データへの影響）の判断を外部の相談先へ回すなど、読み替えを決めておく。AWS のサポートとストレージのベンダーのサポートへ、いつ、何を添えて連絡するかは、自組織のサポートの契約に合わせて決める。
+The contact path, the target time to first contact, and a fallback path for when the usual channels are compromised are values you set, and this table gives none. Check in normal operation that the intake destinations (SNS subscribers) are the current owners. When one person holds several roles in a small organization, decide the reading in advance, for example routing the decision for level L3 in the table above (business-critical data affected) to an external adviser. When and with what attachments to contact AWS Support and the storage vendor's support is decided to match your own support agreements.
 
 
 ---
@@ -493,6 +505,7 @@ The contact path, the target time to first contact, and a fallback path for when
 ### 概要
 
 マルウェア検知時、Step Functions の Quarantine Workflow が自動実行される:
+
 1. Forensic Snapshot 作成（ロックなし。ONTAP REST で名前だけを指定して作る）
 2. Export Policy 制限（アクセス遮断）
 3. SNS アラート送信
@@ -532,9 +545,9 @@ QUEUE_URL=$(aws cloudformation describe-stacks \
 aws sqs receive-message --queue-url "$QUEUE_URL" --max-number-of-messages 1
 ```
 
-メッセージ本文の `taskToken` と、応答の `ReceiptHandle` を控えます。本文の `event.alertError` があれば、主の SNS 通知は送れていません。`event.fallbackError` もあれば、予備のトピック（`AlertFallbackTopic`）への通知も送れていません。
+メッセージ本文の `taskToken` と、応答の `ReceiptHandle` を控える。本文の `event.alertError` があれば、主の SNS 通知は送れていません。`event.fallbackError` もあれば、予備のトピック（`AlertFallbackTopic`）への通知も送れていません。
 
-承認キューに 1 時間（既定値。パラメータ `ApprovalWaitingAlarmThresholdSeconds`）以上メッセージが残ると、`ApprovalWaitingAlarm` が予備のトピックと主のトピックの両方に通知します。
+承認キューに 1 時間（既定値。パラメータ `ApprovalWaitingAlarmThresholdSeconds`）以上メッセージが残ると、`ApprovalWaitingAlarm` が予備のトピックと主のトピックの両方に通知する。
 
 ### 承認 (Approve — アクセス復旧)
 
@@ -545,7 +558,7 @@ Approving performs the recovery described in the table above. Before you approve
 - 侵入経路が閉じたこと（Phase 4 の「認証情報の回転と侵入経路の確認」）
 - 復旧後の `default` policy のルールを、誰が、いつ読んで絞り直すか
 
-承認は、承認キューのメッセージにあるタスクトークンを知る主体が、`states:SendTaskSuccess` を呼ぶことで成立する。誰が承認したかは、ワークフローの実行履歴に残らない（`approval` は送られた JSON そのもの）。承認の記録（実行した人の識別子、時刻、根拠）は、取り扱い記録に自分で追記する。承認キューを読める主体と `states:SendTaskSuccess` を持つ主体は、承認の権限を持つので、IAM の権限を、承認用のロールに限る。
+承認は、承認キューのメッセージにあるタスクトークンを知る主体が、`states:SendTaskSuccess` を呼ぶことで成立する。誰が承認したかは、ワークフローの実行履歴に残らない（`approval` は送られた JSON そのもの）。承認の記録（実行した人の識別子、時刻、根拠）は、取り扱い記録に自分で追記する。承認キューを読める主体と `states:SendTaskSuccess` を持つ主体は、承認の権限を持つので、承認キューの読み取りと `states:SendTaskSuccess` の権限を、承認用のロールだけに与える。
 An approval is made by whoever knows the task token in the approval-queue message and calls `states:SendTaskSuccess`. The workflow execution history does not record who approved (`approval` is the JSON that was sent). Append the approval record (the identifier of the person, the time, and the reason) to the handling record yourself. Principals that can read the approval queue and hold `states:SendTaskSuccess` can approve, so limit those IAM permissions to an approval role.
 
 調査の結果、誤検知（False Positive）と判断した場合:
@@ -562,8 +575,9 @@ aws sqs delete-message --queue-url "$QUEUE_URL" \
 ```
 
 これにより:
-- SVM の `default` export policy のルールが、すべて削除され、`clientMatch` を許す 1 本のルールに置き換えられる（上の表。元のルールには戻らない）
-- その policy を使うボリュームへの NFS のアクセスが再開
+
+- SVM の `default` export policy のルールが、すべて削除され、`clientMatch` を許す 1 本のルールに置き換えられる（「自動隔離が実際に行うこと」の表の復旧の行。元のルールには戻らない）
+- その policy を使うボリュームへの NFS のアクセスが再開される
 
 ### 拒否 (Reject — フォレンジック継続)
 
@@ -581,12 +595,14 @@ aws sqs delete-message --queue-url "$QUEUE_URL" \
 ```
 
 これにより:
+
 - ボリュームは隔離状態を維持
-- FlexClone が作成され、フォレンジック環境として提供
+- FlexClone が作成され、フォレンジック環境として提供される
 
 ### タイムアウト (24 時間経過)
 
 承認・拒否がない場合、24 時間後に自動エスカレーション:
+
 - SNS で「ESCALATION: Approval Timeout」通知
 - ボリュームは隔離状態のまま
 - 承認キューのメッセージは残る（保持期間 4 日）。タスクトークンは使えなくなっているので、`delete-message` で削除する
