@@ -194,6 +194,17 @@ Resources:
     Type: AWS::S3::Bucket
     DeletionPolicy: Delete
     UpdateReplacePolicy: Delete
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_18
+            comment: >-
+              Short-lived transfer bucket between the maintainer's terminal and the driver instance, emptied and deleted at teardown.
+              Access logs would need a second bucket that outlives the measurement; the driver role is the only writer.
+          - id: CKV_AWS_21
+            comment: >-
+              Versioning would keep copies of private measurement records after the teardown empties the bucket; objects expire by
+              the lifecycle rule and the bucket is deleted with the stack.
     Properties:
       BucketEncryption:
         ServerSideEncryptionConfiguration:
