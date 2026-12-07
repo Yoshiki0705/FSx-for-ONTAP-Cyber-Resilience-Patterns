@@ -1,6 +1,6 @@
 # 復旧の所要時間は、1 台の検証用ファイルシステムでは、データ量よりも経路とファイルの形によって、数秒から千秒を超える値まで変わった
 
-> **概要**: Amazon FSx for NetApp ONTAP の復旧に関わる 6 種の操作（M1 から M6）の所要時間を、東京リージョンの検証用ファイルシステム 1 台で測った結果をまとめる。どの値も特定の環境での sample run で、本番の見積りではない。本番の見積りは外挿の仮説として別の節に分けた。目標値（RTO と RPO）の決め方は[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)にあり、この文書は、そのガイドが入力に使う実測値だけを置く。
+> **概要**: Amazon FSx for NetApp ONTAP の復旧に関わる 6 種の操作（M1 から M6）の所要時間を、東京リージョンの検証用ファイルシステム 1 台で測った結果をまとめる。どの値も特定の環境での sample run で、本番の見積りではない。本番の見積りは外挿の仮説として別の節に分けた。目標値（RTO と RPO）の決め方は[復旧時間と復旧点の目標のガイド](recovery-objectives-guide.md)にあり、この文書は、そのガイドが入力に使う実測値だけを置く。 1 つのファイルシステム、同一構成の反復で測った sample run である。本番の見積りではなく、他の構成の値でもない。
 
 ## 結論（測ったことと測らなかったこと）
 
@@ -16,6 +16,7 @@
 主な観測は次のとおりである。いずれも、環境と回数は後の節の表に書いた。
 
 - ONTAP の Snapshot からボリュームを戻す時間は、大きなファイルでは 1 GiB で中央値 2.0<!-- p5:m1-volume-snapshot-restore-1gib-large-file-rest-patch:median --> 秒、10 GiB で 2.5<!-- p5:m1-volume-snapshot-restore-10gib-large-file-rest-patch:median --> 秒、50 GiB で 7.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:median --> 秒だった。同じ 10 GiB でも、小さなファイル（81920 個）では中央値 168.5<!-- p5:m1-volume-snapshot-restore-10gib-small-file-rest-patch:median --> 秒だった。
+  同じ 10 GiB で比べると、ファイルが小さい形のほうが、復元で約 70 倍（中央値 168.5 秒と 2.5 秒）、クローン作成で約 80 倍（193.0 秒と 2.5 秒）長かった（1 回目の測定、ONTAP 9.18.1P6、各 4 回。値は M1 の表と同じ）。理由は確かめていない。
 - FSx for ONTAP のバックアップからの復元は、大きなファイルで 1 GiB が中央値 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> 秒、10 GiB が 368.35<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:median --> 秒、50 GiB が 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> 秒だった。10 GiB の小さなファイルは 1022.9<!-- p5:m2-backup-restore-10gib-small-file-fsx-api:median --> 秒だった。
 - AWS Backup のリストア試験で、復元ジョブ自体にかかった時間は、1 GiB が中央値 496.1<!-- p5:m3-restore-testing-1gib-large-file-aws-backup:median --> 秒、10 GiB が 496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> 秒、50 GiB が 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> 秒だった。予定時刻からジョブが作られるまでの待ちは、中央値で 808.9<!-- p5:m3-restore-testing-1gib-large-file-aws-backup@start_wait_seconds:median --> から 1984.65<!-- p5:m3-restore-testing-50gib-large-file-aws-backup@start_wait_seconds:median --> 秒の幅があった。
 - 固定した版から計算資源を作り直し、同じボリュームを再接続して読めるまでの時間は、データ量 1 GiB、10 GiB、50 GiB のどれでも中央値 198.1<!-- p5:m4-reattach-1gib-large-file-cloudformation:median --> から 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> 秒だった。
