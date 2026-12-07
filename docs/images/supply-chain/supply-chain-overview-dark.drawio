@@ -79,7 +79,7 @@
         <mxCell id="c26" value="&lt;b&gt;supply-chain-runs ブランチ&lt;/b&gt;&lt;br&gt;実行結果の記録&lt;br&gt;連鎖ハッシュ、先端のタグ、月の封印" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=16;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;" parent="1" vertex="1">
           <mxGeometry x="350" y="915" width="240" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="c27" value="&lt;b&gt;見張り（毎時）※1&lt;/b&gt;&lt;br&gt;記録が 8 時間より古いと失敗" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=16;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;" parent="1" vertex="1">
+        <mxCell id="c27" value="&lt;b&gt;見張り（毎時）※1&lt;/b&gt;&lt;br&gt;記録が 24 時間より古いと失敗" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=16;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;" parent="1" vertex="1">
           <mxGeometry x="350" y="1041" width="240" height="76" as="geometry" />
         </mxCell>
         <mxCell id="c28" value="&lt;b&gt;PR の検査&lt;/b&gt;&lt;br&gt;vex-validate&lt;br&gt;cooldown-pinning-check" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=16;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;" parent="1" vertex="1">
@@ -118,7 +118,7 @@
         <mxCell id="c39" value="① 取得経路 A: 依存関係グラフと Dependabot アラートを API で取得（アラートの助言の出どころは GitHub Advisory Database）&lt;br&gt;② 取得経路 B: パイロット 2 件が sbom-generate を呼び、SBOM を集約ジョブへ渡す&lt;br&gt;③ 外部フィード（KEV、EPSS、OSV）を取得&lt;br&gt;④ 起票の条件を満たした所見を Issue に起票&lt;br&gt;⑤ 実行結果を supply-chain-runs に追記（直前の記録のハッシュを持つ）&lt;br&gt;⑥ 見張りが記録の新しさと連鎖を確認&lt;br&gt;⑦ 保守者の機械が Hub のワークフロー一覧と記録を確認（見張り自身の停止も拾う）&lt;br&gt;⑧ 集約ジョブが承認済みの VEX の判断を読む&lt;br&gt;⑨ Renovate が更新 PR を作る&lt;br&gt;⑩ 構成要素の一覧とアドバイザリを人が照合（破線）&lt;br&gt;実線の矢印: 自動の流れ。破線の矢印と枠: 人の手順、または任意・未有効。" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
           <mxGeometry x="30" y="1287" width="880" height="250" as="geometry" />
         </mxCell>
-        <mxCell id="c40" value="&lt;b&gt;※1 数値は設定値&lt;/b&gt;&lt;br&gt;12 件、6 時間、8 時間、3 日・7 日、24 時間、180 日、1 回 10 件はポリシーの設定値（2026-11-17 時点）。測定値ではない。" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+        <mxCell id="c40" value="&lt;b&gt;※1 数値は設定値&lt;/b&gt;&lt;br&gt;12 件、6 時間、24 時間、3 日・7 日、180 日、1 回 10 件はポリシーの設定値（2026-12-07 時点）。測定値ではない。" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
           <mxGeometry x="30" y="1549" width="880" height="70" as="geometry" />
         </mxCell>
         <mxCell id="c41" value="②" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeColor=#E6EDF3;strokeWidth=1;fontSize=16;fontColor=#E6EDF3;labelBackgroundColor=#161B22;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1" source="c3" target="c19">

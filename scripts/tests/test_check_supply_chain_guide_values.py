@@ -136,18 +136,27 @@ def test_a_derived_waiting_period_is_compared_with_the_cooldown(checks: Path, tm
 def test_a_watchdog_marker_is_compared_with_the_policy_file_or_its_default(checks: Path, tmp_path: Path) -> None:
     """``watchdog.limit_hours`` may be absent from the Policy_File; the marker is then read as the default 8."""
     root = _real_copy(tmp_path)
-    assert '"limit_hours": 8' in (root / POLICY).read_text(encoding="utf-8")
+    assert '"limit_hours": 24' in (root / POLICY).read_text(encoding="utf-8")
     guide = root / GUIDES[1]
     base = guide.read_text(encoding="utf-8")
-    guide.write_text(base + "\n<!-- policy:watchdog.limit_hours -->8 hours\n", encoding="utf-8")
+    guide.write_text(base + "\n<!-- policy:watchdog.limit_hours -->24 hours\n", encoding="utf-8")
     assert _run(checks, "--root", str(root))[0] == 0
     guide.write_text(base + "\n<!-- policy:watchdog.limit_hours -->12 hours\n", encoding="utf-8")
     code, out = _run(checks, "--root", str(root))
-    assert code == 1 and "Policy_File wants 8" in out
+    assert code == 1 and "Policy_File wants 24" in out
     policy = root / POLICY
     policy.write_text(
-        policy.read_text(encoding="utf-8").replace('"watchdog": {\n    "limit_hours": 8\n  }', '"x": 1'),
+        policy.read_text(encoding="utf-8").replace('"watchdog": {\n    "limit_hours": 24\n  }', '"x": 1'),
         encoding="utf-8",
     )
+    guide.write_text(base, encoding="utf-8")
+    for path in GUIDES:  # the real guides carry the Policy_File's 24; without the key the default 8 applies
+        (root / path).write_text(
+            (root / path).read_text(encoding="utf-8").replace(
+                "<!-- policy:watchdog.limit_hours -->24", "<!-- policy:watchdog.limit_hours -->8"
+            ),
+            encoding="utf-8",
+        )
+    base = guide.read_text(encoding="utf-8")
     guide.write_text(base + "\n<!-- policy:watchdog.limit_hours -->8 hours\n", encoding="utf-8")
     assert _run(checks, "--root", str(root))[0] == 0  # absent key: the default 8 applies

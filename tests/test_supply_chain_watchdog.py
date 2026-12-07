@@ -172,7 +172,8 @@ def _write(runs: Path, finished_at: datetime, name: str = "123456-1", end_state:
 
 def test_cli_exit_codes(tmp_path: Path) -> None:
     """0 for a fresh record, 1 for an old one, a missing directory and an empty one."""
-    args = ["--runs-dir", str(tmp_path / "runs")]
+    # a Policy_File without watchdog.limit_hours, so the 8-hour default (LIMIT) applies
+    args = ["--runs-dir", str(tmp_path / "runs"), "--policy-file", str(_policy_file(tmp_path, None))]
     assert watchdog_cli.main(args, NOW) == 1  # directory absent
     (tmp_path / "runs").mkdir()
     assert watchdog_cli.main(args, NOW) == 1  # empty
@@ -519,7 +520,7 @@ def test_cli_limit_comes_from_the_policy_file_then_the_default(tmp_path: Path) -
     runs = tmp_path / "runs"
     _write(runs, NOW - timedelta(hours=3), "1-1")
     base = ["--runs-dir", str(runs)]
-    assert watchdog_cli.main(base, NOW) == 0  # default 8 hours
+    assert watchdog_cli.main(base, NOW) == 0  # the repository Policy_File (24 hours)
     assert watchdog_cli.main([*base, "--policy-file", str(_policy_file(tmp_path, 2))], NOW) == 1
     assert watchdog_cli.main([*base, "--policy-file", str(_policy_file(tmp_path, 4))], NOW) == 0
     assert watchdog_cli.main([*base, "--policy-file", str(_policy_file(tmp_path, None))], NOW) == 0

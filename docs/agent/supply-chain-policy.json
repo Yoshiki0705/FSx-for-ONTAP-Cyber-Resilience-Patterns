@@ -88,6 +88,6 @@
     "one_statement_per_document": true
   },
   "watchdog": {
-    "limit_hours": 8
+    "limit_hours": 24
   }
 }
