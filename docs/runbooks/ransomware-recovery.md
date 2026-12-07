@@ -72,7 +72,7 @@ For each branch of the flowchart, decide in advance what the decision rests on a
 
 ## Phase 0: 準備の確認 / Readiness check
 
-インシデントの最中に、前提が無いことに気づかないように、平時に次を確かめる。コマンドの SVM 名、ボリューム名、Snapshot 名は例で、自環境の値に置き換える。
+インシデントの最中に、前提が無いことに気づかないように、平時に次を確かめる。コマンドの SVM 名、ボリューム名、Snapshot 名は例で、自分の環境の値に置き換える。
 Check the following in normal operation so that a missing prerequisite is not discovered during an incident. The SVM, volume and snapshot names in the commands are examples; replace them with your own.
 
 | 前提 / Prerequisite | 確認 / Check | ないときの影響 / Impact if missing |
@@ -367,7 +367,7 @@ When the restore target in the recovery account is created on the day, its creat
 | MPA の承認チーム | ボールトの所有アカウントが使えないときの承認者の役割と、承認を依頼する経路。別の AWS Organizations に置く |
 | `--backup-vault-account-id` の値 | ボールトを持つアカウントの ID。共有したボールトの復旧ポイントの一覧に要る |
 
-復元に要する時間の見込みは、[復旧の測定結果](../ja/recovery-measurement-results.md#論理エアギャップボールトの経路バックアップコピー復元)にある（検証用ファイルシステム 1 台、1 GiB と 50 GiB、各 4 回）。自環境で測り直す。
+復元に要する時間の見込みは、[復旧の測定結果](../ja/recovery-measurement-results.md#論理エアギャップボールトの経路バックアップコピー復元)にある（検証用ファイルシステム 1 台、1 GiB と 50 GiB、各 4 回）。自分の環境で測り直す。
 The measured restore durations are in the [recovery measurement results](../en/recovery-measurement-results.md) (one verification file system, 1 GiB and 50 GiB, 4 runs each). Measure again in your own environment.
 
 1. 復旧アカウントで、共有された論理エアギャップボールトの復旧ポイントを確認する。RAM で共有されたボールトへの要求には `--backup-vault-account-id` が要る（documented）。
@@ -534,7 +534,7 @@ aws sqs receive-message --queue-url "$QUEUE_URL" --max-number-of-messages 1
 
 ### 承認 (Approve — アクセス復旧)
 
-承認すると、上の表のとおりの復旧が行われる。承認する前に、次を確かめる。承認の役割は、Phase 0 の判断点の表で決めた役割（アクセスの再開を判断する、業務の担当）である。スタック名 `fsxn-cyber-resilience-events-dev` とシークレット名は、この runbook の既定の名前で、自環境の名前（`<stack-name>`）に読み替える。
+承認すると、上の表のとおりの復旧が行われる。承認する前に、次を確かめる。承認の役割は、Phase 0 の判断点の表で決めた役割（アクセスの再開を判断する、業務の担当）である。スタック名 `fsxn-cyber-resilience-events-dev` とシークレット名は、この runbook の既定の名前で、自分の環境の名前（`<stack-name>`）に読み替える。
 Approving performs the recovery described in the table above. Before you approve, check the following. The role that approves is the role decided in the decision-points table (the workload owner who decides to re-enable access). The stack name `fsxn-cyber-resilience-events-dev` and the secret name are this runbook's default names; read them as your own (`<stack-name>`).
 
 - 業務の担当が、アクセスの再開に同意している
