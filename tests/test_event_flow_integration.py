@@ -55,7 +55,11 @@ SAMPLE_FPOLICY_EVENTS = [
 ]
 
 QUARANTINE_RULE_PATTERN = {
-    "source": ["fsxn.cyber-resilience.fpolicy", "fsxn.cyber-resilience.arp"],
+    "source": [
+        "fsxn.cyber-resilience.fpolicy",
+        "fsxn.cyber-resilience.arp",
+        "fsxn.cyber-resilience.scanner",
+    ],
     "detail-type": ["MalwareDetected", "RansomwareDetected"],
 }
 
@@ -80,6 +84,7 @@ class TestEventTransformerPipeline:
         assert result["published"] == 1
         entry = mock_events.put_events.call_args[1]["Entries"][0]
         assert entry["Source"] == "fsxn.cyber-resilience.scanner"
+        assert entry["Source"] in QUARANTINE_RULE_PATTERN["source"]
         assert entry["DetailType"] == "MalwareDetected"
         assert entry["EventBusName"] == "fsxn-cyber-resilience-security-dev"
 
@@ -198,7 +203,9 @@ class TestStepFunctionsAslValidation:
 
         sm = template["Resources"]["QuarantineStateMachine"]
         asl_string = sm["Properties"]["DefinitionString"]["Sub"]
-        return json.loads(asl_string)
+        # CloudFormation substitutes the parameter; its default (0) puts no lock.
+        lock_default = str(template["Parameters"]["ForensicSnapshotLockHours"]["Default"])
+        return json.loads(asl_string.replace("${ForensicSnapshotLockHours}", lock_default))
 
     def test_asl_starts_at_create_forensic_snapshot(self, quarantine_asl):
         assert quarantine_asl["StartAt"] == "CreateForensicSnapshot"
@@ -330,7 +337,7 @@ class TestStepFunctionsAslValidation:
             conditions = rule["And"]
             assert {"Variable": "$.approval.approved", "IsPresent": True} in conditions
             decisions[rule["Next"]] = next(c["BooleanEquals"] for c in conditions if "BooleanEquals" in c)
-        assert decisions == {"RestoreAccess": True, "CreateFlexClone": False}
+        assert decisions == {"RestoreAccess": True, "CheckSnapshotForClone": False}
 
     @pytest.mark.parametrize(("approved", "final_state"), [(True, "RestoreAccess"), (False, "CreateFlexClone")])
     def test_every_path_resolves_on_the_runbook_approval_flow(
@@ -363,6 +370,10 @@ class TestStepFunctionsAslValidation:
             state = states[name]
             if state["Type"] == "Choice":
                 name = _choose(state, data)
+                continue
+            if state["Type"] == "Pass":
+                data = {**data, state["ResultPath"][2:]: state["Result"]}
+                name = state["Next"]
                 continue
             for path in re.findall(r"(?<!\$)\$\.[\w.]+", json.dumps(state.get("Parameters", {}))):
                 assert _resolve(data, path) is not _MISSING, f"{name}: {path} is not in {data}"

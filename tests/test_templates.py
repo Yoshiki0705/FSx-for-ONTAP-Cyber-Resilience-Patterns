@@ -340,6 +340,7 @@ class TestSqsSourcedLambdaDlqSkip:
             # Encrypted with SSE-SQS, which CKV_AWS_27 does not recognize.
             "ApprovalWebhookDlq": ["CKV_AWS_27"],
             "QuarantineRuleDlq": ["CKV_AWS_27"],
+            "NotificationRuleDlq": ["CKV_AWS_27"],
         }
 
     def test_quarantine_has_no_event_source_mapping(self) -> None:

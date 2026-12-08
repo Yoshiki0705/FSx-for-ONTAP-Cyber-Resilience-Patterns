@@ -62,9 +62,11 @@ Parameters:
     ConstraintDescription: Use full SNS topic ARNs separated by commas, with no spaces and no wildcard.
     Description: >
       Comma-separated full ARNs of the SNS topics that may send scan results to the batch-scan
-      result queue. Topics must be in this account (the queue policy also requires aws:SourceAccount
-      to be this account). Empty (default) creates no queue policy, so no SNS topic can send to the
-      queue. A topic still needs its own subscription to the queue, which this stack does not create.
+      result queue. A topic may be in another account; subscribe the queue from this account (the
+      queue owner) so that no confirmation message reaches the queue, and let the topic policy allow
+      sns:Subscribe for this account. Empty (default) creates no queue policy, so no SNS topic can
+      send to the queue. Each topic still needs its own subscription with RawMessageDelivery true,
+      which this stack does not create (the transformer also unwraps an SNS envelope).
 
   FallbackNotificationEmail:
     Type: String
@@ -82,6 +84,31 @@ Parameters:
     Description: >
       Age in seconds of the oldest message in the approval queue that raises the
       approval wait alarm. Must be shorter than the 24-hour approval timeout.
+
+  ForensicSnapshotLockHours:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    MaxValue: 8760
+    Description: >
+      Hours of tamperproof lock to put on the forensic snapshot of each quarantine (0, the
+      default, puts no lock). A lock cannot be removed or shortened before it expires: the
+      snapshot cannot be deleted, and neither can the volume while it holds an unexpired locked
+      snapshot. ONTAP accepts the lock only on volumes with snapshot locking enabled and a
+      compliance clock initialized; on other volumes the lock step fails, the workflow records
+      lockError and still quarantines. The lock step has not been run against a real file
+      system in this repository; try it on a throwaway volume with a short value first.
+
+  IngestionQueueAgeAlarmThresholdSeconds:
+    Type: Number
+    Default: 300
+    MinValue: 60
+    MaxValue: 86400
+    Description: >
+      Age in seconds of the oldest message in the security event queue or the batch-scan result
+      queue that raises the queue age alarms (5 one-minute periods in a row). In the AWS run the
+      transformer read a message within 42 s of the SNS publish (batch window 30 s), so the
+      default leaves room for that and for retries.
 
   ApprovalWebhookEndpoint:
     Type: String
@@ -264,9 +291,14 @@ Resources:
       EventBusName: !Ref SecurityEventBus
       State: !If [AutoQuarantineOn, ENABLED, DISABLED]
       EventPattern:
+        # The event transformer maps a body with "source": "scanner" (TrendAI and other
+        # scan results on BatchScanResultQueue) to fsxn.cyber-resilience.scanner. Without
+        # that source here, a MALICIOUS scan result reached only the alert topic and started
+        # no quarantine (observed on AWS).
         source:
           - 'fsxn.cyber-resilience.fpolicy'
           - 'fsxn.cyber-resilience.arp'
+          - 'fsxn.cyber-resilience.scanner'
         detail-type:
           - 'MalwareDetected'
           - 'RansomwareDetected'
@@ -342,6 +374,57 @@ Resources:
       Targets:
         - Id: NotificationTopic
           Arn: !Ref SecurityAlertTopic
+          # Same choice as RuleQuarantine: an alert older than an hour goes to the
+          # dead-letter queue and NotificationRuleDlqAlarm tells a person, instead of the
+          # event retrying for the 24 hours EventBridge allows. A publish the topic refuses
+          # (key policy, topic policy) lands there too.
+          RetryPolicy:
+            MaximumEventAgeInSeconds: 3600
+            MaximumRetryAttempts: 24
+          DeadLetterConfig:
+            Arn: !GetAtt NotificationRuleDlq.Arn
+  # Events the notification rule could not deliver to the alert topic.
+  NotificationRuleDlq:
+    Type: AWS::SQS::Queue
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_27
+            comment: >-
+              The queue is encrypted at rest with SQS managed encryption
+              (SqsManagedSseEnabled: true). This check accepts only KmsMasterKeyId.
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
+    Properties:
+      QueueName: !Sub '${ProjectName}-notify-rule-dlq-${Environment}'
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: event-driven
+        - Key: Component
+          Value: notify-rule-dlq
+  NotificationRuleDlqPolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref NotificationRuleDlq
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowNotificationRule
+            Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: 'sqs:SendMessage'
+            Resource: !GetAtt NotificationRuleDlq.Arn
+            Condition:
+              ArnEquals:
+                'aws:SourceArn': !GetAtt RuleNotification.Arn
 
   # ---------------------------------------------------------------
   # SNS - Security alert notifications
@@ -601,8 +684,8 @@ Resources:
               "Catch": [
                 {
                   "ErrorEquals": ["States.ALL"],
-                  "ResultPath": "$.error",
-                  "Next": "NotifyFailure"
+                  "ResultPath": "$.snapshotError",
+                  "Next": "RestrictExportPolicy"
                 }
               ]
             },
@@ -640,7 +723,7 @@ Resources:
                     { "Variable": "$.quarantine.status", "IsPresent": true },
                     { "Variable": "$.quarantine.status", "StringEquals": "quarantined" }
                   ],
-                  "Next": "SendAlert"
+                  "Next": "CheckSnapshotResult"
                 }
               ],
               "Default": "NotifyQuarantineIncomplete"
@@ -669,6 +752,96 @@ Resources:
                 }
               ],
               "End": true
+            },
+            "CheckSnapshotResult": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "Variable": "$.snapshotError",
+                  "IsPresent": true,
+                  "Next": "SendAlertNoSnapshot"
+                }
+              ],
+              "Default": "SetLockHours"
+            },
+            "SendAlertNoSnapshot": {
+              "Type": "Task",
+              "Resource": "arn:${AWS::Partition}:states:::sns:publish",
+              "Parameters": {
+                "TopicArn": "${SecurityAlertTopic}",
+                "Subject": "CRITICAL: Quarantine Executed - Forensic Snapshot FAILED",
+                "Message.$": "States.Format('Volume {} quarantined. Severity: {}. The forensic snapshot could not be created ({}: {}), so the volume was contained without a point-in-time copy. Create a snapshot by hand before you change any data. An approval request is waiting in the approval queue; a rejection will not create a clone.', $.detail.volumeId, $.detail.severity, $.snapshotError.Error, $.snapshotError.Cause)"
+              },
+              "ResultPath": "$.alert",
+              "Next": "WaitForApproval",
+              "Retry": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "ResultPath": "$.alertError",
+                  "Next": "NotifyFallback"
+                }
+              ]
+            },
+            "SetLockHours": {
+              "Type": "Pass",
+              "Result": { "hours": "${ForensicSnapshotLockHours}" },
+              "ResultPath": "$.lockConfig",
+              "Next": "CheckSnapshotLock"
+            },
+            "CheckSnapshotLock": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "And": [
+                    { "Variable": "$.lockConfig.hours", "IsPresent": true },
+                    { "Not": { "Variable": "$.lockConfig.hours", "StringEquals": "0" } }
+                  ],
+                  "Next": "LockForensicSnapshot"
+                }
+              ],
+              "Default": "SendAlert"
+            },
+            "LockForensicSnapshot": {
+              "Type": "Task",
+              "Resource": "${QuarantineLambda.Arn}",
+              "Parameters": {
+                "action": "lock_forensic_snapshot",
+                "volumeId.$": "$.detail.volumeId",
+                "svmId.$": "$.detail.svmId",
+                "snapshotName.$": "$.snapshot.Snapshot.Name",
+                "lockHours.$": "$.lockConfig.hours"
+              },
+              "ResultPath": "$.lock",
+              "Next": "SendAlert",
+              "Retry": [
+                {
+                  "ErrorEquals": ["OntapApiError"],
+                  "IntervalSeconds": 3,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                },
+                {
+                  "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.SdkClientException", "Lambda.TooManyRequestsException"],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "ResultPath": "$.lockError",
+                  "Next": "SendAlert"
+                }
+              ]
             },
             "SendAlert": {
               "Type": "Task",
@@ -775,7 +948,7 @@ Resources:
                     { "Variable": "$.approval.reason", "IsString": true },
                     { "Not": { "Variable": "$.approval.reason", "StringEquals": "" } }
                   ],
-                  "Next": "CreateFlexClone"
+                  "Next": "CheckSnapshotForClone"
                 }
               ],
               "Default": "NotifyFailure"
@@ -802,6 +975,43 @@ Resources:
                   "ErrorEquals": ["States.ALL"],
                   "ResultPath": "$.error",
                   "Next": "NotifyFailure"
+                }
+              ],
+              "End": true
+            },
+            "CheckSnapshotForClone": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "Variable": "$.snapshot.Snapshot.Name",
+                  "IsPresent": true,
+                  "Next": "CreateFlexClone"
+                }
+              ],
+              "Default": "NotifyNoClone"
+            },
+            "NotifyNoClone": {
+              "Type": "Task",
+              "Resource": "arn:${AWS::Partition}:states:::sns:publish",
+              "Parameters": {
+                "TopicArn": "${SecurityAlertTopic}",
+                "Subject": "Quarantine kept - no forensic clone",
+                "Message.$": "States.Format('The restore of volume {} was rejected, so it stays quarantined. No forensic clone was created because the workflow has no forensic snapshot to clone from. Create a snapshot and a clone by hand if the investigation needs one.', $.detail.volumeId)"
+              },
+              "ResultPath": "$.alert",
+              "Retry": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "ResultPath": "$.notifyError",
+                  "Next": "NotificationFailed"
                 }
               ],
               "End": true
@@ -1005,9 +1215,11 @@ Resources:
 
   # Lets the SNS topics named in ScanResultTopicArns send to the queue, and no others. A body that
   # arrives here with verdict MALICIOUS becomes a MalwareDetected event and starts a quarantine,
-  # so the sender is named, not matched by a pattern. aws:SourceAccount is this account, which
-  # keeps a topic of another account out even if its ARN is listed. With an empty parameter the
-  # policy is not created and the queue accepts no SNS delivery.
+  # so the sender is named by its full ARN, not matched by a pattern (an unlisted topic in the
+  # same account was refused on AWS: NumberOfNotificationsFailed 1, no execution). The ARN holds
+  # the topic's account, so a listed topic in another account (a scanner account) is allowed and
+  # no other topic of that account is. With an empty parameter the policy is not created and the
+  # queue accepts no SNS delivery.
   BatchScanResultQueuePolicy:
     Type: AWS::SQS::QueuePolicy
     Condition: HasScanResultTopics
@@ -1026,8 +1238,6 @@ Resources:
             Condition:
               ArnEquals:
                 aws:SourceArn: !Split [',', !Ref ScanResultTopicArns]
-              StringEquals:
-                aws:SourceAccount: !Ref 'AWS::AccountId'
 
   # ---------------------------------------------------------------
   # Lambda - Quarantine actions (ONTAP REST API calls)
@@ -1578,6 +1788,104 @@ Resources:
           Value: event-driven
         - Key: Component
           Value: quarantine-rule-dlq
+  # The notification rule could not publish an event to the alert topic. The alert topic is the
+  # thing that failed, so this alarm notifies the fallback topic.
+  NotificationRuleDlqAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-notify-rule-dlq-${Environment}'
+      AlarmDescription: >-
+        EventBridge could not deliver a security event to the alert topic and gave up after its
+        retries. Nobody was told about that event through the alert topic. Read the message in the
+        notification-rule dead-letter queue. Runbook: docs/runbooks/ransomware-recovery.md, section
+        "アラームと手順の対応 / Alarms and the runbook sections".
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt NotificationRuleDlq.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions:
+        - !Ref AlertFallbackTopic
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: event-driven
+        - Key: Component
+          Value: notify-rule-dlq
+  # A detection that waits in an ingestion queue has not become an event yet, so no quarantine
+  # started for it. The DLQ alarms fire only after three failed receives; these fire when the
+  # transformer stops reading (mapping disabled, function throttled or broken before it returns).
+  SecurityEventQueueAgeAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-security-events-age-${Environment}'
+      AlarmDescription: >-
+        The oldest message in the security event queue is older than the threshold. Detections in it
+        have not been forwarded, so no quarantine started for them. Check the event source mapping and
+        the event transformer. Runbook: docs/runbooks/ransomware-recovery.md, section
+        "アラームと手順の対応 / Alarms and the runbook sections".
+      Namespace: AWS/SQS
+      MetricName: ApproximateAgeOfOldestMessage
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt SecurityEventQueue.QueueName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 5
+      Threshold: !Ref IngestionQueueAgeAlarmThresholdSeconds
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions:
+        - !Ref SecurityAlertTopic
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: event-driven
+        - Key: Component
+          Value: security-event-queue
+  BatchScanResultQueueAgeAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-batch-scan-results-age-${Environment}'
+      AlarmDescription: >-
+        The oldest message in the batch-scan result queue is older than the threshold. Scan results in
+        it have not been forwarded, so no quarantine started for them. Check the event source mapping
+        and the event transformer. Runbook: docs/runbooks/ransomware-recovery.md, section
+        "アラームと手順の対応 / Alarms and the runbook sections".
+      Namespace: AWS/SQS
+      MetricName: ApproximateAgeOfOldestMessage
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt BatchScanResultQueue.QueueName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 5
+      Threshold: !Ref IngestionQueueAgeAlarmThresholdSeconds
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions:
+        - !Ref SecurityAlertTopic
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: event-driven
+        - Key: Component
+          Value: batch-scan-result-queue
 
   # ---------------------------------------------------------------
   # Quarantine workflow failure alarm
@@ -2095,3 +2403,6 @@ Outputs:
   QuarantineRuleDlqUrl:
     Description: SQS queue URL that holds detection events EventBridge could not hand to the quarantine workflow (QuarantineRuleDlqAlarm)
     Value: !Ref QuarantineRuleDlq
+  NotificationRuleDlqUrl:
+    Description: SQS queue URL that holds security events EventBridge could not deliver to the alert topic (NotificationRuleDlqAlarm)
+    Value: !Ref NotificationRuleDlq

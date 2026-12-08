@@ -211,12 +211,12 @@ curl -fsSo bundle-ap-northeast-1.pem https://fsx-aws-certificates.s3.amazonaws.c
 openssl x509 -in bundle-ap-northeast-1.pem -noout -subject -fingerprint -sha256
 ```
 
-**既存のデプロイへの影響**: テンプレート `templates/event-driven.yaml` は、まだ `ONTAP_CA_BUNDLE` も `ONTAP_TLS_VERIFY` も Lambda に渡していない（テンプレートの変更は別の PR）。この変更を取り込んだ Lambda は、環境変数の追加なしでは、管理エンドポイントへの接続を `OntapTlsError` で拒否する。隔離の Lambda では、`restrict_export_policy` が例外を返し、Step Functions の `States.ALL` の Catch が `NotifyFailure` へ進むので、エクスポートポリシーは変わらず（隔離は掛からず）、通知が出る。この動作は、テンプレートの状態機械の記述を読んで確かめた。実機では確かめていない。取り込み前に、次のどちらかを済ませる。
+**既存のデプロイへの影響**: `templates/event-driven.yaml` は、`OntapTlsVerify` が `true`（既定）のとき、隔離の Lambda に `ONTAP_TLS_VERIFY=true` と `ONTAP_CA_BUNDLE=/var/task/fsx-ca-bundle.pem` を渡す。バンドルは `./scripts/package-lambdas.sh --with-ca-bundle --region <region>`（`./scripts/deploy.sh <env> package` の既定）でパッケージに入る。バンドルのないパッケージでは、クライアントの作成時に `FileNotFoundError` になり、Step Functions の `States.ALL` の Catch が `NotifyFailure` へ進むので、隔離は掛からずに通知だけが出る。`make deploy-existing` と `scripts/deploy.sh` は、`ONTAP_TLS_VERIFY` が `true` でマニフェストにバンドルの記録（`fsx-ca-bundle-sha256`）がなければ、AWS を呼ぶ前に止まる。2026-12-08 に、東京リージョンの FSx for ONTAP（ONTAP 9.19.1P4、SINGLE_AZ_1）で、管理エンドポイントの DNS 名へ接続して確かめた。バンドルを入れたパッケージでは、検証が通って隔離と復旧が成功した。対照として `ONTAP_CA_BUNDLE` を Lambda の実行環境のシステムの信頼ストア（`/etc/pki/tls/certs/ca-bundle.crt`）に向けると、`OntapTlsError` で失敗した（各 1 回）。取り込み前に、次のどちらかを済ませる。
 
 1. バンドルをパッケージに入れ、`ONTAP_CA_BUNDLE` を設定する（推奨。接続先をバンドルの CA で確かめる）。
 2. 検証しないことを受け入れて、`ONTAP_TLS_VERIFY=false` を設定する。接続先が本物の管理エンドポイントかを TLS では確かめられないので、Lambda のセキュリティグループから管理エンドポイントへの経路を限定する。
 
-`OntapClient` を使う他の Lambda（コンプライアンス収集、ARP の有効化、セキュリティ設定のカスタムリソース）も同じ設定を読む。バンドルが管理エンドポイントのホスト名と合うか（証明書の名前の検査）は、この PR では確かめていない。
+`OntapClient` を使う他の Lambda（コンプライアンス収集、ARP の有効化、セキュリティ設定のカスタムリソース）も同じ設定を読む。上の確認は、隔離の Lambda で、管理エンドポイントの DNS 名へ接続したもので、証明書の名前の検査も通っている。IP アドレスで接続したときの名前の検査は確かめていない。
 
 `OntapClient` in `solutions/shared/ontap_client.py` now verifies the server certificate by default (it did not before). The AWS documentation gives two options for calling the ONTAP REST API with `fsxadmin`: disable TLS validation, or trust the per-Region AWS certificate authority bundle ([Managing FSx for ONTAP resources using NetApp applications](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/managing-resources-ontap-apps.html), "Using the ONTAP REST API"). For public Regions the bundle is at `https://fsx-aws-certificates.s3.amazonaws.com/bundle-<aws-region>.pem` (the GovCloud and China URLs are in the same page). The `ap-northeast-1` bundle, fetched once and only read, holds one certificate whose issuer and subject are both `Amazon FSx Root CA 1 for ap-northeast-1`; no connection to a management endpoint was made. The `certifi` 2026.11.20 bundle has no certificate with that name, so the default trust store alone does not verify the endpoint: pass the bundle. The `curl` examples in the AWS documentation use `-k`.
 
@@ -228,12 +228,12 @@ openssl x509 -in bundle-ap-northeast-1.pem -noout -subject -fingerprint -sha256
 
 Any other value of `ONTAP_TLS_VERIFY` (empty, `true`, a typo) keeps verification on.
 
-**Impact on existing deployments**: `templates/event-driven.yaml` does not yet pass `ONTAP_CA_BUNDLE` or `ONTAP_TLS_VERIFY` to the Lambda (the template change is a separate PR). A Lambda built from this change refuses the management endpoint with `OntapTlsError` unless one of them is set. In the quarantine Lambda, `restrict_export_policy` then raises, the `States.ALL` Catch of the state machine goes to `NotifyFailure`, the export policy stays as it was (no quarantine is applied) and a notification is sent. This was read from the state machine definition and not run on a real file system. Before taking the change, do one of these:
+**Impact on existing deployments**: with `OntapTlsVerify` set to `true` (the default), `templates/event-driven.yaml` gives the quarantine Lambda `ONTAP_TLS_VERIFY=true` and `ONTAP_CA_BUNDLE=/var/task/fsx-ca-bundle.pem`. The bundle gets into the package with `./scripts/package-lambdas.sh --with-ca-bundle --region <region>` (the default of `./scripts/deploy.sh <env> package`). A package without it raises `FileNotFoundError` when the client is created; the `States.ALL` Catch of the state machine goes to `NotifyFailure`, so no quarantine is applied and only a notification is sent. `make deploy-existing` and `scripts/deploy.sh` stop before any AWS call when `ONTAP_TLS_VERIFY` is `true` and the manifest records no bundle (`fsx-ca-bundle-sha256`). This was checked on 2026-12-08 against an FSx for ONTAP file system in the Tokyo Region (ONTAP 9.19.1P4, SINGLE_AZ_1), connecting to the DNS name of the management endpoint: with the bundle in the package, verification passed and the quarantine and the restore succeeded. As a control, pointing `ONTAP_CA_BUNDLE` at the system trust store of the Lambda runtime (`/etc/pki/tls/certs/ca-bundle.crt`) failed with `OntapTlsError` (once each). Before taking the change, do one of these:
 
 1. Put the bundle in the package and set `ONTAP_CA_BUNDLE` (recommended; the bundle's CA authenticates the endpoint).
 2. Accept unauthenticated connections and set `ONTAP_TLS_VERIFY=false`; restrict the path from the Lambda security group to the management endpoint, because TLS no longer confirms the peer.
 
-The other Lambdas that use `OntapClient` (compliance collector, ARP enablement, the security-configuration custom resource) read the same settings. Whether the bundle matches the management endpoint host name (the certificate name check) was not tested in this change.
+The other Lambdas that use `OntapClient` (compliance collector, ARP enablement, the security-configuration custom resource) read the same settings. The check above used the quarantine Lambda and the DNS name of the management endpoint, so the certificate name check passed as well. Connecting by IP address was not tested.
 
 ## Step 6: Storage Stack のデプロイと ONTAP セキュリティ設定
 

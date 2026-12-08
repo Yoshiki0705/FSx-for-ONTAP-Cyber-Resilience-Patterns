@@ -57,8 +57,17 @@ _UNSAFE_NAME = re.compile(r"[\s\x00-\x1f\x7f]")
 
 _ACTIONS_NEEDING_SVM = frozenset({"restrict_export_policy", "restore_export_policy", "create_forensic_clone"})
 _ACTIONS = frozenset(
-    {"restrict_export_policy", "restore_export_policy", "create_forensic_snapshot", "create_forensic_clone"}
+    {
+        "restrict_export_policy",
+        "restore_export_policy",
+        "create_forensic_snapshot",
+        "create_forensic_clone",
+        "lock_forensic_snapshot",
+    }
 )
+#: Upper bound of a forensic snapshot lock, in hours (one year). The template parameter has the
+#: same maximum. A lock cannot be shortened or removed before it expires.
+MAX_LOCK_HOURS = 8760
 
 
 @dataclass(frozen=True)
@@ -114,6 +123,8 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         result = _restore_export_policy(client, targets, original_policy)
     elif action == "create_forensic_snapshot":
         result = _create_forensic_snapshot(client, event, targets)
+    elif action == "lock_forensic_snapshot":
+        result = _lock_forensic_snapshot(client, event, targets)
     else:
         result = _create_forensic_clone(client, event, targets)
 
@@ -267,6 +278,53 @@ def _create_forensic_snapshot(client: Any, event: dict[str, Any], targets: Targe
     }
 
 
+def _lock_forensic_snapshot(client: Any, event: dict[str, Any], targets: Targets) -> dict[str, Any]:
+    """Give the forensic snapshot a tamperproof lock that expires after ``lockHours``.
+
+    The lock is irreversible until it expires: the snapshot cannot be deleted, and the volume
+    cannot be deleted while it holds an unexpired locked snapshot. ONTAP accepts the lock only on a
+    volume with snapshot locking enabled and a compliance clock initialized; otherwise it refuses
+    and this action raises, and the workflow carries on to containment.
+
+    Args:
+        client: ONTAP API client.
+        event: ``snapshotName`` (the FSx snapshot name, also its ONTAP name) and ``lockHours``
+            (an integer, or a string of digits, from 1 to ``MAX_LOCK_HOURS``).
+        targets: Resolved volume.
+
+    Returns:
+        ``status`` ``locked`` with the expiry ONTAP reports.
+
+    Raises:
+        ValueError: If ``snapshotName`` or ``lockHours`` is missing or out of range.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    name = event.get("snapshotName")
+    if not isinstance(name, str) or not name or _UNSAFE_NAME.search(name):
+        raise ValueError("snapshotName is required to lock the forensic snapshot")
+    hours = event.get("lockHours")
+    # The state machine passes the template parameter as a string of digits.
+    if isinstance(hours, str) and hours.isdigit():
+        hours = int(hours)
+    if isinstance(hours, bool) or not isinstance(hours, int) or not 1 <= hours <= MAX_LOCK_HOURS:
+        raise ValueError(f"lockHours must be an integer from 1 to {MAX_LOCK_HOURS}")
+    expiry = (datetime.now(timezone.utc) + timedelta(hours=hours)).replace(microsecond=0)
+    expiry_iso = expiry.isoformat().replace("+00:00", "Z")
+
+    logger.info("Locking snapshot %s on volume %s for %d hours", name, targets.volume_ref, hours)
+    record = client.lock_snapshot(targets.volume_uuid, name, expiry_iso)
+    return {
+        "status": "locked",
+        "volumeUuid": targets.volume_uuid,
+        "snapshotName": name,
+        "snapshotUuid": record.get("uuid", ""),
+        "snaplockExpiryTime": record.get("snaplock_expiry_time", ""),
+        "requestedExpiryTime": expiry_iso,
+        "timestamp": _now_iso(),
+    }
+
+
 def _create_forensic_clone(client: Any, event: dict[str, Any], targets: Targets) -> dict[str, Any]:
     """Create a FlexClone for forensic investigation, in the SVM of the parent volume.
 
@@ -282,7 +340,9 @@ def _create_forensic_clone(client: Any, event: dict[str, Any], targets: Targets)
     """
     snapshot_name = event.get("snapshotName") or None
     snapshot_uuid = event.get("snapshotUuid") or None
-    clone_name = f"forensic_clone_{int(time.time())}"
+    # ONTAP volume names take letters, digits and underscores. The random part keeps two
+    # rejections in the same second from colliding on the name.
+    clone_name = f"forensic_clone_{int(time.time())}_{uuid.uuid4().hex[:8]}"
 
     logger.info("Creating forensic clone %s from volume %s", clone_name, targets.volume_ref)
     result = client.create_clone(

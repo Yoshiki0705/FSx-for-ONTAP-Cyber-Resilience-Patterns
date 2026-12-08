@@ -33,6 +33,14 @@ def client(mock_credentials):
         )
 
 
+def _json_response(status: int, payload: dict) -> MagicMock:
+    """Return a mock HTTP response with a JSON body."""
+    response = MagicMock()
+    response.status = status
+    response.data = json.dumps(payload).encode()
+    return response
+
+
 class TestOntapClientInit:
     """Tests for OntapClient initialization."""
 
@@ -113,53 +121,88 @@ class TestVolumeOperations:
         assert volume["state"] == "online"
 
     def test_create_snapshot(self, client):
-        mock_response = MagicMock()
-        mock_response.status = 201
-        mock_response.data = json.dumps({"name": "forensic-snap-001"}).encode()
-
-        client._http.request = MagicMock(return_value=mock_response)
+        """The result carries the snapshot's own UUID (read back by name), not the job's."""
+        client._http.request = MagicMock(
+            side_effect=[
+                _json_response(201, {"uuid": "job-uuid-9"}),
+                _json_response(200, {"records": [{"uuid": "snap-uuid-1", "name": "forensic-snap-001"}]}),
+            ]
+        )
         result = client.create_snapshot("vol-uuid-1", "forensic-snap-001")
-
-        assert result["name"] == "forensic-snap-001"
-        call_args = client._http.request.call_args
-        assert "vol-uuid-1" in call_args[0][1]
-        assert "snapshots" in call_args[0][1]
+        assert result == {"uuid": "snap-uuid-1", "name": "forensic-snap-001", "job": "job-uuid-9"}
+        post, lookup = client._http.request.call_args_list
+        assert post[0][0] == "POST" and "/storage/volumes/vol-uuid-1/snapshots" in post[0][1]
+        assert lookup[0][0] == "GET"
+        assert "/storage/volumes/vol-uuid-1/snapshots?name=forensic-snap-001&fields=uuid,name" in lookup[0][1]
 
     def test_create_clone(self, client):
-        mock_response = MagicMock()
-        mock_response.status = 201
-        mock_response.data = json.dumps({"name": "forensic-clone"}).encode()
-
-        client._http.request = MagicMock(return_value=mock_response)
+        """The result carries the clone volume's own UUID (read back by name), not the job's."""
+        client._http.request = MagicMock(
+            side_effect=[
+                _json_response(201, {"uuid": "job-uuid-9"}),
+                _json_response(200, {"records": [{"uuid": "clone-uuid-1", "name": "forensic-clone"}]}),
+            ]
+        )
         result = client.create_clone(
             svm_uuid="svm-uuid-1",
             parent_volume_uuid="vol-uuid-1",
             clone_name="forensic-clone",
             snapshot_uuid="snap-uuid-1",
         )
-
-        assert result["name"] == "forensic-clone"
-        call_args = client._http.request.call_args
-        body = json.loads(call_args[1]["body"])
+        assert result == {"uuid": "clone-uuid-1", "name": "forensic-clone", "job": "job-uuid-9"}
+        post, lookup = client._http.request.call_args_list
+        body = json.loads(post[1]["body"])
         assert body["clone"]["is_flexclone"] is True
         assert body["clone"]["parent_snapshot"]["uuid"] == "snap-uuid-1"
+        assert lookup[0][0] == "GET"
+        assert "/storage/volumes?name=forensic-clone&svm.uuid=svm-uuid-1&fields=uuid,name" in lookup[0][1]
 
     def test_create_clone_with_snapshot_name(self, client):
         """The parent snapshot can be named; ONTAP REST accepts ``parent_snapshot.name``."""
-        mock_response = MagicMock()
-        mock_response.status = 201
-        mock_response.data = json.dumps({"name": "forensic-clone"}).encode()
-        client._http.request = MagicMock(return_value=mock_response)
-
+        client._http.request = MagicMock(
+            side_effect=[
+                _json_response(201, {"uuid": "job-uuid-9"}),
+                _json_response(200, {"records": [{"uuid": "clone-uuid-1", "name": "forensic-clone"}]}),
+            ]
+        )
         client.create_clone(
             svm_uuid="svm-uuid-1",
             parent_volume_uuid="vol-uuid-1",
             clone_name="forensic-clone",
             snapshot_name="forensic-2026-06-25T10:30:00Z",
         )
-
-        body = json.loads(client._http.request.call_args[1]["body"])
+        body = json.loads(client._http.request.call_args_list[0][1]["body"])
         assert body["clone"]["parent_snapshot"] == {"name": "forensic-2026-06-25T10:30:00Z"}
+
+    @pytest.mark.parametrize("records", [[], [{"uuid": "a", "name": "n"}, {"uuid": "b", "name": "n"}]])
+    def test_create_clone_raises_when_the_lookup_is_not_exactly_one_record(self, client, records):
+        client._http.request = MagicMock(
+            side_effect=[_json_response(201, {"uuid": "job-uuid-9"}), _json_response(200, {"records": records})]
+        )
+        with pytest.raises(OntapApiError) as exc_info:
+            client.create_clone(svm_uuid="s", parent_volume_uuid="v", clone_name="n", snapshot_name="snap")
+        assert exc_info.value.status_code == 404
+        assert f"{len(records)} records" in exc_info.value.message
+
+    @pytest.mark.parametrize("records", [[], [{"uuid": "a", "name": "n"}, {"uuid": "b", "name": "n"}]])
+    def test_create_snapshot_raises_when_the_lookup_is_not_exactly_one_record(self, client, records):
+        client._http.request = MagicMock(
+            side_effect=[_json_response(201, {"uuid": "job-uuid-9"}), _json_response(200, {"records": records})]
+        )
+        with pytest.raises(OntapApiError) as exc_info:
+            client.create_snapshot("vol-uuid-1", "n")
+        assert exc_info.value.status_code == 404
+        assert f"{len(records)} records" in exc_info.value.message
+
+    def test_the_job_uuid_is_never_returned_as_the_object_uuid(self, client):
+        client._http.request = MagicMock(
+            side_effect=[
+                _json_response(201, {"uuid": "job-uuid-9"}),
+                _json_response(200, {"records": [{"uuid": "clone-uuid-1", "name": "c"}]}),
+            ]
+        )
+        result = client.create_clone(svm_uuid="s", parent_volume_uuid="v", clone_name="c", snapshot_name="snap")
+        assert result["uuid"] != "job-uuid-9" and result["job"] == "job-uuid-9"
 
 
 class TestArpOperations:
@@ -488,7 +531,12 @@ class TestVolumeExportPolicy:
         assert fake.sent[0][1].count("&name=") == 1
 
     def test_clone_body_names_the_svm_and_the_parent_volume(self, client):
-        fake = _FakeRest({("POST", "/storage/volumes"): [(201, {"uuid": "c1"})]})
+        fake = _FakeRest(
+            {
+                ("POST", "/storage/volumes"): [(201, {"uuid": "job-1"})],
+                ("GET", "/storage/volumes"): [(200, {"records": [{"uuid": "c1", "name": "forensic_clone_1"}]})],
+            }
+        )
         client._http = fake
         client.create_clone(svm_uuid=SVM, parent_volume_uuid=VOL, clone_name="forensic_clone_1", snapshot_name="snap")
         body = fake.sent[0][2]
@@ -547,12 +595,37 @@ class TestErrorHandling:
         success_response.status = 200
         success_response.data = json.dumps({"state": "success", "result": "done"}).encode()
 
-        client._http.request = MagicMock(side_effect=[async_response, running_response, success_response])
+        lookup_response = _json_response(200, {"records": [{"uuid": "snap-uuid", "name": "snap-name"}]})
+        client._http.request = MagicMock(
+            side_effect=[async_response, running_response, success_response, lookup_response]
+        )
 
-        with patch("ontap_client.time.sleep"):
+        with patch("ontap_client.time.sleep") as sleep:
             result = client.create_snapshot("vol-uuid", "snap-name")
 
+        # The job finished; the result is the snapshot read back by name.
+        assert result["uuid"] == "snap-uuid" and result["name"] == "snap-name"
+        # The wait starts short and doubles: 0.25 s, then 0.5 s.
+        assert [c.args[0] for c in sleep.call_args_list] == [0.25, 0.5]
+
+    def test_job_polling_backoff_is_capped_at_the_poll_interval(self, client):
+        job = {"job": {"_links": {"self": {"href": "/api/cluster/jobs/j"}}}}
+        responses = [_json_response(200, {"state": "running"})] * 6 + [_json_response(200, {"state": "success"})]
+        client._http.request = MagicMock(side_effect=responses)
+        with patch("ontap_client.time.sleep") as sleep:
+            result = client._poll_job(_json_response(202, job))
         assert result["state"] == "success"
+        assert [c.args[0] for c in sleep.call_args_list] == [0.25, 0.5, 1.0, 2.0, 2.0, 2.0, 2.0]
+
+    def test_job_polling_gives_up_after_the_two_minute_deadline(self, client):
+        job = {"job": {"_links": {"self": {"href": "/api/cluster/jobs/j"}}}}
+        client._http.request = MagicMock(return_value=_json_response(200, {"state": "running"}))
+        clock = iter([0.0, 10.0, 60.0, 119.0, 121.0])
+        with patch("ontap_client.time.sleep"), patch("ontap_client.time.monotonic", side_effect=lambda: next(clock)):
+            with pytest.raises(OntapApiError) as exc_info:
+                client._poll_job(_json_response(202, job))
+        assert exc_info.value.status_code == 408
+        assert client._http.request.call_count == 3
 
     def test_async_job_polling_failure(self, client):
         async_response = MagicMock()

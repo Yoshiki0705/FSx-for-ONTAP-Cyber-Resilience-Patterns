@@ -136,7 +136,9 @@ deploy_stack() {
         --template-file "$PROJECT_DIR/templates/$template"
         --stack-name "$stack_name"
         --region "$REGION"
-        --capabilities CAPABILITY_NAMED_IAM
+        # event-driven.yaml uses the SAM transform, which needs CAPABILITY_AUTO_EXPAND;
+        # without it the deploy is refused. The other templates do not need it.
+        --capabilities CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND
         --no-fail-on-empty-changeset
         --tags
             "Project=$PROJECT_NAME"
@@ -144,6 +146,11 @@ deploy_stack() {
             "ManagedBy=cloudformation"
     )
 
+    # CloudFormation refuses a template body over 51,200 bytes; event-driven.yaml is larger,
+    # so the template goes through the artifact bucket when one is set.
+    if [[ -n "${LAMBDA_ARTIFACT_BUCKET:-}" ]]; then
+        cmd+=(--s3-bucket "$LAMBDA_ARTIFACT_BUCKET" --s3-prefix templates)
+    fi
     if [[ ${#extra_params[@]} -gt 0 ]]; then
         cmd+=(--parameter-overrides "${extra_params[@]}")
     fi
@@ -245,6 +252,15 @@ deploy_events() {
         exit 1
     fi
 
+    # With TLS verification on, a package without the CA bundle deploys fine and then
+    # fails every quarantine with FileNotFoundError. Refuse that before any AWS call.
+    local tls_verify="${ONTAP_TLS_VERIFY:-true}"
+    if [[ "$tls_verify" == "true" ]] && \
+        ! python3 -c "import json,sys; sys.exit(0 if json.load(open('$manifest')).get('fsx-ca-bundle-sha256') else 1)"; then
+        log_error "$manifest has no fsx-ca-bundle-sha256, so the quarantine package has no CA bundle."
+        log_error "Run ./scripts/deploy.sh $ENV package (packs the bundle), or set ONTAP_TLS_VERIFY=false."
+        exit 1
+    fi
     deploy_stack "${PROJECT_NAME}-events-${ENV}" "event-driven.yaml" \
         "ProjectName=$PROJECT_NAME" \
         "Environment=$ENV" \
@@ -253,7 +269,12 @@ deploy_events() {
         "EventTransformerS3Key=$(python3 -c "import json; print(json.load(open('$manifest'))['event-transformer'])")" \
         "QuarantineActionS3Key=$(python3 -c "import json; print(json.load(open('$manifest'))['quarantine-action'])")" \
         "FsxAdminSecretArn=$secret_arn" \
-        "FsxManagementEndpoint=${FSX_MANAGEMENT_ENDPOINT:-}"
+        "FsxManagementEndpoint=${FSX_MANAGEMENT_ENDPOINT:-}" \
+        "NotificationEmail=${NOTIFICATION_EMAIL:-}" \
+        "FallbackNotificationEmail=${FALLBACK_NOTIFICATION_EMAIL:-}" \
+        "ScanResultTopicArns=${SCAN_RESULT_TOPIC_ARNS:-}" \
+        "OntapTlsVerify=$tls_verify" \
+        "AutoQuarantineEnabled=${AUTO_QUARANTINE_ENABLED:-true}"
 }
 
 deploy_scanning() {

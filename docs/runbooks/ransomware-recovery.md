@@ -530,6 +530,8 @@ In English:
 | `QuarantineExecutionsFailedAlarm` | 隔離のワークフローの実行が FAILED で終わった。ボリュームが隔離されたかどうかは、実行履歴で決まる | Step Functions の実行履歴で、最後に成功した状態と失敗した状態を読む。ボリュームの export policy を ONTAP で確かめ、隔離されていなければ手で封じ込める | 「Immediate: Export Policy 制限（NFS のアクセスブロック）」、「承認の判定値が不正なとき」、「手動復旧 (ワークフロー外)」 |
 | `QuarantineExecutionsTimedOutAlarm` | 実行が 48 時間（ステートマシンの `TimeoutSeconds`）を超えて止められた。承認待ちの 24 時間の期限とは別の安全弁である | 実行履歴で、止まった状態を読む。ボリュームの export policy を ONTAP で確かめる | 「タイムアウト (24 時間経過)」、「手動復旧 (ワークフロー外)」 |
 | `ApprovalWaitingAlarm` | 承認の依頼が、しきい値より長く承認キューにある。ボリュームは隔離されたまま | 承認キューのメッセージを読み、承認か拒否を返す。返したメッセージは削除する | 「承認キューの確認」、「承認キューのメッセージを削除する理由」 |
+| `NotificationRuleDlqAlarm` | セキュリティのイベントを、EventBridge が通知のトピックへ届けられなかった。このアラームは予備のトピックへ通知する | 通知のルールの DLQ（スタックの出力 `NotificationRuleDlqUrl`）のメッセージを読む。属性 `ERROR_CODE` と `ERROR_MESSAGE` が理由を示す（トピックのポリシーで拒否されたときは `NO_PERMISSIONS`）。原因を直してから再投入する | 「DLQ のメッセージの扱い / Handling dead-letter queue messages」 |
+| `SecurityEventQueueAgeAlarm`、`BatchScanResultQueueAgeAlarm` | 取り込みのキューで、最も古いメッセージがしきい値（既定 300 秒）を 5 分続けて超えた。その検知はイベントになっておらず、隔離は始まっていない | Lambda のイベントソースマッピングが有効か、変換の Lambda が動いているかを確かめる。動き出せば、キューのメッセージは順に処理される | 「DLQ のメッセージの扱い / Handling dead-letter queue messages」、「Scanner アラート受信時」 |
 
 The alarm notification names a row below; the first column names the section to read first. The names in the last column are headings of this document. `QuarantineRuleDlqAlarm` and `BatchScanResultDlqAlarm` mean the detection did not reach the workflow, so act as if the volume is not quarantined.
 
@@ -541,9 +543,61 @@ The alarm notification names a row below; the first column names the section to 
 | `QuarantineExecutionsFailedAlarm` | A quarantine workflow execution ended in FAILED. Whether the volume was quarantined depends on the execution history | In the Step Functions execution history, read the last state that succeeded and the state that failed. Check the volume's export policy on ONTAP and contain it by hand if it was not quarantined | "Immediate: Export Policy 制限（NFS のアクセスブロック）", "承認の判定値が不正なとき", "手動復旧 (ワークフロー外)" |
 | `QuarantineExecutionsTimedOutAlarm` | An execution ran past 48 hours (the state machine's `TimeoutSeconds`) and was stopped. This is a safety net apart from the 24-hour approval deadline | In the execution history, read the state where it stopped. Check the volume's export policy on ONTAP | "タイムアウト (24 時間経過)", "手動復旧 (ワークフロー外)" |
 | `ApprovalWaitingAlarm` | An approval request has been in the approval queue longer than the threshold. The volume stays quarantined | Read the approval queue message and answer with approve or reject. Delete the message you answered | "承認キューの確認", "承認キューのメッセージを削除する理由" |
+| `NotificationRuleDlqAlarm` | EventBridge could not deliver a security event to the alert topic. This alarm notifies the fallback topic | Read the messages in the notification-rule DLQ (stack output `NotificationRuleDlqUrl`). The attributes `ERROR_CODE` and `ERROR_MESSAGE` give the reason (`NO_PERMISSIONS` when the topic policy refused the publish). Fix the cause, then redrive | "DLQ のメッセージの扱い / Handling dead-letter queue messages" |
+| `SecurityEventQueueAgeAlarm`, `BatchScanResultQueueAgeAlarm` | The oldest message in an ingestion queue stayed older than the threshold (default 300 s) for 5 minutes. Those detections have not become events, so no quarantine started | Check that the Lambda event source mapping is enabled and the transformer runs. Once it runs, the queued messages are processed in turn | "DLQ のメッセージの扱い / Handling dead-letter queue messages", "Scanner アラート受信時" |
 
-> アラームの `AlarmDescription` から、この節を指している（`BatchScanResultDlqAlarm`、`QuarantineRuleDlqAlarm`、`QuarantineExecutionsFailedAlarm`、`QuarantineExecutionsTimedOutAlarm`）。DLQ のメッセージの読み方の細部（受信、再投入、破棄の判断）は、この表の範囲外で、まだ手順にしていない。
-> The `AlarmDescription` of four alarms (`BatchScanResultDlqAlarm`, `QuarantineRuleDlqAlarm`, `QuarantineExecutionsFailedAlarm`, `QuarantineExecutionsTimedOutAlarm`) points to this section. How to receive, redrive or discard DLQ messages is outside this table and is not yet a procedure.
+> アラームの `AlarmDescription` から、この節を指している（`BatchScanResultDlqAlarm`、`QuarantineRuleDlqAlarm`、`NotificationRuleDlqAlarm`、2 つのキューの経過時間のアラーム、`QuarantineExecutionsFailedAlarm`、`QuarantineExecutionsTimedOutAlarm`）。DLQ のメッセージの受信、再投入、破棄は、次の節にある。
+> The `AlarmDescription` of these alarms points to this section: `BatchScanResultDlqAlarm`, `QuarantineRuleDlqAlarm`, `NotificationRuleDlqAlarm`, the two queue age alarms, `QuarantineExecutionsFailedAlarm` and `QuarantineExecutionsTimedOutAlarm`. Receiving, redriving and discarding DLQ messages is in the next section.
+
+### DLQ のメッセージの扱い / Handling dead-letter queue messages
+
+DLQ は 2 種類ある。取り込みのキュー（`SecurityEventQueue`、`BatchScanResultQueue`）の DLQ には、変換の Lambda が 3 回返したメッセージが、元の本文のまま入る。EventBridge のルールの DLQ（`QuarantineRuleDlq`、`NotificationRuleDlq`）には、ルールがターゲットへ渡せなかったイベントが、イベントの JSON として入る。再投入の方法が違う。
+There are two kinds of DLQ. The DLQs of the ingestion queues (`SecurityEventQueue`, `BatchScanResultQueue`) hold messages the transformer returned three times, with the original body. The DLQs of the EventBridge rules (`QuarantineRuleDlq`, `NotificationRuleDlq`) hold events a rule could not hand to its target, as event JSON. They are redriven differently.
+
+1. 受信して読む。読んだメッセージは、可視性タイムアウトの間、他から見えなくなるだけで、消えない。
+   Receive and read. A received message is only hidden for the visibility timeout; it is not removed.
+
+```bash
+aws sqs receive-message --queue-url "<dlq-url>" --max-number-of-messages 10 \
+  --visibility-timeout 300 --attribute-names All --message-attribute-names All
+```
+
+2. 判断する。検知のメッセージ（`verdict` が悪性、`RansomwareDetected` など）は、再投入の前に、対象のボリュームを手で封じ込める（「Immediate: Export Policy 制限（NFS のアクセスブロック）」）。再投入は、原因（権限、設定、Lambda の不具合）を直してから行う。直さずに再投入すると、同じ DLQ に戻る。本文の形が不正なもの（ボリュームの ID の形式が違うなど）は、送信元を直し、本文を証拠として保存してから破棄する。
+   Decide. For a detection message (a malicious `verdict`, `RansomwareDetected` and so on), contain the volume by hand before any redrive ("Immediate: Export Policy 制限（NFS のアクセスブロック）"). Redrive only after the cause (a permission, a setting, a Lambda defect) is fixed; otherwise the message returns to the same DLQ. For a malformed body (for example a volume ID of the wrong shape), fix the sender, keep the body as evidence, then discard it.
+3. 取り込みのキューの DLQ は、SQS の再投入で元のキューへ戻す。
+   Redrive an ingestion-queue DLQ to its source queue with SQS.
+
+```bash
+aws sqs start-message-move-task --source-arn "<dlq-arn>" \
+  --destination-arn "<source-queue-arn>"
+aws sqs list-message-move-tasks --source-arn "<dlq-arn>"
+```
+
+4. EventBridge のルールの DLQ は、SQS の再投入の元にできない。再投入の元にできるのは、SQS のキューを元に持つ DLQ だけである [E-068]。本文のイベントから `PutEvents` の入力を作って、同じイベントバスへ送り直し、送れたものを DLQ から削除する。送り直したイベントは、新しい `id` と `time` を持つ。元の時刻は本文の `time` に残る。
+   An EventBridge rule DLQ cannot be the source of an SQS redrive: only DLQs whose sources are SQS queues are accepted [E-068]. Build `PutEvents` input from the event in the body, send it to the same event bus, and delete what was sent from the DLQ. The resent event gets a new `id` and `time`; the original time stays in the body's `time`.
+
+```bash
+aws sqs receive-message --queue-url "<rule-dlq-url>" --max-number-of-messages 10 \
+  --visibility-timeout 120 --output json > dlq.json
+python3 - <<'EOF'
+import json
+msgs = json.load(open("dlq.json")).get("Messages", [])
+entries = [{"Source": e["source"], "DetailType": e["detail-type"], "Detail": json.dumps(e["detail"]),
+            "EventBusName": "<security-event-bus-name>", "Resources": e.get("resources", [])}
+           for e in (json.loads(m["Body"]) for m in msgs)]
+json.dump(entries, open("entries.json", "w"))
+json.dump([m["ReceiptHandle"] for m in msgs], open("handles.json", "w"))
+EOF
+aws events put-events --entries file://entries.json   # FailedEntryCount が 0 のときだけ次へ / continue only when FailedEntryCount is 0
+python3 -c "import json; [print(h) for h in json.load(open('handles.json'))]" | while read -r h; do
+  aws sqs delete-message --queue-url "<rule-dlq-url>" --receipt-handle "$h"; done
+```
+
+5. 破棄する（`aws sqs delete-message`）前に、本文と属性を証拠の保管先へ写す（「証拠保全 (Chain of Custody)」）。
+   Before discarding (`aws sqs delete-message`), copy the body and the attributes to the evidence store ("証拠保全 (Chain of Custody)").
+
+2026-12-08 に、東京リージョンで、通知のトピックのポリシーから EventBridge を外してイベントを 1 件送った。イベントは 17 秒後に通知のルールの DLQ に入り（再試行なし、`ERROR_CODE` は `NO_PERMISSIONS`）、`NotificationRuleDlqAlarm` は約 3 分半後に ALARM になって予備のトピックへ通知した。ポリシーを戻してから手順 4 で送り直すと、イベントは通知のトピックへ届き、DLQ は空になった（各 1 回）。手順 3 は、本文の形が不正なメッセージで確かめた（下の注）。
+On 2026-12-08 in the Tokyo Region, EventBridge was removed from the alert topic policy and one event was sent. The event reached the notification-rule DLQ 17 seconds later (no retry, `ERROR_CODE` `NO_PERMISSIONS`), and `NotificationRuleDlqAlarm` went to ALARM about three and a half minutes later and notified the fallback topic. After the policy was restored, step 4 resent the event, it reached the alert topic, and the DLQ was empty (once each). Step 3 was checked with a malformed message (note below).
 ### 自動隔離が実際に行うこと / What the automatic quarantine actually does
 
 この自動隔離は、Phase 2 の手順とは別の方式で、影響範囲と復旧の結果が違う。承認する前に、次を読む。
@@ -560,14 +614,20 @@ The automatic quarantine uses a different method from Phase 2, with a different 
 > **注意 / Note**: 同じボリュームに対する 2 回目以降の実行（スキャナーが同じボリュームを複数回検知したときなど）は、ボリュームがすでに隔離用の policy を使っているので、何も変更せず、元の policy も記録しない（結果は `already_quarantined`。「CRITICAL: Quarantine NOT Applied」を通知して終了する）。復旧は、最初に隔離した実行の承認で行う。その実行は、Step Functions の実行履歴で、`RestrictExportPolicy` の出力の `status` が `quarantined` のものである。
 > From the second execution on the same volume (for example when the scanner detects the same volume several times), the volume already uses the quarantine policy, so the run changes nothing and records no original policy (result `already_quarantined`; it publishes "CRITICAL: Quarantine NOT Applied" and ends). Restore from the approval of the execution that first quarantined the volume. In the Step Functions history, that is the execution whose `RestrictExportPolicy` output has `status` `quarantined`.
 >
-> この動作は、`solutions/event-driven-response/lambda/quarantine_action.py` と `solutions/shared/ontap_client.py` の実装を読み、FSx API、Secrets Manager、ONTAP REST の模擬に対する単体テストで確かめた。実機では確かめていない。
-> This behavior comes from reading the implementation in `solutions/event-driven-response/lambda/quarantine_action.py` and `solutions/shared/ontap_client.py` and from unit tests against in-memory fakes of the FSx API, Secrets Manager and ONTAP REST; it has not been checked on a real file system.
+> この動作は、2026-12-08 に、東京リージョンの FSx for ONTAP（ONTAP 9.19.1P4、SINGLE_AZ_1）の検証用のボリューム 1 つで確かめた。隔離（`fsxn-quarantine-deny-all` の作成と付け替え、元の policy `default` の記録）、承認による復旧、2 回目の実行の `already_quarantined`、拒否によるクローンの作成を、各 1 回以上通した。SNS の公開からワークフローの開始までは 42 秒（取り込みのキューのバッチの待ち時間 30 秒を含む）、`PutEvents` から承認キューのメッセージまでは 4 秒だった（各 1 回）。
+> This behavior was checked on 2026-12-08 with one test volume on FSx for ONTAP in the Tokyo Region (ONTAP 9.19.1P4, SINGLE_AZ_1): quarantine (creating and assigning `fsxn-quarantine-deny-all`, recording the original policy `default`), restore by approval, `already_quarantined` on a second execution, and clone creation on rejection, each at least once. From the SNS publish to the workflow start took 42 seconds (including the 30-second batching window of the ingestion queue), and from `PutEvents` to the approval queue message 4 seconds (once each).
 
 隔離が行われなかったとき（`warning`、`already_quarantined`）は、ワークフローが「CRITICAL: Quarantine NOT Applied - Manual Action Required」を通知して終了し、承認の依頼は作らない。通知の本文に、ボリュームの識別子と理由がある。`warning` は、ONTAP の応答にボリュームの export policy が見つからなかったこと（NFS 用ではないボリュームなど）を示すので、Phase 2 の手動の手順で封じ込める。
 When quarantine did not happen (`warning`, `already_quarantined`), the workflow publishes "CRITICAL: Quarantine NOT Applied - Manual Action Required", ends, and creates no approval request. The message names the volume and the reason. `warning` means the ONTAP response had no export policy for the volume (for example a volume that is not exported over NFS), so contain it by hand with the Phase 2 procedure.
 
 SMB と S3 Access Points は、この自動隔離では閉じない（NFS の export policy だけを変える）。Phase 2 の「経路ごとの封じ込め」の表で、別に閉じる。
 This automatic quarantine does not close SMB or S3 Access Points (it changes the NFS export policy only). Close them separately with the "Containment by access path" table in Phase 2.
+
+フォレンジック用のスナップショット（FSx API の `CreateSnapshot`、名前は `forensic-<実行名>`）を作れなかったときも、ワークフローは隔離へ進む。通知は「CRITICAL: Quarantine Executed - Forensic Snapshot FAILED」になり、本文にエラーの名前と原因がある。データを変える前に、手でスナップショットを作る。2026-12-08 に、FSx のスナップショット名に使えない文字（`+`）を含む実行名で 1 回確かめた。`FSx.BadRequestException` の後に隔離が掛かり、拒否するとクローンを作らずに終わった。EventBridge が付ける実行名（`<UUID>_<UUID>`）では起きない。手で `start-execution` するときは、英数字と `_ : . -` だけの名前にする。
+When the forensic snapshot step (FSx API `CreateSnapshot`, named `forensic-<execution name>`) fails, the workflow still goes on to quarantine. The notification is "CRITICAL: Quarantine Executed - Forensic Snapshot FAILED" and the message carries the error name and cause; create a snapshot by hand before you change any data. Checked once on 2026-12-08 with an execution name containing a character FSx snapshot names do not accept (`+`): after `FSx.BadRequestException` the quarantine was applied, and a rejection ended without a clone. Execution names that EventBridge generates (`<UUID>_<UUID>`) do not cause this; when you call `start-execution` by hand, use only letters, digits and `_ : . -` in the name.
+
+パラメーター `ForensicSnapshotLockHours` を 1 以上にすると、隔離を掛けた後、フォレンジック用のスナップショットに、その時間の改ざん防止ロックを掛ける（既定の `0` は掛けない）。ロックは期限まで外せず、期限内のロック付きスナップショットがあるボリュームは削除できない（「Tamperproof Snapshot 作成」の節）。ロックに失敗しても、隔離と通知は進み、実行の状態の `lockError` に理由が残る。ロックの手順は、このリポジトリでは実機で通していない。使う前に、捨ててよいボリュームで短い値（1 時間）で試す。
+With `ForensicSnapshotLockHours` set to 1 or more, the workflow locks the forensic snapshot for that many hours after the quarantine is applied (the default `0` puts no lock). A lock cannot be removed before it expires, and a volume that holds an unexpired locked snapshot cannot be deleted (see "Tamperproof Snapshot 作成"). If the lock fails, the quarantine and the alert still go ahead, and `lockError` in the execution state holds the reason. The lock step has not been run on a real file system in this repository; try it on a throwaway volume with a short value (1 hour) first.
 
 ### 承認キューの確認
 
@@ -638,7 +698,37 @@ aws sqs delete-message --queue-url "$QUEUE_URL" \
 これにより:
 
 - ボリュームは隔離状態を維持
-- FlexClone が作成され、フォレンジック環境として提供される
+- FlexClone が作成され、フォレンジック環境として提供される。クローンの名前は `forensic_clone_<epoch>_<8 桁の 16 進数>`、UUID は実行の出力の `cloneUuid` にある。クローンは、親のボリュームの export policy（隔離中なので `fsxn-quarantine-deny-all`）を引き継ぎ、ジャンクションパスを持たない。調査のホストから読むには、Phase 3 の「FlexClone による安全な調査環境」の手順 2 と 3 を行う
+- 隔離のときにフォレンジック用のスナップショットを作れなかった実行では、クローンを作らず、「Quarantine kept - no forensic clone」を通知して終わる
+
+The volume stays quarantined and a FlexClone is created for forensics. Its name is `forensic_clone_<epoch>_<8 hex digits>` and its UUID is `cloneUuid` in the execution output. The clone inherits the parent's export policy (`fsxn-quarantine-deny-all` while the parent is quarantined) and has no junction path; to read it from the forensic host, do steps 2 and 3 of "FlexClone による安全な調査環境" in Phase 3. When the execution could not create the forensic snapshot, it creates no clone and publishes "Quarantine kept - no forensic clone".
+
+#### 調査の後のクローンとスナップショットの削除 / Deleting the clone and the snapshot after the investigation
+
+クローンの親のスナップショットは、クローンがある間は削除できない [E-067]。FSx API の `DeleteSnapshot` は `DELETING` を返すが、約 30 秒で `AVAILABLE` に戻り、理由は返らない。ONTAP でクローンを削除しても、クローンはボリュームのリカバリーキューに残り、スナップショットの `owners` は `volume_clone` のままで、削除は同じく戻る。次の順で行う。証拠を写し終え、調査を閉じてから行う。リカバリーキューから消したクローンは戻せない。
+The clone's parent snapshot cannot be deleted while the clone exists [E-067]. The FSx API `DeleteSnapshot` returns `DELETING`, the snapshot is back to `AVAILABLE` about 30 seconds later, and no reason is given. Deleting the clone in ONTAP leaves it in the volume recovery queue, the snapshot's `owners` still holds `volume_clone`, and the delete is undone in the same way. Use the order below, only after the evidence is copied and the investigation is closed: a clone purged from the recovery queue cannot be brought back.
+
+```bash
+# 1. クローンを削除する（202 とジョブが返る）/ delete the clone (returns 202 and a job)
+curl --cacert bundle-<aws-region>.pem --netrc-file "$NETRC_TMP" \
+  -X DELETE "https://<management-dns-name>/api/storage/volumes/<cloneUuid>"
+# 2. リカバリーキューに残ったクローンの名前（<clone-name>_<数字>）を読み、その 1 件だけを消す
+#    read the queued clone name (<clone-name>_<digits>) and purge that entry only
+curl --cacert bundle-<aws-region>.pem --netrc-file "$NETRC_TMP" \
+  "https://<management-dns-name>/api/private/cli/volume/recovery-queue?vserver=<svm-name>"
+curl --cacert bundle-<aws-region>.pem --netrc-file "$NETRC_TMP" \
+  -X POST "https://<management-dns-name>/api/private/cli/volume/recovery-queue/purge" \
+  -H "Content-Type: application/json" -d '{"vserver":"<svm-name>","volume":"<clone-name>_<digits>"}'
+# 3. 親のスナップショットの owners が空になったことを読む / confirm owners of the parent snapshot is empty
+curl --cacert bundle-<aws-region>.pem --netrc-file "$NETRC_TMP" \
+  "https://<management-dns-name>/api/storage/volumes/<volume-uuid>/snapshots?fields=name,owners"
+# 4. スナップショットを削除し、数十秒後に一覧から消えたことを読む / delete the snapshot and confirm it is gone
+aws fsx delete-snapshot --snapshot-id <fsvolsnap-id>
+aws fsx describe-snapshots --snapshot-ids <fsvolsnap-id>   # SnapshotNotFound になれば削除済み
+```
+
+2026-12-08 に、東京リージョンの FSx for ONTAP（ONTAP 9.19.1P4）で、この順を 1 回確かめた。クローンがある間とリカバリーキューにある間の `DeleteSnapshot` は、どちらも `AVAILABLE` に戻った。キューから消すと `owners` が空になり、`DeleteSnapshot` の 46 秒後に `SnapshotNotFound` になった。対照として、クローンのないスナップショットは 1 回目の `DeleteSnapshot` で消えた。
+Checked once on 2026-12-08 against FSx for ONTAP in the Tokyo Region (ONTAP 9.19.1P4). `DeleteSnapshot` went back to `AVAILABLE` both while the clone existed and while it sat in the recovery queue. After the purge, `owners` was empty and the snapshot was `SnapshotNotFound` 46 seconds after `DeleteSnapshot`. As a control, a snapshot without a clone was deleted by the first `DeleteSnapshot`.
 
 ### タイムアウト (24 時間経過)
 
@@ -680,7 +770,8 @@ printf 'machine <management-ip> login %s password %s\n' "$FSX_USER" "$FSX_PASS" 
 curl -k --netrc-file "$NETRC_TMP" \
   "https://<management-ip>/api/storage/volumes/<volume-uuid>?fields=name,nas.export_policy"
 # 4. ボリュームを記録した policy へ付け替える。fsxn-quarantine-deny-all のルールは変更しない（他の隔離中のボリュームが使う）
-#    -k は証明書を検証しない。ONTAP の管理エンドポイントの証明書を信頼する設定ができるなら、-k の代わりに --cacert を使う
+#    -k は証明書を検証しない。<management-ip> の代わりに管理エンドポイントの DNS 名へ接続し、-k の代わりに --cacert bundle-<aws-region>.pem を使うと検証できる
+#    （2026-12-08 に curl で確認。名前の合わない接続は、同じバンドルでも証明書の検査で失敗した）
 #    記録した名前がないときは、業務の担当に、隔離の前にボリュームが使っていた policy を確認してから、名前を入れる
 curl -k --netrc-file "$NETRC_TMP" \
   -X PATCH "https://<management-ip>/api/storage/volumes/<volume-uuid>" \

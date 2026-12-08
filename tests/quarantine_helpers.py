@@ -39,6 +39,7 @@ SVM_FSX = "svm-0123456789abcdef0"
 VOL_FSX = "fsvol-0123456789abcdef0"
 SVM_UUID = "3f2b9a10-5c3e-4d7a-8f10-0a1b2c3d4e5f"
 VOL_UUID = "a2564f80-25fb-41e8-9b49-44de2600991f"
+SNAPSHOT_UUID = "9d0c7a1e-0b6f-4f0e-8a55-2f3a4b5c6d7e"
 OTHER_VOL_FSX = "fsvol-0fedcba9876543210"
 OTHER_VOL_UUID = "5b1d6c2e-9f0a-4b7c-a3d8-1e2f3a4b5c6d"
 SECRET_ARN = f"arn:aws:secretsmanager:{REGION}:{ACCOUNT}:secret:fsxn-cyber-resilience-fsxadmin-AbCdEf"
@@ -71,10 +72,18 @@ def load_template(path: Path = TEMPLATE) -> dict[str, Any]:
     return yaml.load(path.read_text(), Loader=CfnLoader)  # noqa: S506 - SafeLoader subclass
 
 
-def load_asl() -> dict[str, Any]:
-    """Return the quarantine state machine definition as a dict."""
+def load_asl(lock_hours: str | None = None) -> dict[str, Any]:
+    """Return the quarantine state machine definition as a dict.
+
+    Args:
+        lock_hours: Value substituted for ``${ForensicSnapshotLockHours}``; defaults to the
+            template default of that parameter, the way CloudFormation would substitute it.
+    """
     template = load_template()
-    return json.loads(template["Resources"]["QuarantineStateMachine"]["Properties"]["DefinitionString"]["Sub"])
+    if lock_hours is None:
+        lock_hours = str(template["Parameters"]["ForensicSnapshotLockHours"]["Default"])
+    text = template["Resources"]["QuarantineStateMachine"]["Properties"]["DefinitionString"]["Sub"]
+    return json.loads(text.replace("${ForensicSnapshotLockHours}", lock_hours))
 
 
 def lambda_tasks(asl: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -288,12 +297,23 @@ class FakeOntap:
     def _route(self, method: str, path: str, query: dict[str, str], body: dict[str, Any] | None) -> _Response:
         parts = path.strip("/").split("/")
         if parts[:2] == ["storage", "volumes"]:
-            return self._volumes(method, parts[2:], body)
+            return self._volumes(method, parts[2:], body, query)
         if parts[:3] == ["protocols", "nfs", "export-policies"]:
             return self._policies(method, parts[3:], query, body)
         return _error(404, f"unsupported path {path}")
 
-    def _volumes(self, method: str, rest: list[str], body: dict[str, Any] | None) -> _Response:
+    def _volumes(
+        self, method: str, rest: list[str], body: dict[str, Any] | None, query: dict[str, str] | None = None
+    ) -> _Response:
+        query = query or {}
+        if not rest and method == "GET":
+            # Lookup by name, which create_clone uses to read the new volume's own UUID.
+            records = [
+                {"uuid": u, "name": v["name"]}
+                for u, v in self.volumes.items()
+                if v["name"] == query.get("name") and v["svm"] == query.get("svm.uuid")
+            ]
+            return _json(200, {"num_records": len(records), "records": records})
         if not rest:
             return self._clone(method, body)
         uuid = rest[0]
@@ -321,12 +341,17 @@ class FakeOntap:
                 return _error(400, f"Export policy {name!r} does not exist", "1703954")
             volume["policy"] = name
             return _json(200, {})
+        if rest[1:] == ["snapshots"] and method == "GET":
+            records = [
+                {"uuid": SNAPSHOT_UUID, "name": n} for n in volume["snapshots"] if n == query.get("name")
+            ]
+            return _json(200, {"num_records": len(records), "records": records})
         if rest[1:] == ["snapshots"] and method == "POST":
             name = (body or {}).get("name", "")
             if not name or name in volume["snapshots"]:
                 return _error(400, "snapshot name missing or already exists", "460770")
             volume["snapshots"].append(name)
-            return _json(201, {"uuid": "9d0c7a1e-0b6f-4f0e-8a55-2f3a4b5c6d7e", "name": name})
+            return _json(201, {"uuid": SNAPSHOT_UUID, "name": name})
         return _error(404, "unsupported volume request")
 
     def _clone(self, method: str, body: dict[str, Any] | None) -> _Response:
@@ -605,6 +630,15 @@ def run_workflow(
             return result
         if kind == "Choice":
             name = next((r["Next"] for r in state["Choices"] if condition_holds(r, data)), state["Default"])
+            continue
+        if kind == "Pass":
+            result_path = state.get("ResultPath", "$")
+            value = state.get("Result", data)
+            if result_path == "$":
+                data = value
+            else:
+                data[result_path[2:]] = value
+            name = state["Next"]
             continue
         params = resolve_parameters(state.get("Parameters", {}), data, context)
         resource = state["Resource"]
