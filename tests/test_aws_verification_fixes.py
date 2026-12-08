@@ -512,11 +512,31 @@ class TestDeployInputs:
         assert 'tls_verify="${ONTAP_TLS_VERIFY:-true}"' in text
         assert text.index("fsx-ca-bundle-sha256") < text.index('deploy_stack "${PROJECT_NAME}-events-${ENV}"')
 
-    def test_the_makefile_pre_flight_refuses_tls_verification_without_a_ca_bundle(self) -> None:
-        text = MAKEFILE.read_text()
-        guard = [ln for ln in text.splitlines() if "fsx-ca-bundle-sha256" in ln]
-        assert len(guard) == 1
-        assert '"$(ONTAP_TLS_VERIFY)" != "true"' in guard[0] and "rc=1" in guard[0]
+    @pytest.mark.parametrize(
+        ("manifest", "tls", "fails", "message"),
+        [
+            ({"quarantine-action": "q.zip"}, "true", True, "ERROR"),
+            ({"quarantine-action": "q.zip", "fsx-ca-bundle-sha256": "ab"}, "true", False, ""),
+            ({"quarantine-action": "q.zip"}, "false", False, ""),
+            (None, "true", False, "WARNING"),
+        ],
+        ids=["no-bundle-refused", "bundle-passes", "verify-off-passes", "no-manifest-warns"],
+    )
+    def test_the_makefile_pre_flight_checks_the_ca_bundle_of_the_manifest(
+        self, tmp_path: Any, manifest: dict[str, str] | None, tls: str, fails: bool, message: str
+    ) -> None:
+        from tests.test_deploy_inputs import PREFLIGHT_TARGET, _arguments, pre_flight_values, run_make
+
+        path = tmp_path / "manifest.json"
+        if manifest is not None:
+            path.write_text(json.dumps(manifest))
+        values = pre_flight_values("deploy-existing")
+        result = run_make(
+            MAKEFILE, PREFLIGHT_TARGET, *_arguments(values), f"LAMBDA_MANIFEST={path}", f"ONTAP_TLS_VERIFY={tls}"
+        )
+        assert (result.returncode != 0) is fails, result.stderr
+        if message:
+            assert message in result.stderr and "CA bundle" in result.stderr
 
     def test_the_makefile_defaults_match_the_template_defaults(self, template: dict[str, Any]) -> None:
         text = MAKEFILE.read_text()

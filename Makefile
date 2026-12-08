@@ -185,7 +185,13 @@ check-deploy-existing-inputs: ## Fail before any AWS call when a value deploy-ex
 	need EVENT_TRANSFORMER_S3_KEY "$(EVENT_TRANSFORMER_S3_KEY)" "Zip name of event-transformer. It is read from $(LAMBDA_MANIFEST), which ./scripts/package-lambdas.sh writes; run it first or set the zip name by hand"; \
 	need QUARANTINE_ACTION_S3_KEY "$(QUARANTINE_ACTION_S3_KEY)" "Zip name of quarantine-action. It is read from $(LAMBDA_MANIFEST), which ./scripts/package-lambdas.sh writes; run it first or set the zip name by hand"; \
 	need FSX_ADMIN_SECRET_ARN "$(FSX_ADMIN_SECRET_ARN)" "Full ARN of the existing Secrets Manager secret that holds the fsxadmin credentials of the file system to protect. The stack creates no secret and the name is free. Create the secret first with create-secret and the tag FileSystemId (every file system has an fsxadmin user, and the tag tells the secrets apart); create-secret prints the ARN (docs/deployment-guide-existing-fsxn.md, Step 3). Set it in .env"; \
-	[ "$(ONTAP_TLS_VERIFY)" != "true" ] || grep -q '"fsx-ca-bundle-sha256"' $(LAMBDA_MANIFEST) 2>/dev/null || { echo "ERROR: ONTAP_TLS_VERIFY is true but $(LAMBDA_MANIFEST) records no CA bundle, so every quarantine would fail with FileNotFoundError. Package with ./scripts/package-lambdas.sh --upload --bucket <bucket> --with-ca-bundle --region $(AWS_REGION), or set ONTAP_TLS_VERIFY=false" >&2; rc=1; }; \
+	if [ "$(ONTAP_TLS_VERIFY)" = "true" ]; then \
+		if [ ! -f "$(LAMBDA_MANIFEST)" ]; then \
+			echo "WARNING: ONTAP_TLS_VERIFY is true and $(LAMBDA_MANIFEST) is absent, so the CA bundle in the quarantine zip cannot be checked here. A zip without it fails every quarantine with FileNotFoundError" >&2; \
+		elif ! grep -q '"fsx-ca-bundle-sha256"' "$(LAMBDA_MANIFEST)"; then \
+			echo "ERROR: ONTAP_TLS_VERIFY is true but $(LAMBDA_MANIFEST) records no CA bundle, so every quarantine would fail with FileNotFoundError. Package with ./scripts/package-lambdas.sh --upload --bucket <bucket> --with-ca-bundle --region $(AWS_REGION), or set ONTAP_TLS_VERIFY=false" >&2; rc=1; \
+		fi; \
+	fi; \
 	[ -z "$(FSX_ADMIN_SECRET_ARN)" ] || printf '%s\n' "$(FSX_ADMIN_SECRET_ARN)" | grep -Eq '$(FSX_ADMIN_SECRET_ARN_PATTERN)' || { echo "ERROR: FSX_ADMIN_SECRET_ARN is $(FSX_ADMIN_SECRET_ARN), which is not the full ARN of one secret. event-driven.yaml accepts arn:<partition>:secretsmanager:<region>:<account>:secret:<name>-<six characters>, with no wildcard. create-secret prints the full ARN" >&2; rc=1; }; \
 	exit $$rc
 
