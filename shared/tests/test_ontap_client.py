@@ -388,6 +388,35 @@ class TestVolumeExportPolicy:
         assert post[2] == {"name": "fsxn-quarantine-deny-all", "svm": {"uuid": SVM}, "rules": [DENY_RULE]}
         assert "DELETE" not in fake.methods()
 
+    def test_a_policy_created_by_a_concurrent_run_is_reused_not_an_error(self, client):
+        """Two quarantines in one SVM can both see no policy; the loser of the POST must carry on."""
+        fake = _FakeRest(
+            {
+                ("GET", "/protocols/nfs/export-policies"): [
+                    (200, {"records": []}),
+                    (200, {"records": [{"id": 8589934700, "name": "fsxn-quarantine-deny-all"}]}),
+                ],
+                ("POST", "/protocols/nfs/export-policies"): [(409, {"error": {"message": "duplicate entry"}})],
+                ("GET", "/protocols/nfs/export-policies/8589934700/rules"): [
+                    (200, {"records": [{"index": 1, **DENY_RULE}]})
+                ],
+            }
+        )
+        client._http = fake
+        assert client.ensure_deny_all_export_policy(SVM, "fsxn-quarantine-deny-all")["id"] == 8589934700
+        assert "DELETE" not in fake.methods()
+
+    def test_a_failed_create_with_no_policy_behind_it_is_still_an_error(self, client):
+        fake = _FakeRest(
+            {
+                ("GET", "/protocols/nfs/export-policies"): [(200, {"records": []}), (200, {"records": []})],
+                ("POST", "/protocols/nfs/export-policies"): [(400, {"error": {"message": "invalid svm"}})],
+            }
+        )
+        client._http = fake
+        with pytest.raises(OntapApiError, match="invalid svm"):
+            client.ensure_deny_all_export_policy(SVM, "fsxn-quarantine-deny-all")
+
     def test_reuses_an_existing_deny_all_policy_without_writing(self, client):
         fake = _FakeRest(
             {

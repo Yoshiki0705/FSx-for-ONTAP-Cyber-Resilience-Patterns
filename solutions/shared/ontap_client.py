@@ -573,23 +573,33 @@ class OntapClient:
         Raises:
             ValueError: If the policy exists and a rule in it allows access, or its rules cannot be
                 told to deny.
-            OntapApiError: If ONTAP rejects a request, or the new policy cannot be read back.
+            OntapApiError: If ONTAP rejects a request and no policy of that name exists afterwards,
+                or the new policy cannot be read back.
         """
         policy = self.get_export_policy(svm_uuid, policy_name)
         if not policy:
-            self._request(
-                "POST",
-                "/protocols/nfs/export-policies",
-                body={"name": policy_name, "svm": {"uuid": svm_uuid}, "rules": [dict(DENY_ALL_RULE)]},
-            )
-            policy = self.get_export_policy(svm_uuid, policy_name)
-            if not policy:
-                raise OntapApiError(
-                    status_code=404,
-                    message=f"Export policy '{policy_name}' was created but is not visible in SVM {svm_uuid}",
-                    target="/protocols/nfs/export-policies",
+            try:
+                self._request(
+                    "POST",
+                    "/protocols/nfs/export-policies",
+                    body={"name": policy_name, "svm": {"uuid": svm_uuid}, "rules": [dict(DENY_ALL_RULE)]},
                 )
-            return policy
+            except OntapApiError:
+                # Two quarantines in one SVM can both find no policy. The one that loses the create
+                # carries on with the policy the other made, after the rule check below; any other
+                # failure is raised again.
+                policy = self.get_export_policy(svm_uuid, policy_name)
+                if not policy:
+                    raise
+            else:
+                policy = self.get_export_policy(svm_uuid, policy_name)
+                if not policy:
+                    raise OntapApiError(
+                        status_code=404,
+                        message=f"Export policy '{policy_name}' was created but is not visible in SVM {svm_uuid}",
+                        target="/protocols/nfs/export-policies",
+                    )
+                return policy
 
         rules_path = f"/protocols/nfs/export-policies/{policy['id']}/rules"
         rules = self._request("GET", f"{rules_path}?fields=*").get("records", [])
