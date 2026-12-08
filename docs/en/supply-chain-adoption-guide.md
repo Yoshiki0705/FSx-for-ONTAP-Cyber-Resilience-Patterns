@@ -546,7 +546,9 @@ A wrong `not_affected` keeps the Issue for that (repository, vulnerability, vers
 
 ## Verifying provenance
 
-A provenance attestation lets whoever takes in a release artifact verify which commit and which workflow produced it. The target level is SLSA Build L2 [G7], where each repository uses `actions/attest` in its own workflow [G5]. The current state of this repository: no workflow under `.github/workflows/` uses `actions/attest`, so it publishes no provenance attestation. The SBOM is made by `sbom.yml`, which calls the Hub's reusable workflow `sbom-generate`. No SLSA level is claimed.
+A provenance attestation lets whoever takes in a release artifact verify which commit and which workflow produced it. The target level is SLSA Build L2 [G7], where each repository uses `actions/attest` in its own workflow [G5]. The current state of this repository: `provenance.yml` runs `scripts/package-lambdas.sh` and attests the Lambda packages (`lambda-packages/*.zip` and `manifest.json`), and `sbom.yml` attests `sbom.spdx.json` from the artifact that the Hub's reusable workflow `sbom-generate` produces. Both use `actions/attest` pinned by SHA, on push to main and on manual dispatch only, and neither runs on pull requests. The attestation of the SBOM names this repository's `sbom.yml` as the signing workflow, not the Hub's. These workflows had not run on main when this section was written, so no attestation exists yet and none was verified.
+
+What the SLSA v1.0 [Build L2 requirements](https://slsa.dev/spec/v1.0/levels) ask for: provenance that describes how the artifact was built, built on a hosted platform that signs it, and downstream verification that validates the provenance's authenticity. The workflows produce signed provenance on GitHub-hosted runners, and the `attest` job holds the signing permissions while the build job does not. The consumer-side requirement is met only for consumers who run the verification command below. This project claims Build L2 as its target once the first run on main has produced attestations that verify, and does not claim Build L3. L3 additionally requires a build platform that prevents runs from influencing one another and keeps the signing material out of reach of user-defined build steps; this project has not assessed whether GitHub-hosted runners meet that, and the build runs repository scripts in an ordinary workflow job.
 
 ### Producer-side steps
 
@@ -570,6 +572,16 @@ gh attestation verify <artifact file> \
 1. Three values are compared: the artifact digest (the command computes it from the file), the expected repository (`--repo`), and the expected workflow file path (`--signer-workflow`). At L2, the expected workflow is each repository's own.
 2. Success is an exit code of 0. The wording of the output can change between versions, so the exit code is authoritative.
 3. Verification fails when there is no attestation, the digest does not match, or the repository or workflow differs from what is expected. Do not take in an artifact that fails.
+Example for the Lambda packages of this repository, with the zip downloaded from the `lambda-packages` artifact of a run on main (`--source-ref` restricts the check to attestations made from main):
+
+```bash
+gh attestation verify <package>.zip \
+  --repo Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns \
+  --signer-workflow Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns/.github/workflows/provenance.yml \
+  --source-ref refs/heads/main
+```
+
+For `sbom.spdx.json`, use `.github/workflows/sbom.yml` as the signer workflow. The file name of a package contains a hash of its contents, and the zip is not built to be byte-reproducible (not measured), so verify the file you downloaded, not one you rebuilt locally.
 
 ### Verifying the distribution of pinned tools
 
