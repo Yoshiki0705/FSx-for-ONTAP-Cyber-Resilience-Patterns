@@ -308,7 +308,7 @@ class TestAlarms:
         for logical_id in logical_ids:
             description = template["Resources"][logical_id]["Properties"]["AlarmDescription"]
             assert "docs/runbooks/ransomware-recovery.md" in description, logical_id
-            row = next((line for line in table.splitlines() if f"`{logical_id}`" in line), None)
+            row = next((l for l in table.splitlines() if l.startswith("|") and f"`{logical_id}`" in l), None)
             assert row, f"{logical_id} is not in the alarm table of the runbook"
             sections = re.findall(r"「([^」]+)」", row)
             assert sections, f"{logical_id}: the row names no section"

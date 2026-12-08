@@ -150,9 +150,10 @@ class TestRolePermissions:
 
 
 class TestStateMachineDefinition:
-    def test_the_forensic_snapshot_name_carries_the_execution_name(self, asl):
+    def test_the_forensic_snapshot_name_carries_the_execution_name_and_not_the_event_timestamp(self, asl):
+        """The producer timestamp may hold "+00:00", which the FSx snapshot name pattern does not allow."""
         name = asl["States"]["CreateForensicSnapshot"]["Parameters"]["Name.$"]
-        assert "$$.Execution.Name" in name and "$.detail.timestamp" in name
+        assert "$$.Execution.Name" in name and "timestamp" not in name
 
     def test_the_forensic_snapshot_is_retried_before_it_is_given_up(self, asl):
         retriers = asl["States"]["CreateForensicSnapshot"]["Retry"]
