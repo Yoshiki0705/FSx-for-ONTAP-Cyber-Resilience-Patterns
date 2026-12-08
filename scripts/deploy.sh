@@ -158,14 +158,22 @@ deploy_stack() {
 }
 
 package_lambdas() {
+    # The quarantine Lambda verifies the ONTAP management endpoint's TLS certificate against the
+    # Amazon FSx CA bundle when the events stack's OntapTlsVerify is true (the default), so the
+    # bundle is always packed: from ONTAP_CA_BUNDLE_FILE when set (no network), otherwise the
+    # bundle of $REGION downloaded from the URL the AWS documentation gives.
+    local bundle_args=(--with-ca-bundle --region "$REGION")
+    if [[ -n "${ONTAP_CA_BUNDLE_FILE:-}" ]]; then
+        bundle_args=(--ca-bundle-file "$ONTAP_CA_BUNDLE_FILE")
+    fi
     # package-lambdas.sh uploads only with --upload, and the events stack reads the zips from
     # LAMBDA_ARTIFACT_BUCKET, so upload whenever the bucket is known.
     if [[ -n "${LAMBDA_ARTIFACT_BUCKET:-}" ]]; then
         log_info "Packaging Lambda functions and uploading to s3://${LAMBDA_ARTIFACT_BUCKET}..."
-        "${SCRIPT_DIR}/package-lambdas.sh" --upload
+        "${SCRIPT_DIR}/package-lambdas.sh" --upload "${bundle_args[@]}"
     else
         log_info "Packaging Lambda functions (LAMBDA_ARTIFACT_BUCKET not set: nothing is uploaded)..."
-        "${SCRIPT_DIR}/package-lambdas.sh"
+        "${SCRIPT_DIR}/package-lambdas.sh" "${bundle_args[@]}"
     fi
 }
 

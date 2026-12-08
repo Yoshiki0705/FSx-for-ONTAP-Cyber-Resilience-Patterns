@@ -140,3 +140,18 @@ def test_script_does_not_enable_xtrace() -> None:
     assert "set -x" not in text.replace("set +x", "")
     assert "set -euxo" not in text
     assert os.access(REPO / "scripts" / "deploy.sh", os.R_OK)
+
+
+def test_package_packs_the_region_ca_bundle_by_default(project: dict[str, Path]) -> None:
+    """With OntapTlsVerify=true (the template default) the quarantine zip needs the FSx CA bundle."""
+    result = _run(project, "dev", "package", env={"AWS_REGION": "eu-west-1"})
+    assert result.returncode == 0, result.stderr
+    assert "--with-ca-bundle --region eu-west-1" in _log(project)
+
+
+def test_package_uses_a_local_ca_bundle_file_when_given(project: dict[str, Path]) -> None:
+    """A downloaded bundle is packed without a network call."""
+    result = _run(project, "dev", "package", env={"ONTAP_CA_BUNDLE_FILE": "/tmp/bundle.pem"})
+    assert result.returncode == 0, result.stderr
+    assert "--ca-bundle-file /tmp/bundle.pem" in _log(project)
+    assert "--with-ca-bundle" not in _log(project)
