@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -31,6 +32,11 @@ EVENT_BUS_NAME = os.environ.get("EVENT_BUS_NAME", "")
 ENVIRONMENT = os.environ.get("ENVIRONMENT", "dev")
 # Namespace of the Embedded Metric Format metrics; templates/event-driven.yaml alarms use it.
 METRIC_NAMESPACE = "FsxnCyberResilience/EventTransformer"
+
+# FSx identifiers, in the shapes the FSx API documents (volume and SVM IDs end in 17 or more
+# lowercase hexadecimal digits). Anything else is refused before an event is published.
+_FSX_VOLUME_ID = re.compile(r"fsvol-[0-9a-f]{17,}")
+_FSX_SVM_ID = re.compile(r"svm-[0-9a-f]{17,}")
 
 # Source mapping for event classification
 SOURCE_MAP = {
@@ -242,11 +248,18 @@ def _transform_event(raw_event: dict[str, Any]) -> dict[str, Any]:
     # Determine severity
     severity = _classify_severity(event_type, verdict)
 
+    # A MalwareDetected or RansomwareDetected event starts the quarantine workflow for the volume it
+    # names, and the body may come from a queue that outside topics write to. A value that is present
+    # has to be an FSx identifier. An absent value stays allowed: the event is still forwarded to the
+    # alert topic, and the workflow reports that it has no volume to isolate.
+    _check_identifier(raw_event.get("volume_id"), _FSX_VOLUME_ID, "volume_id")
+    _check_identifier(raw_event.get("svm_id"), _FSX_SVM_ID, "svm_id")
+
     # Build normalized detail
     detail = {
         "fileSystemId": raw_event.get("file_system_id", ""),
-        "svmId": raw_event.get("svm_id", ""),
-        "volumeId": raw_event.get("volume_id", ""),
+        "svmId": raw_event.get("svm_id") or "",
+        "volumeId": raw_event.get("volume_id") or "",
         "filePath": raw_event.get("file_path", ""),
         "operation": raw_event.get("event_type", "unknown"),
         "clientIp": raw_event.get("client_ip", ""),
@@ -282,6 +295,24 @@ def _transform_event(raw_event: dict[str, Any]) -> dict[str, Any]:
         "Detail": json.dumps(detail),
         "EventBusName": EVENT_BUS_NAME,
     }
+
+
+def _check_identifier(value: Any, pattern: re.Pattern[str], field: str) -> None:
+    """Refuse a present value that is not an identifier of the given shape.
+
+    Args:
+        value: The field from the raw event (``None`` or ``""`` when absent).
+        pattern: Shape the whole value has to match.
+        field: Field name, for the error message.
+
+    Raises:
+        ValueError: If the value is present and is not a string of that shape. The value is not
+            echoed: it is unvalidated input.
+    """
+    if value is None or value == "":
+        return
+    if not isinstance(value, str) or not pattern.fullmatch(value):
+        raise ValueError(f"{field} is not an FSx identifier of the expected shape")
 
 
 def _classify_detail_type(event_type: str, verdict: str) -> str:

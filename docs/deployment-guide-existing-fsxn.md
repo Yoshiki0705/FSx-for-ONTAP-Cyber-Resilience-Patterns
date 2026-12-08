@@ -34,10 +34,14 @@ Event-Driven Stack のデプロイには Lambda コードパッケージの S3 �
 
 3. **パッケージング実行**:
    ```bash
-   ./scripts/package-lambdas.sh --upload --bucket $LAMBDA_ARTIFACT_BUCKET
+   ./scripts/package-lambdas.sh --upload --bucket $LAMBDA_ARTIFACT_BUCKET --with-ca-bundle --region $AWS_REGION
    ```
    `./scripts/deploy.sh dev package` も、`LAMBDA_ARTIFACT_BUCKET` が設定されていれば同じ `--upload` で実行する。未設定のときは zip を作るだけで、何もアップロードしない（その旨をログに出す）。
    With `LAMBDA_ARTIFACT_BUCKET` set, `./scripts/deploy.sh dev package` runs the same `--upload`; without it, the zips are built and nothing is uploaded (the log says so).
+   `./scripts/deploy.sh dev package` は、`AWS_REGION` の CA バンドルも取得して入れる（`--with-ca-bundle --region`）。取得済みのバンドルを使うときは `ONTAP_CA_BUNDLE_FILE` にパスを書く（ネットワークを使わない）。
+   `./scripts/deploy.sh dev package` also fetches and packs the CA bundle of `AWS_REGION` (`--with-ca-bundle --region`). To use a bundle you already downloaded, set its path in `ONTAP_CA_BUNDLE_FILE` (no network call).
+
+   `--with-ca-bundle` は、`AWS_REGION` の Amazon FSx の CA バンドルを AWS の文書が示す URL から取り、隔離の Lambda の zip に入れる（このときだけネットワークが要る）。Event-Driven スタックのパラメーター `OntapTlsVerify` が `true`（既定）のとき、Lambda はこのバンドルで ONTAP の管理エンドポイントの TLS 証明書を検証する。バンドルなしで作った zip は、`true` のとき ONTAP との接続に失敗し、隔離は失敗して通知する。バンドルを入れない場合は、検証しないと承知して `OntapTlsVerify=false` を設定する（`make deploy-existing` はこのパラメーターを渡さないので、`false` にするときは Makefile の `--parameter-overrides` に足す）。ネットワークを使わずに自分で取ったバンドルを入れるには `--ca-bundle-file <ファイル>` を使う。詳細は[クイックスタートの Step 3](quickstart-deployment.md)。
 
 ### Stack Deployment Order
 
