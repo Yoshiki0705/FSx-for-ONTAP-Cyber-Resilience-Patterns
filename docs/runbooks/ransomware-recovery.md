@@ -506,18 +506,44 @@ The contact path, the target time to first contact, and a fallback path for when
 
 マルウェア検知時、Step Functions の Quarantine Workflow が自動実行される:
 
-1. Forensic Snapshot 作成（ロックなし。FSx API の `CreateSnapshot`。名前は `forensic-<検知時刻>-<実行名>` で、実行ごとに異なる。失敗は 2 秒の間隔から最大 3 回再試行する）
+1. Forensic Snapshot 作成（ロックなし。FSx API の `CreateSnapshot`。名前は `forensic-<実行名>` で、実行ごとに異なる。検知時刻は名前に入れない（イベントの時刻の書式に、FSx のスナップショット名で使えない `+` が入りうるため）。失敗は 2 秒の間隔から最大 3 回再試行する）
 2. ボリュームの export policy を拒否専用の policy に付け替える（NFS のアクセス遮断）。結果が `quarantined` でなければ、「CRITICAL: Quarantine NOT Applied」を通知して終了する（承認待ちには進まない）
 3. SNS アラート送信
 4. **承認待ち** (Approval Queue — 24 時間タイムアウト)。承認の入力には `approvedBy` と `reason` が要る
 
 In English:
 
-1. Create a forensic snapshot (not locked) with the FSx API `CreateSnapshot`. The name is `forensic-<detection time>-<execution name>`, so it differs per execution. A failure is retried up to 3 times, starting at 2 seconds.
+1. Create a forensic snapshot (not locked) with the FSx API `CreateSnapshot`. The name is `forensic-<execution name>`, so it differs per execution. The detection time is not in the name (the event's time format can contain `+`, which an FSx snapshot name does not allow). A failure is retried up to 3 times, starting at 2 seconds.
 2. Move the volume's export policy to a deny-all policy (NFS access block). If the result is not `quarantined`, publish "CRITICAL: Quarantine NOT Applied" and end; no approval request is created.
 3. Send the SNS alert.
 4. **Wait for approval** (approval queue, 24-hour timeout). The approval input needs `approvedBy` and `reason`.
 
+### アラームと手順の対応 / Alarms and the runbook sections
+
+アラームの通知を受けたら、次の表で最初に読む節を探す。表の節名は、この文書の見出しである。`QuarantineRuleDlqAlarm` と `BatchScanResultDlqAlarm` は、検知がワークフローまで届いていないことを示すので、隔離は適用されていない前提で動く。
+
+| アラーム / Alarm | 意味 / Meaning | 最初にすること / First step | 読む節 / Sections |
+|---|---|---|---|
+| `QuarantineRuleDlqAlarm` | 検知のイベントを、EventBridge が隔離のワークフローへ渡せず、再試行（1 時間まで）も尽きた。ボリュームは隔離されていない | 配信失敗の DLQ（スタックの出力 `QuarantineRuleDlqUrl`）のメッセージを読む。本文が検知のイベントで、属性 `ERROR_CODE` と `ERROR_MESSAGE` が理由を示す。そのボリュームを手で封じ込める | 「Immediate: Export Policy 制限（NFS のアクセスブロック）」、「経路ごとの封じ込め / Containment by access path」 |
+| `BatchScanResultDlqAlarm` | バッチスキャンの結果をイベントに変換できず、3 回返されて DLQ に入った。その検知から隔離は始まっていない | DLQ（スタックの出力 `BatchScanResultDlqUrl`）のメッセージを読み、スキャナーの判定が悪性なら、対象のボリュームを手で調べて封じ込める。ボリュームの ID の形式が不正なものは、送信元を確かめる | 「Scanner アラート受信時」、「Immediate: Export Policy 制限（NFS のアクセスブロック）」 |
+| `DlqAlarm` | FPolicy と ARP のイベントのキューの DLQ にメッセージが入った。その検知は EventBridge に届いていない | DLQ のメッセージを読み、ONTAP 側で ARP の状態と対象のボリュームを確かめる | 「Scanner アラート受信時」、「Immediate: Export Policy 制限（NFS のアクセスブロック）」 |
+| `QuarantineExecutionsFailedAlarm` | 隔離のワークフローの実行が FAILED で終わった。ボリュームが隔離されたかどうかは、実行履歴で決まる | Step Functions の実行履歴で、最後に成功した状態と失敗した状態を読む。ボリュームの export policy を ONTAP で確かめ、隔離されていなければ手で封じ込める | 「Immediate: Export Policy 制限（NFS のアクセスブロック）」、「承認の判定値が不正なとき」、「手動復旧 (ワークフロー外)」 |
+| `QuarantineExecutionsTimedOutAlarm` | 実行が 48 時間（ステートマシンの `TimeoutSeconds`）を超えて止められた。承認待ちの 24 時間の期限とは別の安全弁である | 実行履歴で、止まった状態を読む。ボリュームの export policy を ONTAP で確かめる | 「タイムアウト (24 時間経過)」、「手動復旧 (ワークフロー外)」 |
+| `ApprovalWaitingAlarm` | 承認の依頼が、しきい値より長く承認キューにある。ボリュームは隔離されたまま | 承認キューのメッセージを読み、承認か拒否を返す。返したメッセージは削除する | 「承認キューの確認」、「承認キューのメッセージを削除する理由」 |
+
+The alarm notification names a row below; the first column names the section to read first. The names in the last column are headings of this document. `QuarantineRuleDlqAlarm` and `BatchScanResultDlqAlarm` mean the detection did not reach the workflow, so act as if the volume is not quarantined.
+
+| Alarm | Meaning | First step | Sections |
+|---|---|---|---|
+| `QuarantineRuleDlqAlarm` | EventBridge could not hand a detection event to the quarantine workflow, and its retries (up to one hour) ran out. The volume is not quarantined | Read the messages in the delivery dead-letter queue (stack output `QuarantineRuleDlqUrl`). The body is the detection event; the attributes `ERROR_CODE` and `ERROR_MESSAGE` give the reason. Contain that volume by hand | "Immediate: Export Policy 制限（NFS のアクセスブロック）", "経路ごとの封じ込め / Containment by access path" |
+| `BatchScanResultDlqAlarm` | A batch scan result could not be turned into an event, was returned three times and landed in the DLQ. No quarantine started for that detection | Read the messages in the DLQ (stack output `BatchScanResultDlqUrl`). If the scanner verdict is malicious, inspect the volume by hand and contain it. For a volume ID of the wrong shape, check the sender | "Scanner アラート受信時", "Immediate: Export Policy 制限（NFS のアクセスブロック）" |
+| `DlqAlarm` | A message landed in the DLQ of the FPolicy and ARP event queue. That detection did not reach EventBridge | Read the DLQ messages, then check the ARP state and the volume on ONTAP | "Scanner アラート受信時", "Immediate: Export Policy 制限（NFS のアクセスブロック）" |
+| `QuarantineExecutionsFailedAlarm` | A quarantine workflow execution ended in FAILED. Whether the volume was quarantined depends on the execution history | In the Step Functions execution history, read the last state that succeeded and the state that failed. Check the volume's export policy on ONTAP and contain it by hand if it was not quarantined | "Immediate: Export Policy 制限（NFS のアクセスブロック）", "承認の判定値が不正なとき", "手動復旧 (ワークフロー外)" |
+| `QuarantineExecutionsTimedOutAlarm` | An execution ran past 48 hours (the state machine's `TimeoutSeconds`) and was stopped. This is a safety net apart from the 24-hour approval deadline | In the execution history, read the state where it stopped. Check the volume's export policy on ONTAP | "タイムアウト (24 時間経過)", "手動復旧 (ワークフロー外)" |
+| `ApprovalWaitingAlarm` | An approval request has been in the approval queue longer than the threshold. The volume stays quarantined | Read the approval queue message and answer with approve or reject. Delete the message you answered | "承認キューの確認", "承認キューのメッセージを削除する理由" |
+
+> アラームの `AlarmDescription` から、この節を指している（`BatchScanResultDlqAlarm`、`QuarantineRuleDlqAlarm`、`QuarantineExecutionsFailedAlarm`、`QuarantineExecutionsTimedOutAlarm`）。DLQ のメッセージの読み方の細部（受信、再投入、破棄の判断）は、この表の範囲外で、まだ手順にしていない。
+> The `AlarmDescription` of four alarms (`BatchScanResultDlqAlarm`, `QuarantineRuleDlqAlarm`, `QuarantineExecutionsFailedAlarm`, `QuarantineExecutionsTimedOutAlarm`) points to this section. How to receive, redrive or discard DLQ messages is outside this table and is not yet a procedure.
 ### 自動隔離が実際に行うこと / What the automatic quarantine actually does
 
 この自動隔離は、Phase 2 の手順とは別の方式で、影響範囲と復旧の結果が違う。承認する前に、次を読む。
