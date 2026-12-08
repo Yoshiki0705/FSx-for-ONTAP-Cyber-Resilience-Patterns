@@ -22,5 +22,13 @@
   {
     "ParameterKey": "DeepInstinctInstanceType",
     "ParameterValue": "c6i.xlarge"
+  },
+  {
+    "ParameterKey": "SubnetSecurity1Id",
+    "ParameterValue": "subnet-0aaa111122223333a"
+  },
+  {
+    "ParameterKey": "SubnetSecurity2Id",
+    "ParameterValue": "subnet-0bbb444455556666b"
   }
 ]

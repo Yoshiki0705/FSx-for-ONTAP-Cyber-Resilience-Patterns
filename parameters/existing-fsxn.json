@@ -29,6 +29,6 @@
   },
   {
     "ParameterKey": "FsxAdminPassword",
-    "ParameterValue": "REPLACE_WITH_ACTUAL_PASSWORD"
+    "ParameterValue": "not-used-for-existing-fsx"
   }
 ]

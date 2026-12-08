@@ -102,27 +102,27 @@ cp parameters/existing-fsxn.json parameters/my-environment.json
 | `ExistingSvmId` | `svm-0abc1234def567890` |
 | `ExistingVolumeId` | `fsvol-0abc1234def567890` |
 
-`FsxAdminPassword` の行は、実際のパスワードに置き換えない。`templates/storage.yaml` はこのパラメーターに既定値を持たず、8〜50 文字の値を必須にしている。一方、値を使うのは新規のファイルシステムを作るリソース（`CreateNewFileSystem` の条件）だけで、`UseExistingFileSystem=true` ではそのリソースが作られない（テンプレートの記述から確認。実機では未確認）。ファイルのプレースホルダーのまま使い、実際のパスワードはパラメーターファイルにも Git にも書かない。実際のパスワードは Step 3 の Secrets Manager にだけ置く（[`parameters/README.md`](../parameters/README.md) の注意事項と同じ扱い）。
+`FsxAdminPassword` の行は、ファイルの値 `not-used-for-existing-fsx` のまま使い、実際のパスワードに置き換えない。`templates/storage.yaml` はこのパラメーターに既定値を持たず、8〜50 文字の値を必須にしている。一方、値を使うのは新規のファイルシステムを作るリソース（`CreateNewFileSystem` の条件）だけで、`UseExistingFileSystem=true` ではそのリソースが作られない（テンプレートの記述から確認。実機では未確認）。`make deploy-storage-existing` も同じ値を渡し、`USE_EXISTING_FSX=true` 以外では動かない。実際のパスワードはパラメーターファイルにも Git にも書かず、Step 3 の Secrets Manager にだけ置く（[`parameters/README.md`](../parameters/README.md) の注意事項と同じ扱い）。
 
 ## Step 3: fsxadmin 認証情報を Secrets Manager に格納
 
-隔離の Lambda が読むシークレットは、Step 5 でパラメーター `FsxAdminSecretArn` に渡す完全な ARN の 1 つだけで、`templates/event-driven.yaml` の IAM ポリシーと環境変数に同じ値が入る。名前は自由で、このスタックはシークレットを作らない。`create-secret` が返す ARN（末尾に 6 文字のサフィックスが付く）を使い、ワイルドカードは使わない。
+隔離の Lambda が読むシークレットは、Step 5 でパラメーター `FsxAdminSecretArn` に渡す完全な ARN の 1 つだけで、`templates/event-driven.yaml` の IAM ポリシーと環境変数に同じ値が入る。名前は自由で、このスタックはシークレットを作らない。`create-secret` が返す ARN（末尾に 6 文字のサフィックスが付く）を使い、ワイルドカードは使わない。`make deploy-existing` には、この ARN を環境変数 `FSX_ADMIN_SECRET_ARN` で渡す。未設定のとき、またはテンプレートの `AllowedPattern` に合わない値のとき（ワイルドカード、末尾の 6 文字がない ARN）は、AWS を呼ぶ前に止まる。
 
 複数のファイルシステムが同じアカウントにあるときは、どのファイルシステム用のシークレットかを、シークレットのタグか説明に書く。どのファイルシステムでも管理ユーザーは `fsxadmin` で、名前だけでは取り違える。
 
 ```bash
 aws secretsmanager create-secret \
-  --name "fsxn-cyber-resilience-fsxadmin" \
+  --name "${PROJECT_NAME:-fsxn-cyber-resilience}-fsxadmin" \
   --secret-string '{"username":"fsxadmin","password":"<your-password>"}' \
   --tags Key=FileSystemId,Value=<file-system-id> \
   --region ap-northeast-1
 ```
 
 ## Step 4: Network Stack のデプロイ
-既存 VPC を使う場合は Option A、新規 VPC を作る場合は Option B を実行する。どちらも、Step 5 の前に Network Stack を作る。
+既存 VPC を使う場合は Option A、新規 VPC を作る場合は Option B を実行する。Option A は Network Stack と Event-Driven Stack の両方を作る。Option B は Network Stack だけを作るので、Event-Driven Stack は Step 5 で作る。
 
 ### Option A: 既存 VPC と既存リソースを使う
-FSx for ONTAP と同じ VPC に Lambda を置きたいときに選ぶ。Network Stack を作ったあと、Step 5 で Event-Driven Stack を作る。
+FSx for ONTAP と同じ VPC に Lambda を置きたいときに選ぶ。`.env` を [`env.example`](../env.example) から作り、既存リソースの ID のほかに、AZ 名（`AVAILABILITY_ZONE_1`、`AVAILABILITY_ZONE_2`）、Lambda のバケット（`LAMBDA_ARTIFACT_BUCKET`）、Step 3 で作ったシークレットの ARN（`FSX_ADMIN_SECRET_ARN`）を書く。Lambda のパッケージは、Prerequisites の手順でバケットに上げておく。
 
 ```bash
 # .env に既存リソース情報を記入後:
@@ -130,9 +130,11 @@ source .env
 make deploy-existing
 ```
 
-`make deploy-existing` が作るのは、1 つ目の Network Stack（既存 VPC/Subnet/SG の ID をそのまま Export。新規リソースは作らない）である。2 つ目の Event-Driven Stack の呼び出しは、`ProjectName`、`Environment`、`NotificationEmail` の 3 つしか渡さない。`LambdaArtifactBucket`、`EventTransformerS3Key`、`QuarantineActionS3Key`、`FsxAdminSecretArn` は `templates/event-driven.yaml` で既定値のない必須パラメーターなので、この呼び出しは「Parameters ... must have values」で失敗する見込みである（Makefile とテンプレートの記述から確認。実機では未確認）。Network Stack は作られたあとなので、Event-Driven Stack は次の Step 5 の手順で作る。
+`make deploy-existing` は、最初に `check-deploy-existing-inputs` が足りない値を変数名つきで報告し、AWS を呼ぶ前に止まる。値がそろっていれば、1 つ目に Network Stack（既存 VPC/Subnet/SG の ID をそのまま Export。新規のネットワークリソースは作らない）、2 つ目に Event-Driven Stack を作る。Event-Driven Stack の必須パラメーター（`LambdaArtifactBucket`、`EventTransformerS3Key`、`QuarantineActionS3Key`、`FsxAdminSecretArn`）は、`LAMBDA_ARTIFACT_BUCKET`、`lambda-packages/manifest.json` の zip 名（`EVENT_TRANSFORMER_S3_KEY`、`QUARANTINE_ACTION_S3_KEY` で上書きできる）、Step 3 で作ったシークレットの ARN（`FSX_ADMIN_SECRET_ARN`）から渡される。管理エンドポイントを固定するときは、任意の `FSX_MANAGEMENT_ENDPOINT` も設定する。変数の一覧は[クイックスタートの構成 C](quickstart-deployment.md#構成-c-既存環境に追加)にある。
 
-Event-Driven Stack を作ると、SQS、EventBridge、Step Functions、Lambda が新しくできる。既存 VPC 内の Lambda が、既存 FSx for ONTAP の ONTAP REST API へ到達できる状態になる。
+Event-Driven Stack を作ると、SQS、EventBridge、Step Functions、Lambda が新しくできる。既存 VPC 内の Lambda が、既存 FSx for ONTAP の ONTAP REST API へ到達できる状態になる。Option A の読者は、Step 5 を飛ばして Step 6 へ進む。
+
+`make deploy-existing` creates the network stack and the event-driven stack, and stops before any AWS call if a value is missing. Readers of Option A skip Step 5.
 
 ### Option B: 新規 VPC を作る
 既存の VPC から完全に分離した環境が要るときに選ぶ。
@@ -145,28 +147,42 @@ make deploy ENV=dev
 
 ## Step 5: Event-Driven Response Stack デプロイ
 
-Option A で `make deploy-existing` を使った場合も、この手順で Event-Driven Stack を作る。スタック名は `<ProjectName>-events-<Environment>` の 1 つにそろえる。`templates/event-driven.yaml` のキュー名や IAM ロール名は `${ProjectName}-...-${Environment}` で固定されているので、同じ `ProjectName` と `Environment` で 2 つ目のスタックを別名で作ると、リソース名が重なって `AlreadyExists` になる見込みである。
+この手順は Option B の読者だけが実行する。Option A では、Step 4 の `make deploy-existing` が Event-Driven Stack まで作っている（`${PROJECT_NAME}-events-${ENVIRONMENT}` のスタックがあることを確かめて、Step 6 へ進む）。
 
 ```bash
+export PROJECT_NAME=fsxn-cyber-resilience   # Network Stack と同じ値
+export ENVIRONMENT=dev                      # Network Stack と同じ値
 aws cloudformation deploy \
   --template-file templates/event-driven.yaml \
-  --stack-name fsxn-cyber-resilience-events-dev \
+  --stack-name "${PROJECT_NAME}-events-${ENVIRONMENT}" \
   --parameter-overrides \
-    ProjectName=fsxn-cyber-resilience \
-    Environment=dev \
+    ProjectName="${PROJECT_NAME}" \
+    Environment="${ENVIRONMENT}" \
     NotificationEmail=<alert-email> \
-    LambdaArtifactBucket=$LAMBDA_ARTIFACT_BUCKET \
-    LambdaArtifactPrefix=lambda-packages \
+    LambdaArtifactBucket="$LAMBDA_ARTIFACT_BUCKET" \
+    LambdaArtifactPrefix="${LAMBDA_ARTIFACT_PREFIX:-lambda-packages}" \
     EventTransformerS3Key=<lambda-packages/manifest.json の event-transformer の値> \
     QuarantineActionS3Key=<lambda-packages/manifest.json の quarantine-action の値> \
     FsxAdminSecretArn=<守るファイルシステムの fsxadmin のシークレットの完全な ARN> \
   --capabilities CAPABILITY_NAMED_IAM \
-  --region ap-northeast-1
+  --region "$AWS_REGION"
 ```
 
 `./scripts/deploy.sh dev events` は、マニフェストの 2 つのキーと、環境変数 `FSX_ADMIN_SECRET_ARN` の値（`FsxAdminSecretArn`）を同じスタック名で渡す（`NotificationEmail` は渡さない）。`FsxAdminSecretArn` は、既存のシークレットの ARN で、このスタックはシークレットを作らない。どのファイルシステムにも `fsxadmin` があるので、シークレットのタグ `FileSystemId` が守るファイルシステムを指すことを確かめてから渡す。このスタックのほかのパラメーター（`FallbackNotificationEmail`、承認待ちアラームのしきい値など）は、[クイックスタートの「決めるパラメーター」](quickstart-deployment.md#決めるパラメーター)にある。
 
 > **未確認の点**: 隔離の Lambda は、FSx のボリュームと SVM の ID を ONTAP の UUID に変え、ファイルシステムの管理エンドポイントを FSx API から読む。管理エンドポイントを固定するときは、パラメーター `FsxManagementEndpoint` に渡す（UUID を読む呼び出しは残る）。Lambda は VPC の中にあるので、FSx API への経路（NAT ゲートウェイか、FSx のインターフェイス VPC エンドポイント）が要る。既存 VPC の場合は、その VPC に経路があることを確かめる。この動作は、FSx API、Secrets Manager、ONTAP REST の模擬に対する単体テストで確かめた。実機では通していないので、隔離の動作確認を本番に頼る前に、実機で 1 回、隔離から承認までを通す。
+
+### スタック名の規則と、名前の重なりの避け方
+
+スタック名は `<ProjectName>-<network|storage|events>-<Environment>` の 1 つの規則にそろえる。`make deploy-existing`、`make deploy-storage-existing`、`scripts/deploy.sh` はこの規則で名前を付けるので、この手順も同じ名前（既定の値では `fsxn-cyber-resilience-events-dev`）を使う。Step 6、Step 7、クリーンアップも同じ規則に従う。
+
+`templates/event-driven.yaml` のキュー名、トピック名、IAM ロール名、Lambda 名と、各テンプレートの Export 名は `${ProjectName}-...-${Environment}` で固定されている。同じアカウントとリージョンで、同じ `ProjectName` と `Environment` の Event-Driven Stack を別名で 2 つ作ると、リソース名が重なって `AlreadyExists` になる見込みである（テンプレートの記述から確認。実機では未確認）。
+
+- 同じセットを更新するときは、同じスタック名を使う。`make deploy-existing` で作ったスタックを、Option B の手順で別名のスタックとして作り直さない
+- 2 つ目のセットを同じアカウントとリージョンに置くときは、`Environment`（`dev`、`staging`、`production` のどれか）か `ProjectName` を変える。`ProjectName` を変えても、fsxadmin のシークレットは変えなくてよい（`FsxAdminSecretArn` の ARN で指す）
+- `scripts/deploy.sh` は `ProjectName` を `fsxn-cyber-resilience` に固定している。`ProjectName` を変えるときは `make` か `aws cloudformation deploy` を使う
+
+Stack names follow `<ProjectName>-<network|storage|events>-<Environment>`. Queue, topic, role and function names and export names inside the templates carry the same two values, so a second stack of the same kind with the same two values collides whatever its stack name is. To keep a second copy in one account and Region, change `Environment` or `ProjectName`; `scripts/deploy.sh` fixes `ProjectName`, so use `make` or `aws cloudformation deploy` for that.
 
 ## Step 6: Storage Stack のデプロイと ONTAP セキュリティ設定
 
@@ -177,11 +193,13 @@ Storage Stack をデプロイしてから、ARP と FPolicy を ONTAP CLI / REST
 ```bash
 aws cloudformation deploy \
   --template-file templates/storage.yaml \
-  --stack-name fsxn-cyber-resilience-storage-existing \
+  --stack-name "${PROJECT_NAME}-storage-${ENVIRONMENT}" \
   --parameter-overrides file://parameters/my-environment.json \
   --capabilities CAPABILITY_NAMED_IAM \
-  --region ap-northeast-1
+  --region "$AWS_REGION"
 ```
+
+スタック名は、パラメーターファイルの `ProjectName` と `Environment` の値で、Step 5 と同じ規則に従う。`make deploy-storage-existing` は同じ名前のスタックを作るので、どちらか一方だけを使う。
 
 `UseExistingFileSystem=true` により新規 FSx for ONTAP は作成されない。スタックは既存の
 ファイルシステム ID、管理エンドポイント、ボリューム ID を出力（`FileSystemId`、
@@ -226,7 +244,7 @@ and path.
 # SQS にテストメッセージを送信
 aws sqs send-message \
   --queue-url $(aws cloudformation describe-stacks \
-    --stack-name fsxn-cyber-resilience-events-dev \
+    --stack-name "${PROJECT_NAME}-events-${ENVIRONMENT}" \
     --query 'Stacks[0].Outputs[?OutputKey==`SecurityEventQueueUrl`].OutputValue' \
     --output text) \
   --message-body '{
@@ -246,7 +264,7 @@ aws sqs send-message \
 
 ```bash
 # Event Transformer Lambda ログ
-aws logs tail /aws/lambda/fsxn-cyber-resilience-event-transformer-dev --follow
+aws logs tail "/aws/lambda/${PROJECT_NAME}-event-transformer-${ENVIRONMENT}" --follow
 
 # Step Functions 実行確認（マルウェア検知テスト）
 aws sqs send-message \
@@ -286,13 +304,13 @@ ARP/AI（FlexVol は 9.16.1 以降、FlexGroup は 9.18.1 以降）は学習期�
 
 ```bash
 # Event-Driven Stack 削除
-aws cloudformation delete-stack --stack-name fsxn-cyber-resilience-events-dev
+aws cloudformation delete-stack --stack-name "${PROJECT_NAME}-events-${ENVIRONMENT}"
 
 # Storage Stack 削除（既存の FSx for ONTAP には影響しない（Condition により新規リソースを作らない））
-aws cloudformation delete-stack --stack-name fsxn-cyber-resilience-storage-existing
+aws cloudformation delete-stack --stack-name "${PROJECT_NAME}-storage-${ENVIRONMENT}"
 
 # Secrets Manager シークレット削除（検証環境専用。復旧期間なしで即時に削除する）
-aws secretsmanager delete-secret --secret-id fsxn-cyber-resilience-fsxadmin --force-delete-without-recovery
+aws secretsmanager delete-secret --secret-id "${PROJECT_NAME}-fsxadmin" --force-delete-without-recovery
 ```
 
 > **Note**: 即時削除は検証環境の後始末の手順である。同じ `ProjectName` のシークレットを本番で使っているときに実行すると、復元できない。本番では `--recovery-window-in-days`（7〜30）を指定する。シークレット名に `Environment` が入らないので、環境ごとに名前を分けるときは `ProjectName` を変える。

@@ -78,6 +78,9 @@ Parameters:
     Description: >
       Password for the fsxadmin user. Must be 8-50 characters.
       In production, use Secrets Manager rotation instead.
+      Only a new file system (UseExistingFileSystem 'false') reads this value. With an existing
+      file system, CloudFormation still needs a value, so pass a placeholder such as
+      not-used-for-existing-fsx and never the real password; keep the real one in Secrets Manager.
 
   ActiveDirectoryId:
     Type: String

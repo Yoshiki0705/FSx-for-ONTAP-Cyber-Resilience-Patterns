@@ -21,11 +21,11 @@
   },
   {
     "ParameterKey": "EventTransformerS3Key",
-    "ParameterValue": "lambda-packages/event-transformer-latest.zip"
+    "ParameterValue": "REPLACE_WITH_MANIFEST_event-transformer"
   },
   {
     "ParameterKey": "QuarantineActionS3Key",
-    "ParameterValue": "lambda-packages/quarantine-action-latest.zip"
+    "ParameterValue": "REPLACE_WITH_MANIFEST_quarantine-action"
   },
   {
     "ParameterKey": "FsxAdminSecretArn",

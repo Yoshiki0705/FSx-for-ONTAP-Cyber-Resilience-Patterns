@@ -8,6 +8,14 @@
     "ParameterValue": "dev"
   },
   {
+    "ParameterKey": "AvailabilityZone1",
+    "ParameterValue": "ap-northeast-1a"
+  },
+  {
+    "ParameterKey": "AvailabilityZone2",
+    "ParameterValue": "ap-northeast-1c"
+  },
+  {
     "ParameterKey": "UseExistingVpc",
     "ParameterValue": "true"
   },
