@@ -157,6 +157,12 @@ LAMBDA_ARTIFACT_PREFIX ?= lambda-packages
 LAMBDA_MANIFEST ?= lambda-packages/manifest.json
 EVENT_TRANSFORMER_S3_KEY ?= $(shell test -f "$(LAMBDA_MANIFEST)" && python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["event-transformer"])' "$(LAMBDA_MANIFEST)" 2>/dev/null)
 QUARANTINE_ACTION_S3_KEY ?= $(shell test -f "$(LAMBDA_MANIFEST)" && python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["quarantine-action"])' "$(LAMBDA_MANIFEST)" 2>/dev/null)
+# event-driven.yaml parameters added with the event-driven hardening. The defaults are the
+# template defaults; .env may override them (env.example lists them).
+ONTAP_TLS_VERIFY ?= true
+AUTO_QUARANTINE_ENABLED ?= true
+SCAN_RESULT_TOPIC_ARNS ?=
+FALLBACK_NOTIFICATION_EMAIL ?=
 # The quarantine Lambda reads one existing secret, given to event-driven.yaml as the full ARN
 # (FsxAdminSecretArn). The secret's name is free and the stack creates no secret. The pattern is
 # the template's AllowedPattern for that parameter: the pre-flight applies it before any AWS call,
@@ -179,6 +185,13 @@ check-deploy-existing-inputs: ## Fail before any AWS call when a value deploy-ex
 	need EVENT_TRANSFORMER_S3_KEY "$(EVENT_TRANSFORMER_S3_KEY)" "Zip name of event-transformer. It is read from $(LAMBDA_MANIFEST), which ./scripts/package-lambdas.sh writes; run it first or set the zip name by hand"; \
 	need QUARANTINE_ACTION_S3_KEY "$(QUARANTINE_ACTION_S3_KEY)" "Zip name of quarantine-action. It is read from $(LAMBDA_MANIFEST), which ./scripts/package-lambdas.sh writes; run it first or set the zip name by hand"; \
 	need FSX_ADMIN_SECRET_ARN "$(FSX_ADMIN_SECRET_ARN)" "Full ARN of the existing Secrets Manager secret that holds the fsxadmin credentials of the file system to protect. The stack creates no secret and the name is free. Create the secret first with create-secret and the tag FileSystemId (every file system has an fsxadmin user, and the tag tells the secrets apart); create-secret prints the ARN (docs/deployment-guide-existing-fsxn.md, Step 3). Set it in .env"; \
+	if [ "$(ONTAP_TLS_VERIFY)" = "true" ]; then \
+		if [ ! -f "$(LAMBDA_MANIFEST)" ]; then \
+			echo "WARNING: ONTAP_TLS_VERIFY is true and $(LAMBDA_MANIFEST) is absent, so the CA bundle in the quarantine zip cannot be checked here. A zip without it fails every quarantine with FileNotFoundError" >&2; \
+		elif ! grep -q '"fsx-ca-bundle-sha256"' "$(LAMBDA_MANIFEST)"; then \
+			echo "ERROR: ONTAP_TLS_VERIFY is true but $(LAMBDA_MANIFEST) records no CA bundle, so every quarantine would fail with FileNotFoundError. Package with ./scripts/package-lambdas.sh --upload --bucket <bucket> --with-ca-bundle --region $(AWS_REGION), or set ONTAP_TLS_VERIFY=false" >&2; rc=1; \
+		fi; \
+	fi; \
 	[ -z "$(FSX_ADMIN_SECRET_ARN)" ] || printf '%s\n' "$(FSX_ADMIN_SECRET_ARN)" | grep -Eq '$(FSX_ADMIN_SECRET_ARN_PATTERN)' || { echo "ERROR: FSX_ADMIN_SECRET_ARN is $(FSX_ADMIN_SECRET_ARN), which is not the full ARN of one secret. event-driven.yaml accepts arn:<partition>:secretsmanager:<region>:<account>:secret:<name>-<six characters>, with no wildcard. create-secret prints the full ARN" >&2; rc=1; }; \
 	exit $$rc
 
@@ -220,8 +233,14 @@ deploy-existing: check-deploy-existing-inputs lint ## Deploy the network and eve
 			QuarantineActionS3Key=$(QUARANTINE_ACTION_S3_KEY) \
 			FsxAdminSecretArn=$(FSX_ADMIN_SECRET_ARN) \
 			FsxManagementEndpoint=$(FSX_MANAGEMENT_ENDPOINT) \
+			FallbackNotificationEmail=$(FALLBACK_NOTIFICATION_EMAIL) \
+			ScanResultTopicArns=$(SCAN_RESULT_TOPIC_ARNS) \
+			OntapTlsVerify=$(ONTAP_TLS_VERIFY) \
+			AutoQuarantineEnabled=$(AUTO_QUARANTINE_ENABLED) \
+		--s3-bucket $(LAMBDA_ARTIFACT_BUCKET) \
+		--s3-prefix templates \
 		--region $(AWS_REGION) \
-		--capabilities CAPABILITY_NAMED_IAM \
+		--capabilities CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND \
 		--no-fail-on-empty-changeset \
 		--tags Project=$(PROJECT_NAME) Environment=$(ENVIRONMENT) ManagedBy=cloudformation
 	@echo "Event-driven stack deployed."

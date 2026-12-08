@@ -2029,6 +2029,53 @@
         "docs/runbooks/ransomware-recovery.md"
       ],
       "note": "The documented part is the option and its default. The consequence for SMB clients is a reading of that default, not a sentence on the page, and it holds only while the option is false on the SVM in question. Reverify when the page changes the default or the description of the option, when the option is read on the verification file system (advanced privilege), or when the runbook's SMB containment steps are run against SMB clients."
+    },
+    {
+      "id": "E-067",
+      "claim": "On FSx for ONTAP, the parent snapshot of a FlexClone was not deleted while the clone existed or while the deleted clone sat in the volume recovery queue: the FSx API DeleteSnapshot returned Lifecycle DELETING and the snapshot was back to AVAILABLE within about 30 to 45 seconds, with no LifecycleTransitionReason. After the recovery-queue entry of the clone was purged, the snapshot's owners field was empty and DeleteSnapshot removed it.",
+      "subject": "Deleting the parent snapshot of a FlexClone through the FSx API, 2026-12-08, ap-northeast-1",
+      "tier": "verified",
+      "premise": true,
+      "sources": [],
+      "observation": "2026-12-08 (UTC 14:31-14:35), ap-northeast-1, one SINGLE_AZ_1 file system, ONTAP 9.19.1P4, one 1 GiB test volume. The parent snapshot showed owners [\"volume_clone\", \"volume_clone_dependent\"]; a snapshot of the same volume without a clone showed no owners field. DeleteSnapshot on the parent: DELETING, AVAILABLE 32 s later. ONTAP DELETE of the clone returned 202; the clone left the volume list and appeared in the recovery queue as <clone name>_<digits>, and owners still held volume_clone. DeleteSnapshot again: DELETING, AVAILABLE 45 s later. After POST /api/private/cli/volume/recovery-queue/purge for that entry, owners was empty and DeleteSnapshot gave SnapshotNotFound 46 s later. Control: the snapshot without a clone was deleted by its first DeleteSnapshot. n=1. Consistent with the earlier ONTAP REST refusal (HTTP 500, code 1638555) recorded in docs/{ja,en}/forensics-measurement-results.md.",
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "The silent return to AVAILABLE gives no reason in the FSx API response; a documentation request for the FSx API behaviour could be considered, not filed."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "appears_in": [
+        "docs/runbooks/ransomware-recovery.md"
+      ],
+      "note": "Reverify on a later ONTAP version or when the FSx API documentation describes DeleteSnapshot for a clone parent. The purge step makes the clone unrecoverable; the runbook orders it after evidence is copied."
+    },
+    {
+      "id": "E-068",
+      "claim": "SQS StartMessageMoveTask accepts as its source only dead-letter queues whose sources are other Amazon SQS queues; dead-letter queues of non-SQS sources are not supported, and the destination is an SQS queue. A dead-letter queue of an EventBridge rule target therefore cannot be redriven with it, and its events are resent with PutEvents instead.",
+      "subject": "SQS message move tasks and the dead-letter queues of EventBridge rule targets",
+      "tier": "documented",
+      "premise": true,
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_StartMessageMoveTask.html",
+          "retrieved": "2026-12-08",
+          "read": "full",
+          "note": "Note: the action is limited to redrive from queues configured as DLQs of other Amazon SQS queues; non-SQS sources such as Lambda or SNS are not supported. SourceArn: only ARNs of DLQs whose sources are other SQS queues are accepted. DestinationArn: the queue that receives the moved messages. EventBridge is not named; the reading that an EventBridge rule DLQ is a non-SQS source is this repository's."
+        }
+      ],
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "The API reference states the limit."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "appears_in": [
+        "docs/runbooks/ransomware-recovery.md"
+      ],
+      "observation": "2026-12-08, ap-northeast-1: a message move task from the batch-scan result DLQ (source: an SQS queue) to its source queue completed (2 of 2 moved). The PutEvents resend from an EventBridge rule DLQ (notification rule, quarantine rule) delivered the event to its target once each. A move task from an EventBridge rule DLQ was not attempted.",
+      "note": "Reverify when the API reference changes the note on supported sources."
     }
   ]
 }

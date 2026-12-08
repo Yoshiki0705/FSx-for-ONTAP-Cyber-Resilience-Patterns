@@ -316,12 +316,16 @@ class OntapClient:
             "to accept an unauthenticated endpoint."
         )
 
-    def _poll_job(self, response: urllib3.HTTPResponse, poll_interval: int = 2) -> dict[str, Any]:
+    def _poll_job(self, response: urllib3.HTTPResponse, poll_interval: float = 2.0) -> dict[str, Any]:
         """Poll an async job until completion.
 
         Args:
             response: Initial 202 response containing job link.
-            poll_interval: Seconds between polls.
+            poll_interval: Longest wait between polls, in seconds. The first poll comes
+                after 0.25 s and the wait doubles up to this value; the volume PATCH of a
+                quarantine finished before the first poll of a fixed 2 s interval on AWS,
+                so a fixed interval only added waiting time. The total wait stays near
+                2 minutes.
 
         Returns:
             Final job result.
@@ -334,8 +338,11 @@ class OntapClient:
 
         logger.info(f"Polling job: {job_link}")
 
-        for _ in range(60):  # Max 2 minutes
-            time.sleep(poll_interval)
+        wait = min(0.25, poll_interval)
+        deadline = time.monotonic() + 120  # Max 2 minutes
+        while time.monotonic() < deadline:
+            time.sleep(wait)
+            wait = min(wait * 2, poll_interval)
             job_response = self._send(
                 "GET",
                 f"https://{self.management_endpoint}{job_link}",
@@ -385,11 +392,60 @@ class OntapClient:
         Returns:
             Created snapshot record.
         """
-        return self._request(
+        job = self._request(
             "POST",
             f"/storage/volumes/{volume_uuid}/snapshots",
             body={"name": name},
         )
+        # Same as create_clone: a 202 yields the job record, not the snapshot.
+        found = self._request(
+            "GET", f"/storage/volumes/{volume_uuid}/snapshots?name={name}&fields=uuid,name"
+        ).get("records", [])
+        if len(found) != 1:
+            raise OntapApiError(
+                status_code=404,
+                message=f"snapshot {name} not found after the create call ({len(found)} records)",
+                target=f"/storage/volumes/{volume_uuid}/snapshots",
+            )
+        return {"uuid": found[0]["uuid"], "name": name, "job": job.get("uuid", "")}
+
+    def lock_snapshot(self, volume_uuid: str, name: str, expiry_time: str) -> dict[str, Any]:
+        """Set the tamperproof lock expiry of an existing snapshot and read it back.
+
+        Uses ``snaplock_expiry_time``, the lock field of the snapshot (``expiry_time`` is the
+        ordinary expiry and does not lock). ONTAP refuses the change on a volume without
+        snapshot locking enabled. Not run against a real file system in this repository.
+
+        Args:
+            volume_uuid: Volume UUID.
+            name: Snapshot name.
+            expiry_time: Lock expiry, ISO 8601 in UTC.
+
+        Returns:
+            The snapshot record after the change (``uuid``, ``name``, ``snaplock_expiry_time``).
+
+        Raises:
+            OntapApiError: If the snapshot is not found exactly once, or the read-back shows no
+                lock expiry.
+        """
+        base = f"/storage/volumes/{volume_uuid}/snapshots"
+        found = self._request("GET", f"{base}?name={name}&fields=uuid,name").get("records", [])
+        if len(found) != 1:
+            raise OntapApiError(
+                status_code=404,
+                message=f"snapshot {name} not found ({len(found)} records)",
+                target=base,
+            )
+        uuid = found[0]["uuid"]
+        self._request("PATCH", f"{base}/{uuid}", body={"snaplock_expiry_time": expiry_time})
+        after = self._request("GET", f"{base}/{uuid}?fields=uuid,name,snaplock_expiry_time")
+        if not after.get("snaplock_expiry_time"):
+            raise OntapApiError(
+                status_code=409,
+                message=f"snapshot {name} shows no lock expiry after the change",
+                target=f"{base}/{uuid}",
+            )
+        return after
 
     def create_clone(
         self,
@@ -425,7 +481,20 @@ class OntapClient:
         elif snapshot_uuid:
             body["clone"]["parent_snapshot"] = {"uuid": snapshot_uuid}
 
-        return self._request("POST", "/storage/volumes", body=body)
+        job = self._request("POST", "/storage/volumes", body=body)
+        # The POST returns 202 and _poll_job returns the job record, whose "uuid" is the
+        # job's. On AWS (ONTAP 9.19.1P4) that job UUID was reported as the clone UUID, and a
+        # GET of it returned 404. Read the clone back by name to get its own UUID.
+        found = self._request(
+            "GET", f"/storage/volumes?name={clone_name}&svm.uuid={svm_uuid}&fields=uuid,name"
+        ).get("records", [])
+        if len(found) != 1:
+            raise OntapApiError(
+                status_code=404,
+                message=f"clone {clone_name} not found after the create job ({len(found)} records)",
+                target="/storage/volumes",
+            )
+        return {"uuid": found[0]["uuid"], "name": clone_name, "job": job.get("uuid", "")}
 
     # ------------------------------------------------------------------
     # ARP operations

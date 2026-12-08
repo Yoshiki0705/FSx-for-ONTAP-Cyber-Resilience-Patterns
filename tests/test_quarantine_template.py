@@ -163,7 +163,12 @@ class TestStateMachineDefinition:
             and retriers[0]["IntervalSeconds"] >= 1
             and retriers[0]["BackoffRate"] >= 1.5
         )
-        assert asl["States"]["CreateForensicSnapshot"]["Catch"][-1]["Next"] == "NotifyFailure"
+        # A snapshot that cannot be made must not stop the containment: the Catch continues to
+        # the export policy restriction and keeps the error for the alert.
+        catch = asl["States"]["CreateForensicSnapshot"]["Catch"][-1]
+        assert catch["ErrorEquals"] == ["States.ALL"]
+        assert catch["Next"] == "RestrictExportPolicy"
+        assert catch["ResultPath"] == "$.snapshotError"
 
     def test_the_clone_task_sends_the_svm(self, asl):
         params = asl["States"]["CreateFlexClone"]["Parameters"]
@@ -181,24 +186,48 @@ class TestStateMachineDefinition:
         choice = states["CheckQuarantineResult"]
         assert choice["Type"] == "Choice"
         routes = {c["Next"]: c for c in choice["Choices"]}
-        assert set(routes) == {"SendAlert"}
-        assert {"Variable": "$.quarantine.status", "StringEquals": "quarantined"} in routes["SendAlert"]["And"]
-        assert {"Variable": "$.quarantine.status", "IsPresent": True} in routes["SendAlert"]["And"]
+        # The quarantined status leads to the snapshot check, which picks the executed alert.
+        assert set(routes) == {"CheckSnapshotResult"}
+        assert {"Variable": "$.quarantine.status", "StringEquals": "quarantined"} in routes["CheckSnapshotResult"]["And"]
+        assert {"Variable": "$.quarantine.status", "IsPresent": True} in routes["CheckSnapshotResult"]["And"]
         assert choice["Default"] == "NotifyQuarantineIncomplete"
+        snapshot_choice = states["CheckSnapshotResult"]
+        assert snapshot_choice["Type"] == "Choice"
+        assert [(c["Variable"], c["IsPresent"], c["Next"]) for c in snapshot_choice["Choices"]] == [
+            ("$.snapshotError", True, "SendAlertNoSnapshot")
+        ]
+        # With a snapshot, the optional lock step runs first; every exit of it reaches the alert.
+        assert snapshot_choice["Default"] == "SetLockHours"
+        assert states["SetLockHours"]["Next"] == "CheckSnapshotLock"
+        lock_choice = states["CheckSnapshotLock"]
+        assert lock_choice["Default"] == "SendAlert"
+        assert [c["Next"] for c in lock_choice["Choices"]] == ["LockForensicSnapshot"]
+        lock = states["LockForensicSnapshot"]
+        assert lock["Next"] == "SendAlert" and [c["Next"] for c in lock["Catch"]] == ["SendAlert"]
         incomplete = states["NotifyQuarantineIncomplete"]
         assert "Executed" not in incomplete["Parameters"]["Subject"]
         assert "NOT" in incomplete["Parameters"]["Subject"]
         assert incomplete.get("End") is True and incomplete["Catch"][-1]["Next"] == "NotificationFailed"
 
-    def test_no_other_state_leads_to_the_executed_alert(self, asl):
-        into_alert = [
+    @staticmethod
+    def _leading_to(asl, target):
+        return sorted(
             n
             for n, s in asl["States"].items()
-            if s.get("Next") == "SendAlert"
-            or any(c.get("Next") == "SendAlert" for c in s.get("Catch", []) + s.get("Choices", []))
-            or s.get("Default") == "SendAlert"
-        ]
-        assert into_alert == ["CheckQuarantineResult"]
+            if s.get("Next") == target
+            or any(c.get("Next") == target for c in s.get("Catch", []) + s.get("Choices", []))
+            or s.get("Default") == target
+        )
+
+    def test_no_other_state_leads_to_the_executed_alert(self, asl):
+        assert self._leading_to(asl, "SendAlert") == ["CheckSnapshotLock", "LockForensicSnapshot"]
+        assert self._leading_to(asl, "LockForensicSnapshot") == ["CheckSnapshotLock"]
+        assert self._leading_to(asl, "CheckSnapshotLock") == ["SetLockHours"]
+        assert self._leading_to(asl, "SetLockHours") == ["CheckSnapshotResult"]
+        assert self._leading_to(asl, "SendAlertNoSnapshot") == ["CheckSnapshotResult"]
+        assert self._leading_to(asl, "CheckSnapshotResult") == ["CheckQuarantineResult"]
+        for alert in ("SendAlert", "SendAlertNoSnapshot"):
+            assert "Quarantine Executed" in asl["States"][alert]["Parameters"]["Subject"]
 
     def test_the_approval_decision_asks_for_who_and_why(self, asl):
         for rule in asl["States"]["ApprovalDecision"]["Choices"]:

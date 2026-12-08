@@ -158,7 +158,7 @@ class TestBatchScanQueuePolicy:
             template, "BatchScanResultQueuePolicy", default_parameters(template, ScanResultTopicArns=SCAN_TOPIC)
         )
 
-    def test_sns_may_send_only_from_the_listed_topics_in_this_account(self, template):
+    def test_sns_may_send_only_from_the_listed_topics(self, template):
         document = template["Resources"]["BatchScanResultQueuePolicy"]["Properties"]["PolicyDocument"]
         statements = [s for s in document["Statement"] if s["Principal"] == {"Service": "sns.amazonaws.com"}]
         assert len(statements) == 1
@@ -167,7 +167,9 @@ class TestBatchScanQueuePolicy:
         assert statement["Condition"]["ArnEquals"] == {
             "aws:SourceArn": {"Split": [",", {"Ref": "ScanResultTopicArns"}]}
         }
-        assert statement["Condition"]["StringEquals"] == {"aws:SourceAccount": {"Ref": "AWS::AccountId"}}
+        # The full ARN names the topic's account, so a listed topic of another account may send.
+        # A SourceAccount condition equal to this account would refuse it.
+        assert set(statement["Condition"]) == {"ArnEquals"}
 
     def test_no_wildcard_remains_in_the_policy(self, template):
         text = json.dumps(template["Resources"]["BatchScanResultQueuePolicy"])

@@ -89,7 +89,7 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     for record in records:
         message_id = record.get("messageId", "unknown")
         try:
-            body = json.loads(record["body"])
+            body = _unwrap_sns_envelope(json.loads(record["body"]))
             entry = _transform_event(body)
             entries.append(entry)
             entry_ids.append(message_id)
@@ -295,6 +295,34 @@ def _transform_event(raw_event: dict[str, Any]) -> dict[str, Any]:
         "Detail": json.dumps(detail),
         "EventBusName": EVENT_BUS_NAME,
     }
+
+
+def _unwrap_sns_envelope(body: Any) -> Any:
+    """Return the published message when the body is an SNS notification envelope.
+
+    An SNS subscription to SQS without raw message delivery wraps the message in a JSON
+    envelope (``Type``, ``TopicArn``, ``Message``...). Read as-is, the envelope has no
+    ``verdict`` or ``volume_id``, so it became a ``FileEvent`` and was published as a
+    success while the detection was lost (observed on AWS with a MALICIOUS body).
+
+    Args:
+        body: Parsed SQS message body.
+
+    Returns:
+        The parsed ``Message`` of a notification envelope, otherwise ``body`` unchanged.
+
+    Raises:
+        ValueError: If the body is an SNS envelope of another type (for example a
+            subscription confirmation), or its ``Message`` is not a JSON object.
+    """
+    if not isinstance(body, dict) or "TopicArn" not in body or "Type" not in body:
+        return body
+    if body["Type"] != "Notification" or not isinstance(body.get("Message"), str):
+        raise ValueError("SNS envelope is not a notification with a string Message")
+    message = json.loads(body["Message"])
+    if not isinstance(message, dict):
+        raise ValueError("SNS notification Message is not a JSON object")
+    return message
 
 
 def _check_identifier(value: Any, pattern: re.Pattern[str], field: str) -> None:

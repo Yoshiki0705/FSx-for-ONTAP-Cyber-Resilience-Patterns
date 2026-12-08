@@ -125,7 +125,10 @@ Parameters:
 # -------------------------------------------------------------------
 Conditions:
   HasLogGroupKmsKey: !Not [!Equals [!Ref LogGroupKmsKeyArn, '']]
-  CreateNatGateway: !Equals [!Ref EnableNatGateway, 'true']
+  # A NAT gateway lives in the public subnet this stack creates, so it exists only with a new VPC.
+  CreateNatGateway: !And
+    - !Equals [!Ref EnableNatGateway, 'true']
+    - !Equals [!Ref UseExistingVpc, 'false']
   CreateNewVpc: !Equals [!Ref UseExistingVpc, 'false']
   HasActiveDirectory: !Not [!Equals [!Ref ExistingActiveDirectoryId, '']]
 
@@ -388,12 +391,14 @@ Resources:
   # FSx subnets → isolated (no internet needed)
   RouteTableAssocFsx1:
     Type: AWS::EC2::SubnetRouteTableAssociation
+    Condition: CreateNewVpc
     Properties:
       SubnetId: !Ref SubnetFsx1
       RouteTableId: !Ref RouteTableIsolated
 
   RouteTableAssocFsx2:
     Type: AWS::EC2::SubnetRouteTableAssociation
+    Condition: CreateNewVpc
     Properties:
       SubnetId: !Ref SubnetFsx2
       RouteTableId: !Ref RouteTableIsolated
@@ -401,12 +406,14 @@ Resources:
   # Security subnets → private (NAT for scanner updates when enabled)
   RouteTableAssocSecurity1:
     Type: AWS::EC2::SubnetRouteTableAssociation
+    Condition: CreateNewVpc
     Properties:
       SubnetId: !Ref SubnetSecurity1
       RouteTableId: !Ref RouteTablePrivate
 
   RouteTableAssocSecurity2:
     Type: AWS::EC2::SubnetRouteTableAssociation
+    Condition: CreateNewVpc
     Properties:
       SubnetId: !Ref SubnetSecurity2
       RouteTableId: !Ref RouteTablePrivate
@@ -414,21 +421,31 @@ Resources:
   # Compute subnets → isolated (VPC Endpoints only)
   RouteTableAssocCompute1:
     Type: AWS::EC2::SubnetRouteTableAssociation
+    Condition: CreateNewVpc
     Properties:
       SubnetId: !Ref SubnetCompute1
       RouteTableId: !Ref RouteTableIsolated
 
   RouteTableAssocCompute2:
     Type: AWS::EC2::SubnetRouteTableAssociation
+    Condition: CreateNewVpc
     Properties:
       SubnetId: !Ref SubnetCompute2
       RouteTableId: !Ref RouteTableIsolated
 
   # ---------------------------------------------------------------
   # VPC Endpoints
+  # With UseExistingVpc=true this stack creates no endpoint, security group or
+  # rule: they all reference the new VPC. The existing VPC must already give the
+  # Lambda subnets a route to Secrets Manager, KMS, SQS, STS and the FSx API (an
+  # interface endpoint or a NAT gateway), and ExistingSgFsxId must allow TCP 443
+  # from ExistingSgLambdaId. A create-change-set in that mode failed with
+  # "Unresolved resource dependencies [Vpc, RouteTablePrivate, RouteTableIsolated]"
+  # before these resources carried the condition.
   # ---------------------------------------------------------------
   S3GatewayEndpoint:
     Type: AWS::EC2::VPCEndpoint
+    Condition: CreateNewVpc
     Properties:
       VpcId: !Ref Vpc
       ServiceName: !Sub 'com.amazonaws.${AWS::Region}.s3'
@@ -439,6 +456,7 @@ Resources:
 
   SqsInterfaceEndpoint:
     Type: AWS::EC2::VPCEndpoint
+    Condition: CreateNewVpc
     Properties:
       VpcId: !Ref Vpc
       ServiceName: !Sub 'com.amazonaws.${AWS::Region}.sqs'
@@ -452,6 +470,7 @@ Resources:
 
   SecretsManagerEndpoint:
     Type: AWS::EC2::VPCEndpoint
+    Condition: CreateNewVpc
     Properties:
       VpcId: !Ref Vpc
       ServiceName: !Sub 'com.amazonaws.${AWS::Region}.secretsmanager'
@@ -465,6 +484,7 @@ Resources:
 
   KmsEndpoint:
     Type: AWS::EC2::VPCEndpoint
+    Condition: CreateNewVpc
     Properties:
       VpcId: !Ref Vpc
       ServiceName: !Sub 'com.amazonaws.${AWS::Region}.kms'
@@ -478,6 +498,7 @@ Resources:
 
   StsEndpoint:
     Type: AWS::EC2::VPCEndpoint
+    Condition: CreateNewVpc
     Properties:
       VpcId: !Ref Vpc
       ServiceName: !Sub 'com.amazonaws.${AWS::Region}.sts'
@@ -496,6 +517,7 @@ Resources:
   # SG for VPC Endpoints (shared)
   SgVpcEndpoints:
     Type: AWS::EC2::SecurityGroup
+    Condition: CreateNewVpc
     Properties:
       GroupDescription: Security group for VPC Interface Endpoints
       VpcId: !Ref Vpc
@@ -512,6 +534,7 @@ Resources:
   # SG for NFS/SMB client workstations
   SgClient:
     Type: AWS::EC2::SecurityGroup
+    Condition: CreateNewVpc
     Properties:
       GroupDescription: Client workstations accessing FSx for ONTAP via NFS/SMB
       VpcId: !Ref Vpc
@@ -530,6 +553,7 @@ Resources:
   # SG for FSx for ONTAP ENIs
   SgFsx:
     Type: AWS::EC2::SecurityGroup
+    Condition: CreateNewVpc
     Properties:
       GroupDescription: FSx for ONTAP ENI - NFS/SMB/ICAP/ONTAP management
       VpcId: !Ref Vpc
@@ -542,6 +566,7 @@ Resources:
   # SG for TrendAI Vscan Server
   SgVscan:
     Type: AWS::EC2::SecurityGroup
+    Condition: CreateNewVpc
     Properties:
       GroupDescription: TrendAI Vscan Server - ICAP scanner
       VpcId: !Ref Vpc
@@ -554,6 +579,7 @@ Resources:
   # SG for Deep Instinct Agent
   SgDeepInstinct:
     Type: AWS::EC2::SecurityGroup
+    Condition: CreateNewVpc
     Properties:
       GroupDescription: Deep Instinct Agent - AI scanner
       VpcId: !Ref Vpc
@@ -566,6 +592,7 @@ Resources:
   # SG for Lambda functions
   SgLambda:
     Type: AWS::EC2::SecurityGroup
+    Condition: CreateNewVpc
     Properties:
       GroupDescription: Lambda functions - outbound to VPC Endpoints and ONTAP API
       VpcId: !Ref Vpc
@@ -589,6 +616,7 @@ Resources:
   # NFS from clients
   SgFsxIngressNfsTcpFromClient:
     Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: tcp
@@ -599,6 +627,7 @@ Resources:
 
   SgFsxIngressNfsUdpFromClient:
     Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: udp
@@ -609,6 +638,7 @@ Resources:
 
   SgFsxIngressPortmapperFromClient:
     Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: tcp
@@ -620,6 +650,7 @@ Resources:
   # SMB from clients
   SgFsxIngressSmbFromClient:
     Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: tcp
@@ -630,6 +661,7 @@ Resources:
 
   SgFsxIngressNetbiosFromClient:
     Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: tcp
@@ -641,6 +673,7 @@ Resources:
   # NFS from scanners (for file access during scanning)
   SgFsxIngressNfsFromVscan:
     Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: tcp
@@ -651,6 +684,7 @@ Resources:
 
   SgFsxIngressNfsFromDi:
     Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: tcp
@@ -662,6 +696,7 @@ Resources:
   # ONTAP REST API from Lambda
   SgFsxIngressHttpsFromLambda:
     Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: tcp
@@ -673,6 +708,7 @@ Resources:
   # FPolicy ICAP egress to scanners
   SgFsxEgressIcapToVscan:
     Type: AWS::EC2::SecurityGroupEgress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: tcp
@@ -683,6 +719,7 @@ Resources:
 
   SgFsxEgressIcapToDi:
     Type: AWS::EC2::SecurityGroupEgress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: tcp
@@ -694,6 +731,7 @@ Resources:
   # FSx egress to VPC Endpoints (for SnapMirror, S3 tiering)
   SgFsxEgressHttpsToEndpoints:
     Type: AWS::EC2::SecurityGroupEgress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgFsx
       IpProtocol: tcp
@@ -707,6 +745,7 @@ Resources:
   # ---------------------------------------------------------------
   SgVscanIngressIcapFromFsx:
     Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgVscan
       IpProtocol: tcp
@@ -717,6 +756,7 @@ Resources:
 
   SgVscanEgressNfsToFsx:
     Type: AWS::EC2::SecurityGroupEgress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgVscan
       IpProtocol: tcp
@@ -727,6 +767,7 @@ Resources:
 
   SgVscanEgressHttps:
     Type: AWS::EC2::SecurityGroupEgress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgVscan
       IpProtocol: tcp
@@ -740,6 +781,7 @@ Resources:
   # ---------------------------------------------------------------
   SgDiIngressIcapFromFsx:
     Type: AWS::EC2::SecurityGroupIngress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgDeepInstinct
       IpProtocol: tcp
@@ -750,6 +792,7 @@ Resources:
 
   SgDiEgressNfsToFsx:
     Type: AWS::EC2::SecurityGroupEgress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgDeepInstinct
       IpProtocol: tcp
@@ -760,6 +803,7 @@ Resources:
 
   SgDiEgressHttps:
     Type: AWS::EC2::SecurityGroupEgress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgDeepInstinct
       IpProtocol: tcp
@@ -773,6 +817,7 @@ Resources:
   # ---------------------------------------------------------------
   SgLambdaEgressHttpsToEndpoints:
     Type: AWS::EC2::SecurityGroupEgress
+    Condition: CreateNewVpc
     Properties:
       GroupId: !Ref SgLambda
       IpProtocol: tcp

@@ -151,7 +151,7 @@ class TestApprovalIsAttributed:
 
     def test_a_denial_with_attribution_creates_the_forensic_clone_and_keeps_the_quarantine(self, quarantine_env):
         result = run_workflow(quarantine_env, approval=DENY)
-        assert result.visited[-1] == "CreateFlexClone"
+        assert result.visited[-2:] == ["CheckSnapshotForClone", "CreateFlexClone"]
         assert policy_of(quarantine_env) == QUARANTINE_POLICY
         clones = [v for v in quarantine_env.ontap.volumes.values() if v["name"].startswith("forensic_clone_")]
         assert len(clones) == 1
@@ -208,8 +208,26 @@ class TestEveryLambdaTaskSendsWhatTheLambdaReads:
         approved = run_workflow(env, approval=APPROVE)
         return approved.lambda_events
 
-    def test_the_tasks_under_test_are_the_three_lambda_tasks(self):
-        assert set(lambda_tasks(load_asl())) == {"RestrictExportPolicy", "RestoreAccess", "CreateFlexClone"}
+    def test_the_tasks_under_test_are_the_four_lambda_tasks(self):
+        assert set(lambda_tasks(load_asl())) == {
+            "RestrictExportPolicy",
+            "RestoreAccess",
+            "CreateFlexClone",
+            "LockForensicSnapshot",
+        }
+
+    def test_the_lock_task_sends_and_the_handler_reads_the_same_keys(self, quarantine_env):
+        from unittest.mock import patch
+
+        record = {"uuid": "snap-1", "snaplock_expiry_time": "2026-12-09T00:00:00Z"}
+        with patch("ontap_client.OntapClient.lock_snapshot", return_value=record):
+            events = run_workflow(quarantine_env, approval=APPROVE, asl=load_asl("24")).lambda_events
+        event = events["LockForensicSnapshot"]
+        sent = set(event) - {"action"}
+        assert sent <= event.reads, f"sends {sorted(sent - event.reads)}, which the handler never reads"
+        unsent = event.reads - {"action"} - sent - self.MANUAL_OVERRIDES
+        assert not unsent, f"the handler reads {sorted(unsent)}, which the task does not send"
+        assert {"volumeId", "snapshotName", "lockHours"} <= sent
 
     def test_restrict_and_restore_send_and_read_the_same_keys(self, quarantine_env):
         events = self._runs(quarantine_env)
