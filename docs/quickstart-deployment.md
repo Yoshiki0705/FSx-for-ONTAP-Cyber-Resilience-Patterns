@@ -97,10 +97,10 @@ Event-Driven スタックで、パラメーターとして渡して決める項�
 |---|---|---|---|---|
 | `ProjectName` | `fsxn-cyber-resilience`（`event-driven.yaml`。`deploy.sh` は同じ値を固定） | 同じアカウントに複数セットを置くときだけ変える。`<ProjectName>-fsxadmin` のシークレット名と Network スタックの Export 名が、この値に依存する | パラメーターの上書き。`deploy.sh` は変えられない | シークレット名と Network スタックの名前が合っている |
 | `Environment` | `dev`（許容値は `dev`、`staging`、`production`） | デプロイ先で決める。キューと IAM ロールの名前に入るので、同じ `ProjectName` で同じ値を 2 回使わない | `deploy.sh` の第 1 引数、`Makefile` の `ENVIRONMENT` | `production` でも `DeletionPolicy: Delete` のリソースがあることを承知している |
-| `LambdaArtifactBucket` | 既定値なし（必須） | Step 2 で作ったバケット | `deploy.sh` は環境変数 `LAMBDA_ARTIFACT_BUCKET` から渡す。`make deploy-existing` は渡さない | バケットの暗号化、バージョニング、読み取り権限 |
-| `EventTransformerS3Key`、`QuarantineActionS3Key` | 既定値なし（必須） | `lambda-packages/manifest.json` の `event-transformer`、`quarantine-action` の値 | `deploy.sh` が自動で渡す。`make deploy-existing` は渡さない | 内容のハッシュがマニフェストと一致している |
-| `FsxAdminSecretArn` | 既定値なし（必須） | 守るファイルシステムの `fsxadmin` の認証情報を持つ、既存のシークレットの完全な ARN（末尾の 6 文字を含む）。どのファイルシステムにも同名の `fsxadmin` があるので、シークレットのタグ `FileSystemId` が守るファイルシステムを指すことを確かめてから設定する。ワイルドカードは受け付けない。このスタックはシークレットを作らない | `deploy.sh` は環境変数 `FSX_ADMIN_SECRET_ARN` から渡す。`make deploy-existing` は渡さない | 隔離の Lambda のロールが読めるシークレットはこの 1 つだけで、`GetSecretValue` が 1 回成功する |
-| `FsxManagementEndpoint` | 空 | 空のとき、隔離の Lambda は FSx API（`fsx:DescribeVolumes`、`fsx:DescribeStorageVirtualMachines`、`fsx:DescribeFileSystems`）で、ボリュームのファイルシステムの管理エンドポイントを読み、FSx のボリュームと SVM の ID を ONTAP の UUID に変える。この読み取りには、Lambda のサブネットから FSx API への経路（NAT ゲートウェイか、FSx のインターフェイス VPC エンドポイント）が要る。`templates/network.yaml` は、`EnableNatGateway` が `true` のときだけ NAT ゲートウェイを作り、FSx のインターフェイスエンドポイントは作らない。守るファイルシステムが 1 つで、管理エンドポイントを固定したいときに設定する（UUID を読む呼び出しは、設定しても残る） | `deploy.sh` は環境変数 `FSX_MANAGEMENT_ENDPOINT`（任意）から渡す | 隔離を起動するテストイベントで、制限が実際に適用される |
+| `LambdaArtifactBucket` | 既定値なし（必須） | Step 2 で作ったバケット | `deploy.sh` と `make deploy-existing` は環境変数 `LAMBDA_ARTIFACT_BUCKET` から渡す。未設定なら `make deploy-existing` は AWS を呼ぶ前に止まる | バケットの暗号化、バージョニング、読み取り権限 |
+| `EventTransformerS3Key`、`QuarantineActionS3Key` | 既定値なし（必須） | `lambda-packages/manifest.json` の `event-transformer`、`quarantine-action` の値 | `deploy.sh` が `lambda-packages/manifest.json` から渡す。`make deploy-existing` は環境変数 `EVENT_TRANSFORMER_S3_KEY`、`QUARANTINE_ACTION_S3_KEY` から渡し、未設定ならマニフェストから読む | 内容のハッシュがマニフェストと一致している |
+| `FsxAdminSecretArn` | 既定値なし（必須） | 守るファイルシステムの `fsxadmin` の認証情報を持つ、既存のシークレットの完全な ARN（末尾の 6 文字を含む）。どのファイルシステムにも同名の `fsxadmin` があるので、シークレットのタグ `FileSystemId` が守るファイルシステムを指すことを確かめてから設定する。ワイルドカードは受け付けない。このスタックはシークレットを作らない | `deploy.sh` と `make deploy-existing` は環境変数 `FSX_ADMIN_SECRET_ARN` から渡す。未設定なら `make deploy-existing` は AWS を呼ぶ前に止まる | 隔離の Lambda のロールが読めるシークレットはこの 1 つだけで、`GetSecretValue` が 1 回成功する |
+| `FsxManagementEndpoint` | 空 | 空のとき、隔離の Lambda は FSx API（`fsx:DescribeVolumes`、`fsx:DescribeStorageVirtualMachines`、`fsx:DescribeFileSystems`）で、ボリュームのファイルシステムの管理エンドポイントを読み、FSx のボリュームと SVM の ID を ONTAP の UUID に変える。この読み取りには、Lambda のサブネットから FSx API への経路（NAT ゲートウェイか、FSx のインターフェイス VPC エンドポイント）が要る。`templates/network.yaml` は、`EnableNatGateway` が `true` のときだけ NAT ゲートウェイを作り、FSx のインターフェイスエンドポイントは作らない。守るファイルシステムが 1 つで、管理エンドポイントを固定したいときに設定する（UUID を読む呼び出しは、設定しても残る） | `deploy.sh` と `make deploy-existing` は環境変数 `FSX_MANAGEMENT_ENDPOINT`（任意）から渡す | 隔離を起動するテストイベントで、制限が実際に適用される |
 | `NotificationEmail` | 空 | 当番が受ける宛先。1 人の個人のメールだけにしない。本番ではチャット連携や監視ツールの宛先も加える | パラメーターの上書き。`deploy.sh` は渡さない。`make deploy-existing` は渡す | SNS の購読確認のメールを承認した |
 | `FallbackNotificationEmail` | 空 | `NotificationEmail` とは別のメールシステムの宛先。主の通知が失敗したときと、承認待ちアラームの通知先になる | パラメーターの上書き | テスト送信が届く |
 | `ApprovalWaitingAlarmThresholdSeconds` | 3600（範囲 300〜82800） | 承認待ちが続いたときに当番へ知らせる秒数。承認の当番が通知を受けてから応答するまでに通常かかる最長の時間（自組織の当番の応答の記録から最大値を読む）より長くする。短いと、通常の待ちでもアラームが鳴る。上限はテンプレートの 82800 秒で、承認の期限（24 時間）より短くする | パラメーターの上書き | 承認キューに古いメッセージを置いてアラームを鳴らし、通知が宛先へ着くことを確かめた |
@@ -120,16 +120,26 @@ Event-Driven スタックで、パラメーターとして渡して決める項�
 
 ### network.yaml
 
+次の `### <テンプレート名>.yaml` の表は、そのテンプレートの `Parameters` と同じ項目、同じ既定値でなければならない。`tests/test_quickstart_parameter_reference.py` が一致を確かめる。
+
 | パラメーター | 既定値 | 説明 | 変更するとき |
 |-----------|---------|------|--------------|
 | `ProjectName` | `fsxn-cyber-resilience` | リソース命名に使用 | プロジェクトごと |
 | `Environment` | `dev` | `dev`/`staging`/`production` | 環境ごと |
-| `VpcCidr` | `10.0.0.0/16` | VPC CIDR | 既存ネットワークと重複時 |
-| `AvailabilityZone1` | — | 第1 AZ | **リージョンに合わせて必須変更** |
-| `AvailabilityZone2` | — | 第2 AZ | **リージョンに合わせて必須変更** |
+| `VpcCidr` | `10.0.0.0/16` | VPC の CIDR。6 つのプライベートサブネットはこの範囲の /24 のブロック 1〜6、NAT Gateway の公開サブネットはブロック 254 から導く（変え方は下の「VPC CIDR の変更」） | 既存ネットワークと重複時 |
+| `AvailabilityZone1` | — | 第1 AZ。`UseExistingVpc` が `true` でもテンプレートが値を要求する | **リージョンに合わせて必須変更** |
+| `AvailabilityZone2` | — | 第2 AZ。同上 | **リージョンに合わせて必須変更** |
 | `EnableNatGateway` | `false` | NAT Gateway 有効化 | スキャナー利用時 `true` |
-| `ClientCidr` | `10.0.0.0/16` | NFS/SMB クライアント許可 CIDR | 本番では制限 |
+| `ClientCidr` | `10.0.0.0/16` | NFS/SMB クライアント許可 CIDR。`VpcCidr` に追従しない | 本番では制限。`VpcCidr` を変えたときも合わせる |
 | `UseExistingVpc` | `false` | 既存 VPC 利用 | 既存環境に追加時 `true` |
+| `ExistingVpcId` | `''` | 既存 VPC の ID。`UseExistingVpc` が `true` のとき必須 | 既存環境に追加時 |
+| `ExistingSubnetFsx1Id` | `''` | 既存の FSx 用サブネット（AZ1。FSx for ONTAP の優先 ENI） | 既存環境に追加時 |
+| `ExistingSubnetFsx2Id` | `''` | 既存の FSx 用サブネット（AZ2。FSx for ONTAP のスタンバイ ENI） | 既存環境に追加時 |
+| `ExistingSubnetCompute1Id` | `''` | 既存のコンピュート用（Lambda）サブネット（AZ1） | 既存環境に追加時 |
+| `ExistingSubnetCompute2Id` | `''` | 既存のコンピュート用（Lambda）サブネット（AZ2） | 既存環境に追加時 |
+| `ExistingSgFsxId` | `''` | FSx for ONTAP の ENI に付ける既存のセキュリティグループ | 既存環境に追加時 |
+| `ExistingSgLambdaId` | `''` | Lambda に付ける既存のセキュリティグループ | 既存環境に追加時 |
+| `ExistingActiveDirectoryId` | `''` | 既存環境の AWS Managed Microsoft AD または AD Connector のディレクトリ ID。Storage スタックが SVM の AD 参加に使う | SVM を AD に参加させるとき |
 | `LogGroupKmsKeyArn` | `''` | VPC Flow Logs のロググループを暗号化する KMS キー ARN。空のときは CloudWatch Logs の既定の暗号化のまま | 自管理キーで暗号化するとき。要件は[デプロイガイド](ja/deployment-guide.md)の「任意: 自管理 KMS キーの指定」 |
 
 ### event-driven.yaml
@@ -138,10 +148,12 @@ Event-Driven スタックで、パラメーターとして渡して決める項�
 
 | パラメーター | 既定値 | 説明 | 変更するとき |
 |-----------|---------|------|--------------|
+| `ProjectName` | `fsxn-cyber-resilience` | リソース命名に使用。スタック名、キューや IAM ロールの名前、Export 名に入る | 同じアカウントに複数セットを置くとき。変えたら `<ProjectName>-fsxadmin` のシークレット名も合わせる |
+| `Environment` | `dev` | `dev`/`staging`/`production`。`ProjectName` と同じく名前に入る | 環境ごと |
 | `LambdaArtifactBucket` | — | Lambda zip の S3 バケット | **必須: Step 2 で作成したバケット名** |
-| `LambdaArtifactPrefix` | `lambda-packages` | S3 キープレフィックス | 通常変更不要 |
-| `EventTransformerS3Key` | — | manifest.json から自動取得 | `deploy.sh` が自動設定 |
-| `QuarantineActionS3Key` | — | manifest.json から自動取得 | `deploy.sh` が自動設定 |
+| `LambdaArtifactPrefix` | `lambda-packages` | S3 キープレフィックス。テンプレートは `<LambdaArtifactPrefix>/<S3Key>` を読む | 通常変更不要。変えるときは `package-lambdas.sh` にも同じ値（環境変数 `LAMBDA_ARTIFACT_PREFIX`）を渡す |
+| `EventTransformerS3Key` | — | `manifest.json` の `event-transformer` の値（zip のファイル名。パスではない） | `deploy.sh` が自動設定。`make deploy-existing` は環境変数かマニフェストから渡す |
+| `QuarantineActionS3Key` | — | `manifest.json` の `quarantine-action` の値（zip のファイル名。パスではない） | `deploy.sh` が自動設定。`make deploy-existing` は環境変数かマニフェストから渡す |
 | `FsxAdminSecretArn` | — | 守るファイルシステムの `fsxadmin` のシークレットの完全な ARN。環境変数 `FSX_SECRET_ARN` と IAM の `Resource` に同じ値を使う | **必須。** 決め方は上の「決めるパラメーター」の表 |
 | `FsxManagementEndpoint` | `''` | ONTAP の管理エンドポイント。空なら FSx API から読む | 決め方は上の「決めるパラメーター」の表 |
 | `NotificationEmail` | `''` | アラートメール送信先 | 本番では設定推奨 |
@@ -162,13 +174,29 @@ SnapMirror ラグ監視は、このリポジトリのテンプレートではな
 
 | パラメーター | 既定値 | 説明 | 変更するとき |
 |-----------|---------|------|--------------|
-| `SecurityHubPublisherReservedConcurrency` | `10` | Security Hub 発行 Lambda の予約同時実行数 (最小 1)。上限は「アカウントの未予約枠 − 100」 | 同時実行枠が小さいアカウント、または同時発生イベントが多い環境 |
+| `ProjectName` | `fsxn-cyber-resilience` | リソース命名に使用 | プロジェクトごと |
+| `Environment` | `dev` | `dev`/`staging`/`production` | 環境ごと |
+| `EnableSecurityHub` | `true` | Security Hub 連携を有効にする | 使わないとき `false` |
+| `EnableSiemForwarder` | `false` | サードパーティ SIEM への転送（Splunk、QRadar、CEF）を有効にする | SIEM へ転送するとき `true` |
+| `EnableComplianceCollector` | `true` | コンプライアンス証跡の日次収集を有効にする | 収集しないとき `false` |
+| `SiemFormat` | `splunk` | SIEM の出力形式（`splunk`、`qradar`、`cef`）。`EnableSiemForwarder` が `true` のとき使う | 転送先に合わせる |
+| `SiemEndpoint` | `''` | SIEM の配信先 HTTPS エンドポイント URL | SIEM へ転送するとき |
+| `SiemSecretArn` | `''` | SIEM の認証情報を入れた Secrets Manager の ARN | SIEM へ転送するとき |
+| `SecurityEventBusName` | — | Event-Driven Stack の出力値（EventBridge のバス名） | **必須: スタック作成時に指定** |
+| `ManagementEndpoint` | `''` | FSx for ONTAP の管理エンドポイント（コンプライアンス収集用） | 収集するとき |
+| `FsxAdminSecretArn` | `''` | fsxadmin の認証情報を入れた Secrets Manager の ARN（コンプライアンス収集用） | 収集するとき |
+| `ComplianceReportBucket` | `''` | コンプライアンスレポートの S3 バケット（Object Lock 有効） | 収集するとき |
 | `SecurityAlertTopicArn` | — | Event-Driven Stack の出力値。DLQ アラームの通知先 | **必須: スタック作成時に指定** |
+| `LambdaArtifactBucket` | `''` | Lambda コードの S3 バケット | パッケージを S3 から読むとき |
+| `SecurityHubPublisherReservedConcurrency` | `10` | Security Hub 発行 Lambda の予約同時実行数 (最小 1)。上限は「アカウントの未予約枠 − 100」 | 同時実行枠が小さいアカウント、または同時発生イベントが多い環境 |
+| `LambdaEnvKmsKeyArn` | `''` | Lambda 関数の環境変数を暗号化する KMS キー ARN。空のときは Lambda の既定のキーのまま | 自管理キーで暗号化するとき。デプロイするロールに `kms:CreateGrant` と `kms:Encrypt` が要る |
 
 ### observability.yaml
 
 | パラメーター | 既定値 | 説明 | 変更するとき |
 |-----------|---------|------|--------------|
+| `ProjectName` | `fsxn-cyber-resilience` | リソース命名とタグに使用 | プロジェクトごと |
+| `Environment` | `dev` | `dev`/`staging`/`production` | 環境ごと |
 | `SecurityAlertTopicArn` | — | Event-Driven Stack の出力値 | `deploy.sh` が自動取得 |
 
 ---
@@ -205,7 +233,7 @@ echo "$AWS_REGION"           # 設定した値を確認する。AZ の名前（�
 {"ParameterKey": "VpcCidr", "ParameterValue": "172.16.0.0/16"}
 ```
 
-`templates/network.yaml` のサブネット CIDR は `10.0.x.0/24` の固定値で、パラメーターではない。`VpcCidr` を変えるときは、同じファイルの 7 か所（`CidrBlock: '10.0.254.0/24'`、`'10.0.1.0/24'` から `'10.0.6.0/24'`）も新しい範囲に書き換える。書き換えないと、サブネットが VPC の範囲外になり、作成に失敗する見込みである（テンプレートの記述から確認。実機では未確認）。
+`templates/network.yaml` のサブネットは、`VpcCidr` の /24 のブロックから導く。6 つのプライベートサブネットはブロック 1〜6、NAT Gateway の公開サブネット（`EnableNatGateway` が `true` のときだけ作る）はブロック 254 である。既定の `10.0.0.0/16` では `10.0.1.0/24`〜`10.0.6.0/24` と `10.0.254.0/24`（変更前と同じ値）になり、`172.16.0.0/16` なら `172.16.1.0/24`〜`172.16.6.0/24` と `172.16.254.0/24` になる。プライベートサブネットには /21 以上の範囲（/24 を 7 つ含む）が、公開サブネットには /16 が要る。範囲が足りないと、`Fn::Cidr` が作成時に失敗する見込みである（テンプレートの記述から確認。実機では未確認）。`ClientCidr` の既定値は `10.0.0.0/16` のままで `VpcCidr` に追従しない。`VpcCidr` を変えるときは、`ClientCidr` も新しい範囲に合わせる。
 
 ### NAT Gateway (スキャナー利用時のみ必要)
 
@@ -342,7 +370,7 @@ FSx for ONTAP を含む完全な環境を新規作成。
 
 ### 追加設定: fsxadmin 認証情報
 
-FSx for ONTAP が作成されたら、管理認証情報を Secrets Manager に格納:
+FSx for ONTAP が作成されたら、管理認証情報を Secrets Manager に格納する。シークレットの名前は `<ProjectName>-fsxadmin` にする。隔離の Lambda が読めるシークレットは、`templates/event-driven.yaml` で `${ProjectName}-fsxadmin-*` に当たるものに固定されている。`ProjectName` を既定の `fsxn-cyber-resilience` から変えたときは、名前も合わせる（`make deploy-existing` は名前を確かめて、合わなければ AWS を呼ぶ前に止まる）。
 
 ```bash
 aws secretsmanager create-secret \
@@ -366,6 +394,16 @@ cp env.example .env
 # .env を編集して実際のリソース ID を記入
 source .env
 ```
+
+`.env` には、既存のリソース ID のほかに、次の値も書く（`env.example` にそろっている）。`make deploy-existing` は、足りない値があると AWS を呼ぶ前に変数名を挙げて止まる。
+
+| 変数 | 内容 |
+|---|---|
+| `AVAILABILITY_ZONE_1`、`AVAILABILITY_ZONE_2` | リージョンの AZ 名（既存サブネットの AZ など）。既存 VPC を使うときも、`network.yaml` が値を要求する |
+| `LAMBDA_ARTIFACT_BUCKET` | Step 2 で作ったバケット |
+| `LAMBDA_ARTIFACT_PREFIX`（任意） | S3 のキープレフィックス。既定は `lambda-packages`。`package-lambdas.sh` が読むのと同じ変数 |
+| `EVENT_TRANSFORMER_S3_KEY`、`QUARANTINE_ACTION_S3_KEY`（任意） | zip のファイル名。未設定なら `lambda-packages/manifest.json` から読む |
+| `FSX_ADMIN_SECRET_NAME` | `<PROJECT_NAME>-fsxadmin`。`env.example` は `PROJECT_NAME` から作る |
 
 ### 2. リソース ID の確認方法
 
@@ -396,16 +434,26 @@ aws fsx describe-volumes \
 
 ### 3. デプロイ
 
+Lambda のパッケージをバケットに上げてから、`make deploy-existing` を実行する（Step 2 と Step 3）。
+
 ```bash
+./scripts/package-lambdas.sh --upload --bucket "$LAMBDA_ARTIFACT_BUCKET"
 make deploy-existing
 ```
 
-`make deploy-existing` が作るのは Network スタックである。続けて呼ぶ Event-Driven スタックには、必須の `LambdaArtifactBucket`、`EventTransformerS3Key`、`QuarantineActionS3Key`、`FsxAdminSecretArn` が渡らず、失敗する見込みである（Makefile とテンプレートの記述から確認。実機では未確認）。Network スタックのあとに、次のどちらかで Event-Driven スタックを作る。
+`make deploy-existing` は、Network スタック（既存の VPC、サブネット、セキュリティグループの ID をそのまま Export する。新規のネットワークリソースは作らない）と Event-Driven スタックの 2 つを、この順に作る。実行の最初に `check-deploy-existing-inputs` が走り、`AVAILABILITY_ZONE_1`、`LAMBDA_ARTIFACT_BUCKET`、`FSX_ADMIN_SECRET_ARN` などの足りない値を、AWS を呼ぶ前に変数名を挙げて報告する。
 
-- `LAMBDA_ARTIFACT_BUCKET` と `FSX_ADMIN_SECRET_ARN` を設定した状態で `./scripts/deploy.sh dev events`（`dev` は `dev`、`staging`、`production` のどれか）。管理エンドポイントを固定するときは、`FSX_MANAGEMENT_ENDPOINT` も設定する
-- [既存環境ガイドの Step 5](deployment-guide-existing-fsxn.md#step-5-event-driven-response-stack-デプロイ) の `aws cloudformation deploy`（`NotificationEmail` も渡せる）
+Storage スタックは `make deploy-storage-existing` で作る。`USE_EXISTING_FSX=true` のときだけ動く。`FsxAdminPassword` は新規のファイルシステムだけが読む値だが、テンプレートは値を要求するので、このターゲットはパスワードではない固定の文字列 `not-used-for-existing-fsx` を渡す。実際の fsxadmin のパスワードは、Secrets Manager にだけ置く。
 
-どちらも、スタック名は `fsxn-cyber-resilience-events-<Environment>` になる。同じ `ProjectName` と `Environment` で別名のスタックを重ねて作らない。キューや IAM ロールの名前が重なり、`AlreadyExists` になる見込みである。
+#### スタック名の規則と、名前の重なりの避け方
+
+スタック名は `<ProjectName>-<network|storage|events>-<Environment>` の 1 つの規則にそろえる。`make deploy-existing`、`make deploy-storage-existing`、`scripts/deploy.sh` は、この規則で名前を付ける。既定の値では `fsxn-cyber-resilience-events-dev` になる。
+
+テンプレートの中のキュー、トピック、ステートマシン、IAM ロール、Lambda の名前と、CloudFormation の Export 名にも `ProjectName` と `Environment` が入る。そのため、同じアカウントと同じリージョンで、同じ種類のスタックを同じ `ProjectName` と `Environment` で 2 つ作ると、スタック名を変えても名前が重なり、`AlreadyExists` になる見込みである（テンプレートの名前の記述から確認。実機では未確認）。
+
+- 同じ環境のスタックを更新するときは、同じスタック名を使う。別の名前で作り直さない
+- 同じアカウントとリージョンに 2 つ目のセットを置くときは、`Environment`（`dev`、`staging`、`production` のどれか）か `ProjectName` を変える。`ProjectName` を変えたら、fsxadmin のシークレットも `<ProjectName>-fsxadmin` にする
+- `scripts/deploy.sh` は `ProjectName` を `fsxn-cyber-resilience` に固定している。`ProjectName` を変えるときは `make` か `aws cloudformation deploy` を使う
 
 > **未確認の点**: 隔離の Lambda の動作（FSx の ID の変換、管理エンドポイントの取得、ボリューム単位の export policy の付け替え、復旧）は、FSx API、Secrets Manager、ONTAP REST の模擬に対する単体テストで確かめた。実機では通していない。承認つきの隔離を本番で頼る前に、実機で 1 回、隔離から承認までを通す。Lambda のサブネットから FSx API への経路（上の `FsxManagementEndpoint` の行）も、実機で確かめる。
 
