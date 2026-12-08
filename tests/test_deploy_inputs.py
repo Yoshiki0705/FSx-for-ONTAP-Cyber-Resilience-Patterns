@@ -267,6 +267,10 @@ def pre_flight_values(target: str) -> dict[str, str]:
         pattern = _allowed_pattern(template, parameter)
         if pattern and not re.fullmatch(pattern, values[variable]):
             values[variable] = _value_the_pattern_accepts(parameter, pattern)
+    # The CA bundle check reads lambda-packages/manifest.json. CI builds one without a bundle
+    # before pytest runs, so point the pre-flight at a manifest that does not exist: the check
+    # then only warns, and these tests do not depend on what the working tree holds.
+    values.setdefault("LAMBDA_MANIFEST", "/nonexistent/lambda-packages/manifest.json")
     return values
 
 
