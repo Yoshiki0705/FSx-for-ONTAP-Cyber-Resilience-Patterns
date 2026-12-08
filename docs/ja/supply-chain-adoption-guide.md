@@ -67,7 +67,13 @@
 
 決める役割は 4 つある。VEX の承認者（ポリシーファイルの値は `VEX_Reviewer`）、見張りの通知を受ける人、不在のときの代行者、ポリシーファイルの変更を承認する人である。このリポジトリは所有者 1 人で、4 つの役割を同じ人が担う（承認の制約は[所有者が 1 人のリポジトリでの制約](#所有者が-1-人のリポジトリでの制約)）。複数人の組織では、4 つの役割を別の人に割り当て、VEX の承認者を作成者以外にする。
 
-自組織に導入するときは、Hub の再利用可能ワークフロー、Renovate の共有プリセット、集約ジョブを、自分の組織のリポジトリに置く（Hub のフォークでよい）。そのうえで、ポリシーファイルの `target_repositories`、`excluded_repositories`、`renovate_preset`（任意）を自分の値に置き換える。週 1 回の確認（[保守者の機械での週 1 回の確認](#保守者の機械での週-1-回の確認)）の起動は、このリポジトリでは launchd だが、要件は終了コード 1 を通知に変えることだけで、cron や GitHub Actions でもよい（cron はスリープ中のジョブを実行しない）。
+自組織に導入するときは、Hub の再利用可能ワークフロー、Renovate の共有プリセット、集約ジョブを、自分の組織のリポジトリに置く（Hub のフォークでよい）。そのうえで、ポリシーファイルの `target_repositories` と `renovate_preset`（任意）を自分の値に置き換え、`excluded_repositories` には既定の 4 件を残したまま自分の除外を足す（下の一覧）。週 1 回の確認（[保守者の機械での週 1 回の確認](#保守者の機械での週-1-回の確認)）の起動は、このリポジトリでは launchd だが、要件は終了コード 1 を通知に変えることだけで、cron や GitHub Actions でもよい（cron はスリープ中のジョブを実行しない）。
+
+このリポジトリの次の 3 つの値は作者のものなので、導入するときに置き換える。
+
+- `renovate.json` の `extends` の最後の要素 `github>Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook//renovate/supply-chain#supply-chain-preset-v1.0.0` は、作者の Hub が公開するプリセットをタグで参照する。Renovate は `github>` で始まる参照をそのリポジトリから取得するので、`renovate.json` をそのまま写すと、作者のプリセットをそのタグで読み続ける。自分の Hub のフォークの同じパスを参照する形（`github>自分の組織/フォーク名//renovate/supply-chain#<タグ>`）に書き換えるか、プリセットを使わないなら要素を外す。ポリシーファイルの `renovate_preset` にタグと `commit` をどう記録するかは[取り込み時の防御](#取り込み時の防御)にある。
+- ポリシーファイルの `target_repositories` は、作者の 12 件のリポジトリである。自分のリポジトリの一覧に書き換える。
+- `excluded_repositories` には、ポリシーの検証が要求する既定の 4 件（Baseline Environment on AWS の上流 2 件とそのフォーク 2 件）が入っている。この規則の出典は `solutions/supply-chain/supply_chain/policy.py` の `DEFAULT_EXCLUDED_REPOSITORIES` で、1 件でも欠けると `parse_policy` が `default exclusion ... is absent` を報告し、`make check-supply-chain` が失敗する。4 件は残したまま、自分の除外を足す。4 件そのものを変えるときは、定数と、定数を読むテスト（たとえば `tests/test_supply_chain_policy.py`）を同じコミットで直す。このリポジトリは定数を変えていない。
 
 ## 現在の状態
 
