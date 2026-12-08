@@ -4,7 +4,7 @@ VENV   := .venv/bin
 PYTHON := $(VENV)/python3
 PYTEST := $(VENV)/pytest
 
-.PHONY: help lint guard test security validate deploy clean setup check-evidence ai-style check-sensitive check-supply-chain check-pinned-sha-exist check-recovery-results check-forensics-results
+.PHONY: help lint guard test security validate deploy clean setup check-evidence ai-style check-sensitive check-supply-chain check-pinned-sha-exist check-recovery-results check-forensics-results check-deploy-existing-inputs
 
 # Default target
 help: ## Show this help
@@ -142,7 +142,46 @@ deploy: lint ## Deploy network stack (ENV=dev|staging|production)
 		--capabilities CAPABILITY_NAMED_IAM \
 		--tags Project=fsxn-cyber-resilience Environment=$(ENV) ManagedBy=cloudformation
 
-deploy-existing: lint ## Deploy using existing VPC/FSx (requires .env file)
+# Stack names follow one rule, the same as scripts/deploy.sh: <ProjectName>-<network|storage|events>-<Environment>.
+# The queue, topic, role and function names and the CloudFormation export names inside the
+# templates also carry ProjectName and Environment, so a second stack of the same kind with the
+# same two values collides on those names whatever its stack name is. To keep two copies in one
+# account and Region, change ProjectName or Environment (and name the fsxadmin secret
+# <ProjectName>-fsxadmin to match).
+#
+# The Lambda packages. scripts/package-lambdas.sh --upload --bucket <bucket> uploads each zip to
+# s3://<bucket>/<prefix>/<zip name> and writes lambda-packages/manifest.json with the zip names.
+# event-driven.yaml reads the object at <LambdaArtifactPrefix>/<S3Key parameter>, so the two key
+# parameters take the zip names from the manifest, not a path. The prefix variable is the one
+# package-lambdas.sh reads. Without a value of their own, the two keys come from the manifest.
+LAMBDA_ARTIFACT_PREFIX ?= lambda-packages
+LAMBDA_MANIFEST ?= lambda-packages/manifest.json
+EVENT_TRANSFORMER_S3_KEY ?= $(shell test -f "$(LAMBDA_MANIFEST)" && python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["event-transformer"])' "$(LAMBDA_MANIFEST)" 2>/dev/null)
+QUARANTINE_ACTION_S3_KEY ?= $(shell test -f "$(LAMBDA_MANIFEST)" && python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["quarantine-action"])' "$(LAMBDA_MANIFEST)" 2>/dev/null)
+# The quarantine Lambda may read only secrets named <ProjectName>-fsxadmin-* (event-driven.yaml).
+FSX_ADMIN_SECRET_NAME ?= $(PROJECT_NAME)-fsxadmin
+
+# Runs before any AWS call, so a missing value stops deploy-existing before the network stack is
+# created. Each message says where the value comes from. tests/test_deploy_inputs.py derives the
+# variables that feed required template parameters and empties each one to see this target fail.
+check-deploy-existing-inputs: ## Fail before any AWS call when a value deploy-existing needs is missing
+	@rc=0; \
+	need() { [ -n "$$2" ] || { echo "ERROR: $$1 is not set. $$3" >&2; rc=1; }; }; \
+	need PROJECT_NAME "$(PROJECT_NAME)" "Set it in .env (copy env.example), then run: source .env"; \
+	need ENVIRONMENT "$(ENVIRONMENT)" "Use dev, staging or production. Set it in .env, then run: source .env"; \
+	need AWS_REGION "$(AWS_REGION)" "Set it in .env, then run: source .env"; \
+	need AVAILABILITY_ZONE_1 "$(AVAILABILITY_ZONE_1)" "Name of an Availability Zone in the Region, for example the zone of EXISTING_SUBNET_COMPUTE_1. network.yaml requires it even for an existing VPC. Set it in .env"; \
+	need AVAILABILITY_ZONE_2 "$(AVAILABILITY_ZONE_2)" "Name of a second Availability Zone in the Region. Set it in .env"; \
+	need LAMBDA_ARTIFACT_BUCKET "$(LAMBDA_ARTIFACT_BUCKET)" "S3 bucket that holds the Lambda zips. Create it and upload with: ./scripts/package-lambdas.sh --upload --bucket <bucket> (docs/quickstart-deployment.md, Steps 2 and 3)"; \
+	need EVENT_TRANSFORMER_S3_KEY "$(EVENT_TRANSFORMER_S3_KEY)" "Zip name of event-transformer. It is read from $(LAMBDA_MANIFEST), which ./scripts/package-lambdas.sh writes; run it first or set the zip name by hand"; \
+	need QUARANTINE_ACTION_S3_KEY "$(QUARANTINE_ACTION_S3_KEY)" "Zip name of quarantine-action. It is read from $(LAMBDA_MANIFEST), which ./scripts/package-lambdas.sh writes; run it first or set the zip name by hand"; \
+	[ -z "$(PROJECT_NAME)" ] || case "$(FSX_ADMIN_SECRET_NAME)" in \
+		"$(PROJECT_NAME)-fsxadmin") ;; \
+		*) echo "ERROR: FSX_ADMIN_SECRET_NAME is $(FSX_ADMIN_SECRET_NAME) but must be $(PROJECT_NAME)-fsxadmin: event-driven.yaml lets the quarantine Lambda read only secrets named <ProjectName>-fsxadmin-*" >&2; rc=1 ;; \
+	esac; \
+	exit $$rc
+
+deploy-existing: check-deploy-existing-inputs lint ## Deploy the network and event-driven stacks using an existing VPC/FSx (requires .env; see env.example)
 	@test -f .env || (echo "ERROR: .env file not found. Copy env.example to .env and fill in values." && exit 1)
 	aws cloudformation deploy \
 		--template-file templates/network.yaml \
@@ -150,6 +189,8 @@ deploy-existing: lint ## Deploy using existing VPC/FSx (requires .env file)
 		--parameter-overrides \
 			ProjectName=$(PROJECT_NAME) \
 			Environment=$(ENVIRONMENT) \
+			AvailabilityZone1=$(AVAILABILITY_ZONE_1) \
+			AvailabilityZone2=$(AVAILABILITY_ZONE_2) \
 			UseExistingVpc=$(USE_EXISTING_VPC) \
 			ExistingVpcId=$(EXISTING_VPC_ID) \
 			ExistingSubnetFsx1Id=$(EXISTING_SUBNET_FSX_1) \
@@ -172,6 +213,10 @@ deploy-existing: lint ## Deploy using existing VPC/FSx (requires .env file)
 			ProjectName=$(PROJECT_NAME) \
 			Environment=$(ENVIRONMENT) \
 			NotificationEmail=$(NOTIFICATION_EMAIL) \
+			LambdaArtifactBucket=$(LAMBDA_ARTIFACT_BUCKET) \
+			LambdaArtifactPrefix=$(LAMBDA_ARTIFACT_PREFIX) \
+			EventTransformerS3Key=$(EVENT_TRANSFORMER_S3_KEY) \
+			QuarantineActionS3Key=$(QUARANTINE_ACTION_S3_KEY) \
 		--region $(AWS_REGION) \
 		--capabilities CAPABILITY_NAMED_IAM \
 		--no-fail-on-empty-changeset \
@@ -179,10 +224,14 @@ deploy-existing: lint ## Deploy using existing VPC/FSx (requires .env file)
 	@echo "Event-driven stack deployed."
 	@echo ""
 	@echo "Next steps:"
-	@echo "  1. Store fsxadmin credentials: aws secretsmanager create-secret --name $(FSX_ADMIN_SECRET_NAME) --secret-string '{\"username\":\"fsxadmin\",\"password\":\"YOUR_PASSWORD\"}'"
+	@echo "  1. Store fsxadmin credentials (the name must be $(PROJECT_NAME)-fsxadmin): aws secretsmanager create-secret --name $(FSX_ADMIN_SECRET_NAME) --secret-string '{\"username\":\"fsxadmin\",\"password\":\"YOUR_PASSWORD\"}'"
 	@echo "  2. Deploy storage stack: make deploy-storage-existing"
 
-deploy-storage-existing: ## Deploy storage stack with existing FSx for ONTAP
+# storage.yaml requires FsxAdminPassword, but only a new file system reads it. This target passes a
+# placeholder, which is why it refuses USE_EXISTING_FSX other than true: the placeholder must never
+# become the password of a file system that is created. The real password goes in Secrets Manager.
+deploy-storage-existing: ## Deploy storage stack with existing FSx for ONTAP (USE_EXISTING_FSX=true only)
+	@test "$(USE_EXISTING_FSX)" = "true" || { echo "ERROR: USE_EXISTING_FSX must be true. This target passes a placeholder as FsxAdminPassword and would give it to a new file system." >&2; exit 1; }
 	@test -f .env || (echo "ERROR: .env file not found." && exit 1)
 	aws cloudformation deploy \
 		--template-file templates/storage.yaml \
@@ -195,7 +244,7 @@ deploy-storage-existing: ## Deploy storage stack with existing FSx for ONTAP
 			ExistingManagementEndpoint=$(EXISTING_MANAGEMENT_ENDPOINT) \
 			ExistingSvmId=$(EXISTING_SVM_ID) \
 			ExistingVolumeId=$(EXISTING_VOLUME_ID) \
-			FsxAdminPassword=placeholder \
+			FsxAdminPassword=not-used-for-existing-fsx \
 		--region $(AWS_REGION) \
 		--capabilities CAPABILITY_NAMED_IAM \
 		--no-fail-on-empty-changeset \

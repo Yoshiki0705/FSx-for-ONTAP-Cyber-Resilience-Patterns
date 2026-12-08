@@ -190,7 +190,7 @@ deploy_events() {
         "ProjectName=$PROJECT_NAME" \
         "Environment=$ENV" \
         "LambdaArtifactBucket=$bucket" \
-        "LambdaArtifactPrefix=lambda-packages" \
+        "LambdaArtifactPrefix=${LAMBDA_ARTIFACT_PREFIX:-lambda-packages}" \
         "EventTransformerS3Key=$(python3 -c "import json; print(json.load(open('$manifest'))['event-transformer'])")" \
         "QuarantineActionS3Key=$(python3 -c "import json; print(json.load(open('$manifest'))['quarantine-action'])")" \
         "FsxAdminSecretArn=$secret_arn" \
