@@ -8,7 +8,17 @@
 #   ./scripts/package-lambdas.sh                    # Package only (local zips)
 #   ./scripts/package-lambdas.sh --upload           # Package + upload to S3
 #   ./scripts/package-lambdas.sh --bucket my-bucket # Specify S3 bucket
+#   ./scripts/package-lambdas.sh --with-ca-bundle --region ap-northeast-1
+#                                                   # Also pack the Amazon FSx CA bundle of the Region
+#   ./scripts/package-lambdas.sh --ca-bundle-file ./bundle.pem
+#                                                   # Pack a bundle you downloaded yourself (no network)
 #   ./scripts/package-lambdas.sh --help
+#
+# The CA bundle is opt-in so that a plain run (the provenance workflow) needs no network. It is
+# packed into the quarantine-action zip as fsx-ca-bundle.pem, which Lambda unpacks to /var/task.
+# templates/event-driven.yaml points ONTAP_CA_BUNDLE there while OntapTlsVerify is true (the
+# default). A zip built without the bundle then fails closed when the function connects to ONTAP:
+# build with the bundle, or set OntapTlsVerify=false knowingly.
 #
 # Prerequisites:
 #   - zip command available
@@ -34,6 +44,17 @@ S3_PREFIX="${LAMBDA_ARTIFACT_PREFIX:-lambda-packages}"
 UPLOAD=false
 REGION="${AWS_REGION:-ap-northeast-1}"
 
+# Amazon FSx CA bundle (opt-in). The file name is the one templates/event-driven.yaml reads at
+# /var/task/<name>; tests/test_event_driven_hardening.py compares the two.
+FSX_CA_BUNDLE_NAME="fsx-ca-bundle.pem"
+FSX_CA_BUNDLE_MAX_BYTES=1048576
+WITH_CA_BUNDLE=false
+CA_BUNDLE_FILE=""
+CA_BUNDLE_PATH=""
+CA_BUNDLE_SHA256=""
+CA_BUNDLE_SOURCE=""
+CA_WORK_DIR=""
+
 # Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -58,7 +79,11 @@ show_help() {
     echo "  --upload          Upload packages to S3 after creation"
     echo "  --bucket NAME     S3 bucket name (or set LAMBDA_ARTIFACT_BUCKET env)"
     echo "  --prefix PREFIX   S3 key prefix (default: lambda-packages)"
-    echo "  --region REGION   AWS region (default: ap-northeast-1)"
+    echo "  --region REGION   AWS region (default: ap-northeast-1); also picks the CA bundle"
+    echo "  --with-ca-bundle  Download the Amazon FSx CA bundle of --region and pack it into"
+    echo "                    quarantine-action as ${FSX_CA_BUNDLE_NAME} (needs the network)"
+    echo "  --ca-bundle-file FILE"
+    echo "                    Pack this PEM bundle instead of downloading one (no network)"
     echo "  --help            Show this help"
     echo ""
     echo "Output: lambda-packages/*.zip (local directory)"
@@ -76,6 +101,8 @@ parse_args() {
             --bucket)   S3_BUCKET="$2"; shift 2 ;;
             --prefix)   S3_PREFIX="$2"; shift 2 ;;
             --region)   REGION="$2"; shift 2 ;;
+            --with-ca-bundle) WITH_CA_BUNDLE=true; shift ;;
+            --ca-bundle-file) CA_BUNDLE_FILE="$2"; WITH_CA_BUNDLE=true; shift 2 ;;
             --help|-h)  show_help; exit 0 ;;
             *)          log_error "Unknown option: $1"; show_help; exit 1 ;;
         esac
@@ -85,6 +112,100 @@ parse_args() {
         log_error "S3 bucket required for upload. Use --bucket or set LAMBDA_ARTIFACT_BUCKET."
         exit 1
     fi
+}
+
+cleanup() {
+    [[ -n "$CA_WORK_DIR" ]] && rm -rf "$CA_WORK_DIR"
+    return 0
+}
+trap cleanup EXIT
+
+# The documented download URL of the Amazon FSx CA bundle for a Region. Public, AWS GovCloud (US)
+# and AWS China Regions have separate locations (Amazon FSx for NetApp ONTAP User Guide, "Using the
+# ONTAP REST API"). The Region is checked first: it becomes part of the URL.
+ca_bundle_url() {
+    local region="$1"
+    if [[ ! "$region" =~ ^[a-z]{2}(-[a-z]+)+-[0-9]+$ ]]; then
+        log_error "Not a Region name: '${region}'"
+        return 1
+    fi
+    case "$region" in
+        us-gov-*) echo "https://fsx-aws-us-gov-certificates.s3.us-gov-west-1.amazonaws.com/bundle-${region}.pem" ;;
+        cn-*)     echo "https://fsx-aws-cn-certificates.s3.cn-north-1.amazonaws.com.cn/bundle-${region}.pem" ;;
+        *)        echo "https://fsx-aws-certificates.s3.amazonaws.com/bundle-${region}.pem" ;;
+    esac
+}
+
+# Accept only a file that holds PEM certificates and nothing else: at most 1 MiB of ASCII, no
+# private key, every byte outside the certificate blocks is whitespace, and OpenSSL (through the
+# ssl module) loads the lot. An HTML or XML error page saved by a failed download does not pass.
+validate_ca_bundle() {
+    local file="$1"
+    python3 - "$file" "$FSX_CA_BUNDLE_MAX_BYTES" <<'PY'
+import re
+import ssl
+import sys
+
+path, limit = sys.argv[1], int(sys.argv[2])
+data = open(path, "rb").read()
+if not data or len(data) > limit:
+    sys.exit(f"CA bundle is empty or larger than {limit} bytes")
+try:
+    text = data.decode("ascii")
+except UnicodeDecodeError:
+    sys.exit("CA bundle is not ASCII text")
+if "PRIVATE KEY" in text:
+    sys.exit("CA bundle contains a private key")
+block = re.compile(r"-----BEGIN CERTIFICATE-----\r?\n[A-Za-z0-9+/=\r\n]+?-----END CERTIFICATE-----")
+blocks = block.findall(text)
+if not blocks:
+    sys.exit("CA bundle contains no PEM certificate")
+if block.sub("", text).strip():
+    sys.exit("CA bundle contains text outside the certificate blocks")
+context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+try:
+    context.load_verify_locations(cadata=text)
+except ssl.SSLError as error:
+    sys.exit(f"CA bundle does not parse as PEM certificates: {error}")
+print(len(blocks))
+PY
+}
+
+# Fetch or take the bundle, validate it, record its SHA-256. Runs before any zip is written, so a
+# bad bundle leaves no half-built output.
+prepare_ca_bundle() {
+    [[ "$WITH_CA_BUNDLE" == "true" ]] || return 0
+
+    CA_WORK_DIR=$(mktemp -d)
+    local candidate="${CA_WORK_DIR}/${FSX_CA_BUNDLE_NAME}"
+
+    if [[ -n "$CA_BUNDLE_FILE" ]]; then
+        if [[ ! -f "$CA_BUNDLE_FILE" ]]; then
+            log_error "CA bundle file not found: ${CA_BUNDLE_FILE}"
+            return 1
+        fi
+        cp "$CA_BUNDLE_FILE" "$candidate"
+        CA_BUNDLE_SOURCE="local-file"
+    else
+        local url
+        url=$(ca_bundle_url "$REGION") || return 1
+        log_step "Downloading the Amazon FSx CA bundle: ${url}"
+        if ! curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --tlsv1.2 --max-time 60 --output "$candidate" "$url"; then
+            log_error "Could not download ${url}"
+            return 1
+        fi
+        CA_BUNDLE_SOURCE="$url"
+    fi
+
+    local count
+    if ! count=$(validate_ca_bundle "$candidate"); then
+        log_error "The CA bundle was rejected (source: ${CA_BUNDLE_SOURCE}, file: ${CA_BUNDLE_FILE:-downloaded})"
+        return 1
+    fi
+    CA_BUNDLE_PATH="$candidate"
+    CA_BUNDLE_SHA256=$(shasum -a 256 "$candidate" | awk '{print $1}')
+    log_info "CA bundle: ${count} certificate(s), SHA-256 ${CA_BUNDLE_SHA256}"
 }
 
 compute_hash() {
@@ -119,6 +240,10 @@ package_one() {
     # Include shared/ if needed
     if [[ "$needs_shared" == "true" ]]; then
         cp "${SHARED_DIR}/ontap_client.py" "${build_dir}/"
+        # The Lambdas that build an OntapClient read the bundle at /var/task/<name>.
+        if [[ -n "$CA_BUNDLE_PATH" ]]; then
+            cp "$CA_BUNDLE_PATH" "${build_dir}/${FSX_CA_BUNDLE_NAME}"
+        fi
     fi
 
     # Compute content hash
@@ -191,12 +316,20 @@ validate_zip() {
 # -------------------------------------------------------------------
 parse_args "$@"
 
+# Fetch and check the CA bundle before anything is written (opt-in; a plain run needs no network)
+prepare_ca_bundle || exit 1
+
 # Create output directory
 mkdir -p "$OUTPUT_DIR"
 
 log_info "Lambda Packaging — 4 functions"
 log_info "Output: ${OUTPUT_DIR}/"
 [[ "$UPLOAD" == "true" ]] && log_info "Upload: s3://${S3_BUCKET}/${S3_PREFIX}/"
+if [[ -z "$CA_BUNDLE_PATH" ]]; then
+    log_warn "No Amazon FSx CA bundle is packed (--with-ca-bundle or --ca-bundle-file). With OntapTlsVerify=true"
+    log_warn "(the template default) a build that verifies TLS fails closed when quarantine-action connects to"
+    log_warn "ONTAP. Pack the bundle, or set OntapTlsVerify=false knowingly."
+fi
 echo "" >&2
 
 ERRORS=0
@@ -248,7 +381,13 @@ else
     exit 1
 fi
 
-# Write manifest
+# Write manifest. The bundle entries sit beside the zip names; the Makefile and deploy.sh read
+# only the zip names.
+if [[ -n "$CA_BUNDLE_PATH" ]]; then
+    MANIFEST_ENTRIES="${MANIFEST_ENTRIES},"$'\n'
+    MANIFEST_ENTRIES="${MANIFEST_ENTRIES}  \"fsx-ca-bundle-sha256\": \"${CA_BUNDLE_SHA256}\","$'\n'
+    MANIFEST_ENTRIES="${MANIFEST_ENTRIES}  \"fsx-ca-bundle-source\": \"${CA_BUNDLE_SOURCE}\""
+fi
 MANIFEST="${OUTPUT_DIR}/manifest.json"
 printf '{\n%s\n}\n' "$MANIFEST_ENTRIES" > "$MANIFEST"
 log_info "Manifest: ${MANIFEST}"

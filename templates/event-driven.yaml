@@ -28,6 +28,44 @@ Parameters:
     Default: ''
     Description: Email address for security alert notifications (optional).
 
+  AutoQuarantineEnabled:
+    Type: String
+    Default: 'true'
+    AllowedValues:
+      - 'true'
+      - 'false'
+    Description: >
+      Whether the EventBridge rule that starts the quarantine workflow is ENABLED ('true') or
+      DISABLED ('false'). With 'false' a malware or ransomware event is still transformed, still
+      reaches the alert topic through the notification rule, and starts no quarantine, so no export
+      policy is restricted. The default keeps the behavior of existing stacks.
+
+  OntapTlsVerify:
+    Type: String
+    Default: 'true'
+    AllowedValues:
+      - 'true'
+      - 'false'
+    Description: >
+      Whether the quarantine Lambda verifies the TLS certificate of the ONTAP management endpoint
+      ('true') or not ('false'). With 'true' the function reads the Amazon FSx CA bundle that
+      scripts/package-lambdas.sh --with-ca-bundle packs into the zip. A zip built without the bundle
+      fails closed when the function connects to ONTAP (the quarantine workflow then reports the
+      failure and restricts nothing). Set 'false' only knowingly: the function then accepts any
+      certificate. The Lambda receives this value as ONTAP_TLS_VERIFY and ONTAP_CA_BUNDLE; a client
+      that does not read them yet ignores both.
+
+  ScanResultTopicArns:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws[a-z-]*:sns:[a-z0-9-]+:[0-9]{12}:[A-Za-z0-9_.-]{1,256}(,arn:aws[a-z-]*:sns:[a-z0-9-]+:[0-9]{12}:[A-Za-z0-9_.-]{1,256})*$'
+    ConstraintDescription: Use full SNS topic ARNs separated by commas, with no spaces and no wildcard.
+    Description: >
+      Comma-separated full ARNs of the SNS topics that may send scan results to the batch-scan
+      result queue. Topics must be in this account (the queue policy also requires aws:SourceAccount
+      to be this account). Empty (default) creates no queue policy, so no SNS topic can send to the
+      queue. A topic still needs its own subscription to the queue, which this stack does not create.
+
   FallbackNotificationEmail:
     Type: String
     Default: ''
@@ -138,6 +176,10 @@ Parameters:
 # Conditions
 # -------------------------------------------------------------------
 Conditions:
+  IsProduction: !Equals [!Ref Environment, production]
+  AutoQuarantineOn: !Equals [!Ref AutoQuarantineEnabled, 'true']
+  VerifyOntapTls: !Equals [!Ref OntapTlsVerify, 'true']
+  HasScanResultTopics: !Not [!Equals [!Ref ScanResultTopicArns, '']]
   HasNotificationEmail: !Not [!Equals [!Ref NotificationEmail, '']]
   HasFallbackNotificationEmail: !Not [!Equals [!Ref FallbackNotificationEmail, '']]
   HasApprovalWebhook: !Not [!Equals [!Ref ApprovalWebhookEndpoint, '']]
@@ -165,8 +207,8 @@ Resources:
   # ---------------------------------------------------------------
   SecurityEventQueue:
     Type: AWS::SQS::Queue
-    DeletionPolicy: Delete
-    UpdateReplacePolicy: Delete
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
     Properties:
       QueueName: !Sub '${ProjectName}-security-events-${Environment}'
       VisibilityTimeout: 300
@@ -185,8 +227,8 @@ Resources:
 
   SecurityEventDlq:
     Type: AWS::SQS::Queue
-    DeletionPolicy: Delete
-    UpdateReplacePolicy: Delete
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
     Properties:
       QueueName: !Sub '${ProjectName}-security-events-dlq-${Environment}'
       MessageRetentionPeriod: 1209600
@@ -212,13 +254,15 @@ Resources:
         - Key: Environment
           Value: !Ref Environment
 
-  # Rule: Route malware detection events to quarantine workflow
+  # Rule: Route malware detection events to quarantine workflow.
+  # AutoQuarantineEnabled=false sets the rule to DISABLED: nothing starts the workflow, while
+  # RuleNotification below keeps sending every event to the alert topic.
   RuleQuarantine:
     Type: AWS::Events::Rule
     Properties:
       Name: !Sub '${ProjectName}-quarantine-${Environment}'
       EventBusName: !Ref SecurityEventBus
-      State: ENABLED
+      State: !If [AutoQuarantineOn, ENABLED, DISABLED]
       EventPattern:
         source:
           - 'fsxn.cyber-resilience.fpolicy'
@@ -230,6 +274,60 @@ Resources:
         - Id: QuarantineWorkflow
           Arn: !Ref QuarantineStateMachine
           RoleArn: !GetAtt EventBridgeToStepFunctionsRole.Arn
+          # Retries for one hour, then the event goes to the dead-letter queue and
+          # QuarantineRuleDlqAlarm notifies. Both numbers are choices, not measurements: a
+          # quarantine that starts after an hour acts on an old detection, so a person is
+          # told instead of the event retrying for the 24 hours that EventBridge allows.
+          RetryPolicy:
+            MaximumEventAgeInSeconds: 3600
+            MaximumRetryAttempts: 24
+          DeadLetterConfig:
+            Arn: !GetAtt QuarantineRuleDlq.Arn
+
+  # Events the quarantine rule could not hand to Step Functions (throttling, a role or state
+  # machine problem). SQS managed encryption needs no key policy for EventBridge.
+  QuarantineRuleDlq:
+    Type: AWS::SQS::Queue
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_27
+            comment: >-
+              The queue is encrypted at rest with SQS managed encryption
+              (SqsManagedSseEnabled: true). This check accepts only KmsMasterKeyId.
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
+    Properties:
+      QueueName: !Sub '${ProjectName}-quarantine-rule-dlq-${Environment}'
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: event-driven
+        - Key: Component
+          Value: quarantine-rule-dlq
+
+  QuarantineRuleDlqPolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref QuarantineRuleDlq
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowQuarantineRule
+            Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: 'sqs:SendMessage'
+            Resource: !GetAtt QuarantineRuleDlq.Arn
+            Condition:
+              ArnEquals:
+                'aws:SourceArn': !GetAtt RuleQuarantine.Arn
 
   # Rule: Route all security events to notification
   RuleNotification:
@@ -254,8 +352,8 @@ Resources:
   # and EventBridge rules in this account publish.
   AlertTopicKey:
     Type: AWS::KMS::Key
-    DeletionPolicy: Delete
-    UpdateReplacePolicy: Delete
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
     Properties:
       Description: !Sub 'Encrypts the ${ProjectName} security alert topic (${Environment})'
       EnableKeyRotation: true
@@ -365,8 +463,8 @@ Resources:
   # outage stops both.
   AlertFallbackTopicKey:
     Type: AWS::KMS::Key
-    DeletionPolicy: Delete
-    UpdateReplacePolicy: Delete
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
     Properties:
       Description: !Sub 'Encrypts the ${ProjectName} fallback alert topic (${Environment})'
       EnableKeyRotation: true
@@ -480,13 +578,14 @@ Resources:
       DefinitionString: !Sub |
         {
           "Comment": "Quarantine workflow: isolate compromised volume, snapshot, notify",
+          "TimeoutSeconds": 172800,
           "StartAt": "CreateForensicSnapshot",
           "States": {
             "CreateForensicSnapshot": {
               "Type": "Task",
               "Resource": "arn:${AWS::Partition}:states:::aws-sdk:fsx:createSnapshot",
               "Parameters": {
-                "Name.$": "States.Format('forensic-{}-{}', $.detail.timestamp, $$.Execution.Name)",
+                "Name.$": "States.Format('forensic-{}', $$.Execution.Name)",
                 "VolumeId.$": "$.detail.volumeId"
               },
               "ResultPath": "$.snapshot",
@@ -803,8 +902,8 @@ Resources:
   # ---------------------------------------------------------------
   ApprovalQueue:
     Type: AWS::SQS::Queue
-    DeletionPolicy: Delete
-    UpdateReplacePolicy: Delete
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
     Properties:
       QueueName: !Sub '${ProjectName}-approval-${Environment}'
       VisibilityTimeout: 900
@@ -819,16 +918,64 @@ Resources:
   # ---------------------------------------------------------------
   # SQS - Batch scan results (S3 AP TrendAI integration)
   # ---------------------------------------------------------------
+  # SNS delivers to an encrypted queue only when the queue's customer managed key allows the SNS
+  # service principal to call kms:Decrypt and kms:GenerateDataKey (Amazon SNS Developer Guide,
+  # "Setting up Amazon SNS topic encryption with encrypted Amazon SQS queue subscription"). The
+  # key policy of the AWS managed key aws/sqs cannot be changed, so the queue uses this key. The
+  # statement follows the guide and carries no condition: the guide shows none, and a condition
+  # on a key that SNS uses has not been tested here. Who may send to the queue is decided by the
+  # queue policy below.
+  BatchScanResultQueueKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
+    Properties:
+      Description: !Sub 'Encrypts the ${ProjectName} batch-scan result queue (${Environment})'
+      EnableKeyRotation: true
+      PendingWindowInDays: 30
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: EnableAccountAdministration
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'
+            Action: 'kms:*'
+            Resource: '*'
+          - Sid: AllowSnsToDeliverToTheQueue
+            Effect: Allow
+            Principal:
+              Service: sns.amazonaws.com
+            Action:
+              - 'kms:Decrypt'
+              - 'kms:GenerateDataKey*'
+            Resource: '*'
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: event-driven
+        - Key: Component
+          Value: batch-scan-queue-key
+
+  BatchScanResultQueueKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub 'alias/${ProjectName}-batch-scan-queue-${Environment}'
+      TargetKeyId: !Ref BatchScanResultQueueKey
+
   BatchScanResultQueue:
     Type: AWS::SQS::Queue
-    DeletionPolicy: Delete
-    UpdateReplacePolicy: Delete
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
     Properties:
       QueueName: !Sub '${ProjectName}-batch-scan-results-${Environment}'
       VisibilityTimeout: 300
       MessageRetentionPeriod: 1209600
       ReceiveMessageWaitTimeSeconds: 20
-      KmsMasterKeyId: alias/aws/sqs
+      KmsMasterKeyId: !GetAtt BatchScanResultQueueKey.Arn
       RedrivePolicy:
         deadLetterTargetArn: !GetAtt BatchScanResultDlq.Arn
         maxReceiveCount: 3
@@ -842,8 +989,8 @@ Resources:
 
   BatchScanResultDlq:
     Type: AWS::SQS::Queue
-    DeletionPolicy: Delete
-    UpdateReplacePolicy: Delete
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
     Properties:
       QueueName: !Sub '${ProjectName}-batch-scan-results-dlq-${Environment}'
       MessageRetentionPeriod: 1209600
@@ -856,23 +1003,31 @@ Resources:
         - Key: Layer
           Value: event-driven
 
-  # SNS subscription policy allowing external scan result topics
+  # Lets the SNS topics named in ScanResultTopicArns send to the queue, and no others. A body that
+  # arrives here with verdict MALICIOUS becomes a MalwareDetected event and starts a quarantine,
+  # so the sender is named, not matched by a pattern. aws:SourceAccount is this account, which
+  # keeps a topic of another account out even if its ARN is listed. With an empty parameter the
+  # policy is not created and the queue accepts no SNS delivery.
   BatchScanResultQueuePolicy:
     Type: AWS::SQS::QueuePolicy
+    Condition: HasScanResultTopics
     Properties:
       Queues:
         - !Ref BatchScanResultQueue
       PolicyDocument:
         Version: '2012-10-17'
         Statement:
-          - Effect: Allow
+          - Sid: AllowListedScanResultTopics
+            Effect: Allow
             Principal:
               Service: sns.amazonaws.com
             Action: sqs:SendMessage
             Resource: !GetAtt BatchScanResultQueue.Arn
             Condition:
-              ArnLike:
-                aws:SourceArn: !Sub 'arn:${AWS::Partition}:sns:${AWS::Region}:*:*scan*'
+              ArnEquals:
+                aws:SourceArn: !Split [',', !Ref ScanResultTopicArns]
+              StringEquals:
+                aws:SourceAccount: !Ref 'AWS::AccountId'
 
   # ---------------------------------------------------------------
   # Lambda - Quarantine actions (ONTAP REST API calls)
@@ -903,6 +1058,11 @@ Resources:
         Variables:
           FSX_SECRET_ARN: !Ref FsxAdminSecretArn
           FSX_MANAGEMENT_ENDPOINT: !Ref FsxManagementEndpoint
+          # TLS to the ONTAP management endpoint. scripts/package-lambdas.sh --with-ca-bundle packs
+          # the bundle into the zip and Lambda unpacks the zip to /var/task. The file name is fixed
+          # by that script; tests/test_event_driven_hardening.py compares the two.
+          ONTAP_TLS_VERIFY: !Ref OntapTlsVerify
+          ONTAP_CA_BUNDLE: !If [VerifyOntapTls, /var/task/fsx-ca-bundle.pem, !Ref 'AWS::NoValue']
           ENVIRONMENT: !Ref Environment
       VpcConfig:
         SecurityGroupIds:
@@ -1317,8 +1477,8 @@ Resources:
   # ---------------------------------------------------------------
   StepFunctionsLogGroup:
     Type: AWS::Logs::LogGroup
-    DeletionPolicy: Delete
-    UpdateReplacePolicy: Delete
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
     Properties:
       LogGroupName: !Sub '/aws/stepfunctions/${ProjectName}-quarantine-${Environment}'
       RetentionInDays: 90
@@ -1351,6 +1511,74 @@ Resources:
         - !Ref SecurityAlertTopic
       TreatMissingData: notBreaching
 
+  # A scan result that the transformer returned to the queue three times (a body that does not
+  # transform, a volume ID of the wrong shape, EventBridge refusing the entry). The detection in
+  # that message did not become an event, so no quarantine started for it.
+  BatchScanResultDlqAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-batch-scan-dlq-messages-${Environment}'
+      AlarmDescription: >-
+        A scan result could not be processed and sits in the batch-scan result dead-letter queue.
+        No event was published for it, so no quarantine started. Read the message, then handle the
+        detection by hand. Runbook: docs/runbooks/ransomware-recovery.md, section
+        "アラームと手順の対応 / Alarms and the runbook sections".
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt BatchScanResultDlq.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions:
+        - !Ref SecurityAlertTopic
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: event-driven
+        - Key: Component
+          Value: batch-scan-dlq
+
+  # EventBridge could not start the quarantine workflow for a malware or ransomware event within the
+  # retry policy of the rule target. The volume is not quarantined.
+  QuarantineRuleDlqAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-quarantine-rule-dlq-${Environment}'
+      AlarmDescription: >-
+        EventBridge could not start the quarantine workflow for a detection event and gave up after
+        its retries. The volume is not quarantined. Contain it by hand. Runbook:
+        docs/runbooks/ransomware-recovery.md, section "アラームと手順の対応 / Alarms and the runbook sections".
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt QuarantineRuleDlq.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions:
+        - !Ref SecurityAlertTopic
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: event-driven
+        - Key: Component
+          Value: quarantine-rule-dlq
+
   # ---------------------------------------------------------------
   # Quarantine workflow failure alarm
   # ---------------------------------------------------------------
@@ -1364,9 +1592,36 @@ Resources:
       AlarmDescription: >-
         A quarantine workflow execution ended in FAILED. The volume may still be
         quarantined. Open the state machine execution history to find the failed
-        state.
+        state. Runbook: docs/runbooks/ransomware-recovery.md, section
+        "アラームと手順の対応 / Alarms and the runbook sections".
       Namespace: AWS/States
       MetricName: ExecutionsFailed
+      Dimensions:
+        - Name: StateMachineArn
+          Value: !Ref QuarantineStateMachine
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions:
+        - !Ref SecurityAlertTopic
+      TreatMissingData: notBreaching
+
+  # An execution that ran longer than the state machine's TimeoutSeconds (172800, two days; the
+  # approval wait alone ends at 24 hours). The metric only exists because the definition sets that
+  # timeout. A timed-out execution leaves the volume in whatever state it had reached.
+  QuarantineExecutionsTimedOutAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-quarantine-executions-timed-out-${Environment}'
+      AlarmDescription: >-
+        A quarantine workflow execution ran past the state machine timeout and was stopped. The
+        volume stays in the state it had reached, quarantined or not. Open the execution history to
+        see the last state. Runbook: docs/runbooks/ransomware-recovery.md, section
+        "アラームと手順の対応 / Alarms and the runbook sections".
+      Namespace: AWS/States
+      MetricName: ExecutionsTimedOut
       Dimensions:
         - Name: StateMachineArn
           Value: !Ref QuarantineStateMachine
@@ -1479,8 +1734,8 @@ Resources:
             comment: >-
               The queue is encrypted at rest with SQS managed encryption
               (SqsManagedSseEnabled: true). This check accepts only KmsMasterKeyId.
-    DeletionPolicy: Delete
-    UpdateReplacePolicy: Delete
+    DeletionPolicy: !If [IsProduction, Retain, Delete]
+    UpdateReplacePolicy: !If [IsProduction, Retain, Delete]
     Properties:
       QueueName: !Sub '${ProjectName}-approval-webhook-dlq-${Environment}'
       MessageRetentionPeriod: 1209600
@@ -1627,13 +1882,19 @@ Resources:
                   - 'sqs:SendMessage'
                 Resource:
                   - !GetAtt ApprovalQueue.Arn
+              # CreateSnapshot takes resource-level permissions: the volume it acts on and the
+              # snapshot it creates (Service Authorization Reference, Amazon FSx). The ARNs are
+              # limited to this account and Region. The volume ID comes from the event, so the
+              # ARN cannot name one volume here; narrowing further means listing the volumes.
               - Effect: Allow
                 Action:
                   - 'fsx:CreateSnapshot'
-                Resource: '*'
-                Condition:
-                  StringEquals:
-                    'aws:RequestedRegion': !Ref 'AWS::Region'
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:volume/*/*'
+                  - !Sub 'arn:${AWS::Partition}:fsx:${AWS::Region}:${AWS::AccountId}:snapshot/*/*'
+              # CloudWatch Logs delivery for the state machine log group. None of these actions
+              # takes a resource type (Service Authorization Reference, Amazon CloudWatch Logs), so
+              # Resource stays '*'.
               - Effect: Allow
                 Action:
                   - 'logs:CreateLogDelivery'
@@ -1711,6 +1972,13 @@ Resources:
                 Resource:
                   - !GetAtt SecurityEventQueue.Arn
                   - !GetAtt BatchScanResultQueue.Arn
+              # The batch-scan queue is encrypted with a customer managed key; the event source
+              # mapping reads it with this role, so the role has to decrypt.
+              - Effect: Allow
+                Action:
+                  - 'kms:Decrypt'
+                Resource:
+                  - !GetAtt BatchScanResultQueueKey.Arn
               - Effect: Allow
                 Action:
                   - 'events:PutEvents'
@@ -1743,8 +2011,8 @@ Resources:
               - Effect: Allow
                 Action:
                   - 'codedeploy:PutLifecycleEventHookExecutionStatus'
-                # The deployment group is created by SAM with a generated name, and
-                # the action is called with a deployment ID, so the ARN is not known here.
+                # The Service Authorization Reference lists no resource type for this action
+                # (it is called with a deployment ID), so Resource stays '*'.
                 Resource: '*'
 
 # -------------------------------------------------------------------
@@ -1815,3 +2083,15 @@ Outputs:
     Value: !GetAtt BatchScanResultQueue.Arn
     Export:
       Name: !Sub '${ProjectName}-${Environment}-BatchScanResultQueueArn'
+
+  BatchScanResultQueueKeyArn:
+    Description: KMS key that encrypts the batch-scan result queue. A sender other than SNS needs kms:GenerateDataKey on it
+    Value: !GetAtt BatchScanResultQueueKey.Arn
+
+  BatchScanResultDlqUrl:
+    Description: SQS queue URL that holds scan results the transformer could not process (BatchScanResultDlqAlarm)
+    Value: !Ref BatchScanResultDlq
+
+  QuarantineRuleDlqUrl:
+    Description: SQS queue URL that holds detection events EventBridge could not hand to the quarantine workflow (QuarantineRuleDlqAlarm)
+    Value: !Ref QuarantineRuleDlq
