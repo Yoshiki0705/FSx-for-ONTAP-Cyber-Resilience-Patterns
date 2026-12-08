@@ -10,11 +10,12 @@ RTO/RPO: 本プロジェクトは固定の RTO/RPO 値を定義しない。こ�
 
 誤検知ハンドリング: 自動ブロックには誤検知のリスクが内在する。TTL 自動ブロック解除コンパニオンスタック（`automated-response-ttl.yaml`）がロックアウト期間を制限する。必ず非本番ユーザーで事前テストし、レスポンスパイプラインに接続する前に上流の検知ルールをチューニングすること。
 
-ロールバック/取り消し手順: 自動ブロックが誤検知だった場合は CLI で解除する（`automated-response-cli.sh unblock-smb --domain <CORP> --user <user>` または `unblock-nfs --ip <ip>`）。TTL 自動ブロック解除スタックも設定時間後に自動で解除する。
+ロールバック/取り消し手順: このリポジトリの隔離ワークフローを取り消すには、承認キューの依頼を承認する。ワークフローは、隔離の前に記録した export policy の名前（`quarantine.originalExportPolicy`）へボリュームを戻す。記録した名前がない、その policy がもうない、ボリュームが隔離用でも記録した名前でもない policy を使っている、のいずれかなら、復旧は何も変更せずに失敗を報告する。実行がボリュームをすでに隔離済みと判定した場合（`already_quarantined`）は元の policy を記録しないので、最初に隔離した実行の承認で戻す。コンパニオンのレスポンスモジュールでは、CLI で解除する（`automated-response-cli.sh unblock-smb --domain <CORP> --user <user>` または `unblock-nfs --ip <ip>`）。TTL 自動ブロック解除スタック（`automated-response-ttl.yaml`）も設定時間後に自動で解除する。
 
 ## 影響範囲
 
-SVM 全体のブロック: SMB name-mapping deny と NFS export-policy deny はいずれも SVM 全体に効き、指定したボリュームだけでなく対象 SVM 内の全ボリュームと共有に影響する。マルチテナント SVM 設計ではこれを考慮すること。
+このリポジトリの隔離ワークフローの範囲: Step Functions の隔離ワークフロー（`solutions/event-driven-response/`）が変更するのはボリューム 1 つである。そのボリュームを、拒否専用の NFS export policy `fsxn-quarantine-deny-all` に付け替え、既存の export policy は編集しないので、SVM 内の他のボリュームのアクセスは変わらない。この policy は SVM に 1 つで、隔離中のボリュームが共有する。許可のルールを持っているときは、使わずに失敗する。制限するのは NFS だけで、SMB と S3 Access Points は開いたままなので、別に閉じる（[ランサムウェア復旧 runbook](../runbooks/ransomware-recovery.md) の「自動隔離ワークフローの承認操作」）。
+コンパニオンのレスポンスモジュールの SVM 全体のブロック: [コンパニオンリポジトリ連携](companion-repos-integration.md)にある SMB name-mapping deny は、ボリュームではなく SVM 全体に効く。そのモジュールの NFS export-policy deny も、このページを書いた時点の説明では SVM 全体である（このリポジトリのワークフローはこの方式をやめた。コンパニオンのモジュールの現在の挙動は再確認していない）。マルチテナント SVM 設計ではこれを考慮すること。
 
 同一サブネットの NACL の制限: NACL deny ルールはサブネット境界を越えるトラフィックにのみ適用される。攻撃者のクライアントと FSx for ONTAP の ENI が同一サブネットにある場合、NACL は効かず、export-policy deny（ONTAP レイヤー）だけが遮断手段になる。
 

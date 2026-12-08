@@ -546,7 +546,9 @@ VEX の承認は、リポジトリのルールセットで強制する。設定�
 
 ## 来歴証明の検証
 
-来歴証明は、リリース成果物がどのコミットとどのワークフローから作られたかを、成果物を取り込む側が検証できるようにする。目標の段階は SLSA の Build L2 [G7] で、各リポジトリが自身のワークフローで `actions/attest` を使う [G5]。このリポジトリの現状は、`.github/workflows/` のどのワークフローにも `actions/attest` がなく、来歴証明は出していない。SBOM は、Hub の再利用可能ワークフロー `sbom-generate` を呼ぶ `sbom.yml` が作る。SLSA のレベルは主張しない。
+来歴証明は、リリース成果物がどのコミットとどのワークフローから作られたかを、成果物を取り込む側が検証できるようにする。目標の段階は SLSA の Build L2 [G7] で、各リポジトリが自身のワークフローで `actions/attest` を使う [G5]。このリポジトリの現状は次のとおり。`provenance.yml` が `scripts/package-lambdas.sh` を実行して Lambda のパッケージ（`lambda-packages/*.zip` と `manifest.json`）の attestation を作る。`sbom.yml` は、Hub の再利用可能ワークフロー `sbom-generate` が作る artifact の `sbom.spdx.json` の attestation を作る。どちらも SHA 固定の `actions/attest` を使い、実行は main への push と手動実行だけで、プルリクエストでは動かない。SBOM の attestation で署名したワークフローとして記録されるのは、Hub のワークフローではなく、このリポジトリの `sbom.yml` である。この節を書いた時点で、これらのワークフローは main で実行されておらず、attestation はまだなく、検証もしていない。
+
+SLSA v1.0 の [Build L2 の要件](https://slsa.dev/spec/v1.0/levels)は、成果物がどう作られたかを示す来歴があること、その来歴をホスト型のビルド基盤が署名すること、取り込む側の検証で来歴の真正性を確かめることである。これらのワークフローは、GitHub ホストランナー上で署名付きの来歴を作り、署名の権限を持つのは `attest` ジョブだけで、ビルドのジョブは持たない。取り込む側の要件は、下の検証コマンドを実行する取り込み側についてだけ満たされる。このプロジェクトは、main での最初の実行が検証できる attestation を作った時点で、Build L2 を目標として主張し、Build L3 は主張しない。L3 は、実行どうしが影響し合わないことと、署名に使う秘密がユーザー定義のビルドステップから届かないことを、ビルド基盤に求める。GitHub ホストランナーがこれを満たすかどうかは評価しておらず、ビルドは通常のワークフローのジョブでリポジトリのスクリプトを実行する。
 
 ### 出す側の導入
 
@@ -570,6 +572,16 @@ gh attestation verify <成果物のファイル> \
 1. 照合する値は 3 つある。成果物のダイジェスト（コマンドがファイルから計算する）、期待するリポジトリ（`--repo`）、期待するワークフローのファイルパス（`--signer-workflow`）である。L2 では、期待するワークフローは各リポジトリ自身のものである。
 2. 成功の判定は終了コードが 0 であることとする。出力の文言は版で変わりうるので、終了コードを正とする。
 3. attestation がない、ダイジェストが一致しない、リポジトリまたはワークフローが期待と異なるときは、検証が失敗する。失敗した成果物は取り込まない。
+このリポジトリの Lambda パッケージの例。zip は、main の実行の `lambda-packages` artifact からダウンロードしたものとする（`--source-ref` で main からの attestation に絞る）。
+
+```bash
+gh attestation verify <パッケージ>.zip \
+  --repo Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns \
+  --signer-workflow Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns/.github/workflows/provenance.yml \
+  --source-ref refs/heads/main
+```
+
+`sbom.spdx.json` の署名ワークフローは `.github/workflows/sbom.yml` である。パッケージのファイル名には内容のハッシュが入り、zip はバイト単位の再現を狙っていない（未測定）ので、手元で作り直したものではなく、ダウンロードしたファイルを検証する。
 
 ### 固定したツールの配布物の確かめ方
 

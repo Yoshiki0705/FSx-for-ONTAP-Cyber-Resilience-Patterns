@@ -4,6 +4,10 @@
 # `skip-paths` leaves the test fixtures out of the SBOM and the scan: they hold deliberately old pinned
 # versions for the gates' tests and are neither installed nor shipped. The paths stay on record in
 # `skipped_paths` of `generation.json`.
+#
+# The `attest` job signs `sbom.spdx.json` from that artifact as a build provenance attestation. The
+# subject is the file as the Hub workflow produced it; the signing identity is this repository's
+# `sbom.yml`, not the Hub's workflow.
 name: sbom
 on:
   push:
@@ -19,3 +23,20 @@ jobs:
       skip-paths: |
         scripts/tests/fixtures
         tests/fixtures
+  attest:
+    needs: sbom
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download the SBOM artifact
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: ${{ needs.sbom.outputs.sbom-artifact-name }}
+          path: sbom-out/
+      - name: Generate artifact attestation
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: sbom-out/sbom.spdx.json
