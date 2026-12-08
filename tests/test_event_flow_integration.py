@@ -18,6 +18,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from tests.quarantine_helpers import SVM_FSX, VOL_FSX, condition_holds
+
 # --- Test Data ---
 
 SAMPLE_FPOLICY_EVENTS = [
@@ -136,6 +138,7 @@ TASKS_THAT_MUST_CATCH = [
     "RestrictExportPolicy",
     "SendAlert",
     "NotifyFallback",
+    "NotifyQuarantineIncomplete",
     "WaitForApproval",
     "RestoreAccess",
     "CreateFlexClone",
@@ -144,7 +147,7 @@ TASKS_THAT_MUST_CATCH = [
 ]
 LAMBDA_TASKS = ["RestrictExportPolicy", "RestoreAccess", "CreateFlexClone"]
 # Terminal states that publish to the alert topic. When the topic fails they end in a Fail state.
-NOTIFY_TASKS = ["NotifyFailure", "EscalateTimeout"]
+NOTIFY_TASKS = ["NotifyFailure", "EscalateTimeout", "NotifyQuarantineIncomplete"]
 
 _MISSING = object()
 
@@ -160,16 +163,9 @@ def _resolve(data: dict, path: str) -> object:
 
 
 def _choose(state: dict, data: dict) -> str:
-    """Pick the next state of a Choice whose rules are ``And`` of IsPresent and BooleanEquals."""
+    """Pick the next state of a Choice; rules combine And, Not, IsPresent, IsString, StringEquals, BooleanEquals."""
     for rule in state["Choices"]:
-        matched = True
-        for cond in rule["And"]:
-            value = _resolve(data, cond["Variable"])
-            if "IsPresent" in cond:
-                matched = matched and (value is not _MISSING) == cond["IsPresent"]
-            elif "BooleanEquals" in cond:
-                matched = matched and value is cond["BooleanEquals"]
-        if matched:
+        if condition_holds(rule, data):
             return rule["Next"]
     return state["Default"]
 
@@ -211,6 +207,8 @@ class TestStepFunctionsAslValidation:
         required = [
             "CreateForensicSnapshot",
             "RestrictExportPolicy",
+            "CheckQuarantineResult",
+            "NotifyQuarantineIncomplete",
             "SendAlert",
             "WaitForApproval",
             "ApprovalDecision",
@@ -335,18 +333,28 @@ class TestStepFunctionsAslValidation:
         assert decisions == {"RestoreAccess": True, "CreateFlexClone": False}
 
     @pytest.mark.parametrize(("approved", "final_state"), [(True, "RestoreAccess"), (False, "CreateFlexClone")])
-    def test_every_path_resolves_on_the_runbook_approval_flow(self, quarantine_asl, approved, final_state):
+    def test_every_path_resolves_on_the_runbook_approval_flow(
+        self, quarantine_asl, quarantine_env, approved, final_state
+    ):
         """Walk the workflow with the task output the runbook sends and resolve every `$.` path.
 
-        The runbook approves with `send-task-success --task-output '{"approved": true}'`.
+        The runbook approves with `send-task-success --task-output '{"approved": true, "approvedBy": ..., "reason": ...}'`.
+        The result of ``RestrictExportPolicy`` is what the Lambda returns, not a stand-in: a stand-in
+        let the workflow report an executed quarantine whatever the Lambda said.
         """
         states = quarantine_asl["States"]
-        data = {"detail": {"timestamp": "t", "volumeId": "v", "svmId": "s", "severity": "HIGH"}}
+        data = {"detail": {"timestamp": "t", "volumeId": VOL_FSX, "svmId": SVM_FSX, "severity": "HIGH"}}
+        restricted = quarantine_env.invoke({"action": "restrict_export_policy", "volumeId": VOL_FSX, "svmId": SVM_FSX})
+        assert restricted["status"] == "quarantined"
         task_results = {
             "CreateForensicSnapshot": {"Snapshot": {"Name": "forensic-t", "SnapshotId": "snap"}},
-            "RestrictExportPolicy": {"status": "ok"},
+            "RestrictExportPolicy": restricted,
             "SendAlert": {"MessageId": "m"},
-            "WaitForApproval": {"approved": approved},
+            "WaitForApproval": {
+                "approved": approved,
+                "approvedBy": "arn:aws:iam::123456789012:role/approver",
+                "reason": "r",
+            },
             "RestoreAccess": {},
             "CreateFlexClone": {},
         }

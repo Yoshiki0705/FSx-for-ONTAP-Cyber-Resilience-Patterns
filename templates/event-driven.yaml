@@ -96,6 +96,28 @@ Parameters:
     Type: String
     Description: S3 key for quarantine-action Lambda zip (from package-lambdas.sh manifest).
 
+  FsxAdminSecretArn:
+    Type: String
+    AllowedPattern: '^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}$'
+    ConstraintDescription: Use the full ARN of one Secrets Manager secret, including its six-character suffix. Wildcards are not accepted.
+    Description: >
+      ARN of the existing Secrets Manager secret that holds the fsxadmin credentials of the file
+      system to protect. This stack creates no secret. The quarantine Lambda reads exactly this
+      secret, and its role may read nothing else in Secrets Manager. Every file system has an
+      fsxadmin user of the same name, so confirm that the secret's FileSystemId tag names the file
+      system before you set it.
+
+  FsxManagementEndpoint:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$'
+    ConstraintDescription: Use a host name or an IP address, without a scheme or a path.
+    Description: >
+      Optional. DNS name or IP address of the ONTAP management endpoint of the file system. If
+      empty, the quarantine Lambda reads Endpoints.Management.DNSName of the volume's file system
+      from the FSx API, which needs a route from the Lambda's subnets to the FSx API (a NAT gateway
+      or an interface VPC endpoint for FSx). Set it to pin the Lambda to one endpoint.
+
   LogGroupKmsKeyArn:
     Type: String
     Default: ''
@@ -464,11 +486,19 @@ Resources:
               "Type": "Task",
               "Resource": "arn:${AWS::Partition}:states:::aws-sdk:fsx:createSnapshot",
               "Parameters": {
-                "Name.$": "States.Format('forensic-{}', $.detail.timestamp)",
+                "Name.$": "States.Format('forensic-{}-{}', $.detail.timestamp, $$.Execution.Name)",
                 "VolumeId.$": "$.detail.volumeId"
               },
               "ResultPath": "$.snapshot",
               "Next": "RestrictExportPolicy",
+              "Retry": [
+                {
+                  "ErrorEquals": ["States.TaskFailed"],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
               "Catch": [
                 {
                   "ErrorEquals": ["States.ALL"],
@@ -486,7 +516,7 @@ Resources:
                 "svmId.$": "$.detail.svmId"
               },
               "ResultPath": "$.quarantine",
-              "Next": "SendAlert",
+              "Next": "CheckQuarantineResult",
               "Retry": [
                 {
                   "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.SdkClientException", "Lambda.TooManyRequestsException"],
@@ -502,6 +532,44 @@ Resources:
                   "Next": "NotifyFailure"
                 }
               ]
+            },
+            "CheckQuarantineResult": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "And": [
+                    { "Variable": "$.quarantine.status", "IsPresent": true },
+                    { "Variable": "$.quarantine.status", "StringEquals": "quarantined" }
+                  ],
+                  "Next": "SendAlert"
+                }
+              ],
+              "Default": "NotifyQuarantineIncomplete"
+            },
+            "NotifyQuarantineIncomplete": {
+              "Type": "Task",
+              "Resource": "arn:${AWS::Partition}:states:::sns:publish",
+              "Parameters": {
+                "TopicArn": "${SecurityAlertTopic}",
+                "Subject": "CRITICAL: Quarantine NOT Applied - Manual Action Required",
+                "Message.$": "States.Format('Volume {} was NOT quarantined by this execution (status: {}). {} Check the volume export policy and contain the volume by hand if needed. No approval request was created.', $.detail.volumeId, $.quarantine.status, $.quarantine.message)"
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "Catch": [
+                {
+                  "ErrorEquals": ["States.ALL"],
+                  "ResultPath": "$.notifyError",
+                  "Next": "NotificationFailed"
+                }
+              ],
+              "End": true
             },
             "SendAlert": {
               "Type": "Task",
@@ -587,14 +655,26 @@ Resources:
                 {
                   "And": [
                     { "Variable": "$.approval.approved", "IsPresent": true },
-                    { "Variable": "$.approval.approved", "BooleanEquals": true }
+                    { "Variable": "$.approval.approved", "BooleanEquals": true },
+                    { "Variable": "$.approval.approvedBy", "IsPresent": true },
+                    { "Variable": "$.approval.approvedBy", "IsString": true },
+                    { "Not": { "Variable": "$.approval.approvedBy", "StringEquals": "" } },
+                    { "Variable": "$.approval.reason", "IsPresent": true },
+                    { "Variable": "$.approval.reason", "IsString": true },
+                    { "Not": { "Variable": "$.approval.reason", "StringEquals": "" } }
                   ],
                   "Next": "RestoreAccess"
                 },
                 {
                   "And": [
                     { "Variable": "$.approval.approved", "IsPresent": true },
-                    { "Variable": "$.approval.approved", "BooleanEquals": false }
+                    { "Variable": "$.approval.approved", "BooleanEquals": false },
+                    { "Variable": "$.approval.approvedBy", "IsPresent": true },
+                    { "Variable": "$.approval.approvedBy", "IsString": true },
+                    { "Not": { "Variable": "$.approval.approvedBy", "StringEquals": "" } },
+                    { "Variable": "$.approval.reason", "IsPresent": true },
+                    { "Variable": "$.approval.reason", "IsString": true },
+                    { "Not": { "Variable": "$.approval.reason", "StringEquals": "" } }
                   ],
                   "Next": "CreateFlexClone"
                 }
@@ -607,7 +687,8 @@ Resources:
               "Parameters": {
                 "action": "restore_export_policy",
                 "volumeId.$": "$.detail.volumeId",
-                "svmId.$": "$.detail.svmId"
+                "svmId.$": "$.detail.svmId",
+                "originalExportPolicy.$": "$.quarantine.originalExportPolicy"
               },
               "Retry": [
                 {
@@ -632,6 +713,7 @@ Resources:
               "Parameters": {
                 "action": "create_forensic_clone",
                 "volumeId.$": "$.detail.volumeId",
+                "svmId.$": "$.detail.svmId",
                 "snapshotName.$": "$.snapshot.Snapshot.Name"
               },
               "Retry": [
@@ -819,7 +901,8 @@ Resources:
       KmsKeyArn: !If [HasLambdaEnvKmsKey, !Ref LambdaEnvKmsKeyArn, !Ref 'AWS::NoValue']
       Environment:
         Variables:
-          FSX_SECRET_ARN: !Sub 'arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:${ProjectName}-fsxadmin-*'
+          FSX_SECRET_ARN: !Ref FsxAdminSecretArn
+          FSX_MANAGEMENT_ENDPOINT: !Ref FsxManagementEndpoint
           ENVIRONMENT: !Ref Environment
       VpcConfig:
         SecurityGroupIds:
@@ -1586,11 +1669,13 @@ Resources:
                 Action:
                   - 'secretsmanager:GetSecretValue'
                 Resource:
-                  - !Sub 'arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:${ProjectName}-fsxadmin-*'
+                  - !Ref FsxAdminSecretArn
+              # Read-only lookups that turn an FSx volume or SVM ID into an ONTAP UUID and find the
+              # management endpoint. The FSx describe actions take no resource-level permissions
+              # (Service Authorization Reference), so the Region condition is the narrowest scope.
+              # The function writes through the ONTAP REST API, not the FSx API.
               - Effect: Allow
                 Action:
-                  - 'fsx:CreateSnapshot'
-                  - 'fsx:CreateVolume'
                   - 'fsx:DescribeVolumes'
                   - 'fsx:DescribeFileSystems'
                   - 'fsx:DescribeStorageVirtualMachines'

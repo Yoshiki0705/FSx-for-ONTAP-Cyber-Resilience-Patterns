@@ -296,82 +296,205 @@ class TestFpolicyOperations:
         assert body["mandatory"] is False
 
 
-class TestExportPolicyOperations:
-    """Tests for export policy operations (quarantine/restore)."""
+class _FakeRest:
+    """A route-based stand-in for the HTTP layer: ``(method, path)`` -> list of responses, in order.
 
-    def test_restrict_export_policy(self, client):
-        # Mock GET rules response
-        rules_response = MagicMock()
-        rules_response.status = 200
-        rules_response.data = json.dumps(
+    Every request is recorded, so a test can check the paths and bodies the client sends.
+    """
+
+    def __init__(self, routes: dict[tuple[str, str], list[tuple[int, dict]]]) -> None:
+        self.routes = {key: list(value) for key, value in routes.items()}
+        self.sent: list[tuple[str, str, dict | None]] = []
+
+    def request(self, method, url, headers=None, body=None, **_):
+        path = url.split("/api", 1)[1]
+        self.sent.append((method, path, json.loads(body.decode()) if body else None))
+        key = (method, path.split("?", 1)[0] if (method, path.split("?", 1)[0]) in self.routes else path)
+        if key not in self.routes or not self.routes[key]:
+            raise AssertionError(f"unexpected request {method} {path}")
+        status, payload = self.routes[key].pop(0)
+        response = MagicMock()
+        response.status = status
+        response.data = json.dumps(payload).encode()
+        return response
+
+    def methods(self) -> list[str]:
+        return [m for m, _, _ in self.sent]
+
+
+DENY_RULE = {
+    "clients": [{"match": "0.0.0.0/0"}],
+    "ro_rule": ["never"],
+    "rw_rule": ["never"],
+    "superuser": ["none"],
+    "protocols": ["any"],
+}
+SVM = "3f2b9a10-5c3e-4d7a-8f10-0a1b2c3d4e5f"
+VOL = "a2564f80-25fb-41e8-9b49-44de2600991f"
+POLICY_LIST = f"/protocols/nfs/export-policies?svm.uuid={SVM}&name=fsxn-quarantine-deny-all"
+
+
+class TestVolumeExportPolicy:
+    """The quarantine moves one volume to a deny-all policy and back. It never edits rules."""
+
+    def test_reads_the_volume_policy_name(self, client):
+        fake = _FakeRest(
             {
-                "records": [{"index": 1}, {"index": 2}],
+                ("GET", f"/storage/volumes/{VOL}"): [
+                    (
+                        200,
+                        {
+                            "uuid": VOL,
+                            "name": "projects",
+                            "svm": {"uuid": SVM, "name": "svm1"},
+                            "nas": {"export_policy": {"name": "app-data-policy", "id": 8589934600}},
+                        },
+                    )
+                ]
             }
-        ).encode()
-
-        # Mock DELETE responses
-        delete_response = MagicMock()
-        delete_response.status = 200
-        delete_response.data = b"{}"
-
-        # Mock POST (create deny-all rule) response
-        post_response = MagicMock()
-        post_response.status = 201
-        post_response.data = json.dumps(
-            {
-                "clients": [{"match": "0.0.0.0/0"}],
-                "ro_rule": ["never"],
-            }
-        ).encode()
-
-        client._http.request = MagicMock(
-            side_effect=[
-                rules_response,
-                delete_response,
-                delete_response,
-                post_response,
-            ]
         )
-        result = client.restrict_export_policy(policy_id=1)
+        client._http = fake
+        result = client.get_volume_export_policy(VOL)
+        assert result == {"volume_name": "projects", "svm_uuid": SVM, "export_policy": "app-data-policy"}
+        assert fake.sent[0][1].startswith(f"/storage/volumes/{VOL}?fields=")
+        assert "nas.export_policy" in fake.sent[0][1]
 
-        assert result["ro_rule"] == ["never"]
-        # Verify: 1 GET + 2 DELETE + 1 POST = 4 calls
-        assert client._http.request.call_count == 4
+    def test_a_volume_without_nas_fields_has_no_policy_name(self, client):
+        client._http = _FakeRest({("GET", f"/storage/volumes/{VOL}"): [(200, {"uuid": VOL, "name": "lun-vol"})]})
+        assert client.get_volume_export_policy(VOL)["export_policy"] == ""
 
-    def test_restore_export_policy(self, client):
-        # Mock GET rules response
-        rules_response = MagicMock()
-        rules_response.status = 200
-        rules_response.data = json.dumps(
+    def test_sets_the_policy_with_one_patch_on_the_volume(self, client):
+        fake = _FakeRest({("PATCH", f"/storage/volumes/{VOL}"): [(200, {})]})
+        client._http = fake
+        client.set_volume_export_policy(VOL, "fsxn-quarantine-deny-all")
+        assert fake.sent == [
+            ("PATCH", f"/storage/volumes/{VOL}", {"nas": {"export_policy": {"name": "fsxn-quarantine-deny-all"}}})
+        ]
+
+    def test_creates_the_deny_all_policy_with_its_rule_in_one_request(self, client):
+        fake = _FakeRest(
             {
-                "records": [{"index": 1}],
+                ("GET", "/protocols/nfs/export-policies"): [
+                    (200, {"records": []}),
+                    (200, {"records": [{"id": 8589934700, "name": "fsxn-quarantine-deny-all"}]}),
+                ],
+                ("POST", "/protocols/nfs/export-policies"): [(201, {})],
             }
-        ).encode()
+        )
+        client._http = fake
+        policy = client.ensure_deny_all_export_policy(SVM, "fsxn-quarantine-deny-all")
+        assert policy["id"] == 8589934700
+        post = next(s for s in fake.sent if s[0] == "POST")
+        assert post[2] == {"name": "fsxn-quarantine-deny-all", "svm": {"uuid": SVM}, "rules": [DENY_RULE]}
+        assert "DELETE" not in fake.methods()
 
-        # Mock DELETE response
-        delete_response = MagicMock()
-        delete_response.status = 200
-        delete_response.data = b"{}"
-
-        # Mock POST (create allow rule)
-        post_response = MagicMock()
-        post_response.status = 201
-        post_response.data = json.dumps(
+    def test_a_policy_created_by_a_concurrent_run_is_reused_not_an_error(self, client):
+        """Two quarantines in one SVM can both see no policy; the loser of the POST must carry on."""
+        fake = _FakeRest(
             {
-                "clients": [{"match": "0.0.0.0/0"}],
-                "ro_rule": ["sys"],
-                "rw_rule": ["sys"],
+                ("GET", "/protocols/nfs/export-policies"): [
+                    (200, {"records": []}),
+                    (200, {"records": [{"id": 8589934700, "name": "fsxn-quarantine-deny-all"}]}),
+                ],
+                ("POST", "/protocols/nfs/export-policies"): [(409, {"error": {"message": "duplicate entry"}})],
+                ("GET", "/protocols/nfs/export-policies/8589934700/rules"): [
+                    (200, {"records": [{"index": 1, **DENY_RULE}]})
+                ],
             }
-        ).encode()
+        )
+        client._http = fake
+        assert client.ensure_deny_all_export_policy(SVM, "fsxn-quarantine-deny-all")["id"] == 8589934700
+        assert "DELETE" not in fake.methods()
 
-        client._http.request = MagicMock(side_effect=[rules_response, delete_response, post_response])
-        result = client.restore_export_policy(policy_id=1, client_match="10.0.0.0/16")
+    def test_a_failed_create_with_no_policy_behind_it_is_still_an_error(self, client):
+        fake = _FakeRest(
+            {
+                ("GET", "/protocols/nfs/export-policies"): [(200, {"records": []}), (200, {"records": []})],
+                ("POST", "/protocols/nfs/export-policies"): [(400, {"error": {"message": "invalid svm"}})],
+            }
+        )
+        client._http = fake
+        with pytest.raises(OntapApiError, match="invalid svm"):
+            client.ensure_deny_all_export_policy(SVM, "fsxn-quarantine-deny-all")
 
-        assert result["rw_rule"] == ["sys"]
-        # Verify POST body has custom client match
-        post_call = client._http.request.call_args_list[-1]
-        body = json.loads(post_call[1]["body"])
-        assert body["clients"][0]["match"] == "10.0.0.0/16"
+    def test_reuses_an_existing_deny_all_policy_without_writing(self, client):
+        fake = _FakeRest(
+            {
+                ("GET", "/protocols/nfs/export-policies"): [
+                    (200, {"records": [{"id": 8589934700, "name": "fsxn-quarantine-deny-all"}]})
+                ],
+                ("GET", "/protocols/nfs/export-policies/8589934700/rules"): [
+                    (200, {"records": [{"index": 1, **DENY_RULE}]})
+                ],
+            }
+        )
+        client._http = fake
+        assert client.ensure_deny_all_export_policy(SVM, "fsxn-quarantine-deny-all")["id"] == 8589934700
+        assert set(fake.methods()) == {"GET"}
+
+    def test_refuses_to_reuse_a_policy_that_allows_access(self, client):
+        allow = {**DENY_RULE, "clients": [{"match": "192.0.2.0/24"}], "ro_rule": ["sys"], "rw_rule": ["sys"]}
+        fake = _FakeRest(
+            {
+                ("GET", "/protocols/nfs/export-policies"): [
+                    (200, {"records": [{"id": 8589934700, "name": "fsxn-quarantine-deny-all"}]})
+                ],
+                ("GET", "/protocols/nfs/export-policies/8589934700/rules"): [
+                    (200, {"records": [{"index": 1, **DENY_RULE}, {"index": 2, **allow}]})
+                ],
+            }
+        )
+        client._http = fake
+        with pytest.raises(ValueError, match="allows access"):
+            client.ensure_deny_all_export_policy(SVM, "fsxn-quarantine-deny-all")
+        assert set(fake.methods()) == {"GET"}
+
+    def test_a_rule_whose_fields_are_not_reported_is_not_taken_as_a_deny(self, client):
+        client._http = _FakeRest(
+            {
+                ("GET", "/protocols/nfs/export-policies"): [
+                    (200, {"records": [{"id": 8589934700, "name": "fsxn-quarantine-deny-all"}]})
+                ],
+                ("GET", "/protocols/nfs/export-policies/8589934700/rules"): [(200, {"records": [{"index": 1}]})],
+            }
+        )
+        with pytest.raises(ValueError, match="allows access"):
+            client.ensure_deny_all_export_policy(SVM, "fsxn-quarantine-deny-all")
+
+    def test_an_existing_policy_without_rules_gets_the_deny_rule(self, client):
+        fake = _FakeRest(
+            {
+                ("GET", "/protocols/nfs/export-policies"): [
+                    (200, {"records": [{"id": 8589934700, "name": "fsxn-quarantine-deny-all"}]})
+                ],
+                ("GET", "/protocols/nfs/export-policies/8589934700/rules"): [(200, {"records": []})],
+                ("POST", "/protocols/nfs/export-policies/8589934700/rules"): [(201, {})],
+            }
+        )
+        client._http = fake
+        client.ensure_deny_all_export_policy(SVM, "fsxn-quarantine-deny-all")
+        assert fake.sent[-1] == ("POST", "/protocols/nfs/export-policies/8589934700/rules", DENY_RULE)
+
+    def test_the_client_has_no_operation_that_rewrites_the_rules_of_a_policy(self):
+        """The old operations deleted every rule of a policy and created a permissive one."""
+        assert not hasattr(OntapClient, "restrict_export_policy")
+        assert not hasattr(OntapClient, "restore_export_policy")
+
+    def test_policy_names_are_url_encoded_in_the_lookup(self, client):
+        fake = _FakeRest({("GET", "/protocols/nfs/export-policies"): [(200, {"records": []})]})
+        client._http = fake
+        client.get_export_policy(SVM, "a&svm.name=other")
+        assert "&name=a%26svm.name%3Dother" in fake.sent[0][1]
+        assert fake.sent[0][1].count("&name=") == 1
+
+    def test_clone_body_names_the_svm_and_the_parent_volume(self, client):
+        fake = _FakeRest({("POST", "/storage/volumes"): [(201, {"uuid": "c1"})]})
+        client._http = fake
+        client.create_clone(svm_uuid=SVM, parent_volume_uuid=VOL, clone_name="forensic_clone_1", snapshot_name="snap")
+        body = fake.sent[0][2]
+        assert body["svm"] == {"uuid": SVM}
+        assert body["clone"]["parent_volume"] == {"uuid": VOL}
+        assert body["clone"]["parent_snapshot"] == {"name": "snap"}
 
 
 class TestErrorHandling:

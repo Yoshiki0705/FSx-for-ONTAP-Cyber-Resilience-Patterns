@@ -178,13 +178,23 @@ deploy_events() {
         exit 1
     fi
 
+    local secret_arn="${FSX_ADMIN_SECRET_ARN:-}"
+    if [[ -z "$secret_arn" ]]; then
+        log_error "FSX_ADMIN_SECRET_ARN env var required for events stack deployment."
+        log_error "Set it to the full ARN of the existing fsxadmin secret of the file system to protect."
+        log_error "Check the secret's FileSystemId tag first: every file system has an fsxadmin user."
+        exit 1
+    fi
+
     deploy_stack "${PROJECT_NAME}-events-${ENV}" "event-driven.yaml" \
         "ProjectName=$PROJECT_NAME" \
         "Environment=$ENV" \
         "LambdaArtifactBucket=$bucket" \
         "LambdaArtifactPrefix=lambda-packages" \
         "EventTransformerS3Key=$(python3 -c "import json; print(json.load(open('$manifest'))['event-transformer'])")" \
-        "QuarantineActionS3Key=$(python3 -c "import json; print(json.load(open('$manifest'))['quarantine-action'])")"
+        "QuarantineActionS3Key=$(python3 -c "import json; print(json.load(open('$manifest'))['quarantine-action'])")" \
+        "FsxAdminSecretArn=$secret_arn" \
+        "FsxManagementEndpoint=${FSX_MANAGEMENT_ENDPOINT:-}"
 }
 
 deploy_scanning() {

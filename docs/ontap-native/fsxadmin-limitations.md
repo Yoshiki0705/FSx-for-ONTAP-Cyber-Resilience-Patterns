@@ -103,11 +103,11 @@ curl -X GET "https://management.<fs-id>.fsx.<region>.amazonaws.com/api/storage/v
 
 Lambda-backed CloudFormation Custom Resource から ONTAP REST API を呼ぶ場合の注意:
 
-1. **認証情報**: Secrets Manager に格納する。実際の `fsxadmin` のパスワードは、パラメーターファイルや Git に書かない。シークレット名は `<ProjectName>-fsxadmin` にする（隔離の Lambda のポリシーが `${ProjectName}-fsxadmin-*` に固定されている）
+1. **認証情報**: Secrets Manager に格納する。実際の `fsxadmin` のパスワードは、パラメーターファイルや Git に書かない。隔離の Lambda は、パラメーター `FsxAdminSecretArn` に渡した完全な ARN の 1 つのシークレットだけを読む（IAM の `Resource` と環境変数 `FSX_SECRET_ARN` が同じ値）。ファイルシステムごとにシークレットを分け、タグ `FileSystemId` で対象を確かめてから渡す
 2. **ネットワーク**: Lambda を VPC 内に配置し、FSx management ENI に到達可能にする
 3. **タイムアウト**: Lambda タイムアウトを 300秒に設定（ONTAP API 応答が遅い場合あり）
 4. **TLS**: 検証を無効にする（`verify=False`）か、ONTAP の CA 証明書を取得して検証する。このリポジトリのクライアント（`solutions/shared/ontap_client.py`）は、既定で検証しない（`verify_ssl=False`、`CERT_NONE`）。管理エンドポイントの証明書の種類と、検証を有効にして使えるかは、このリポジトリでは確かめていない（出典なし、未測定）。検証しないあいだは、接続先が本物の管理エンドポイントかを TLS では確かめられないので、Lambda のセキュリティグループから管理エンドポイントへの経路を限定する
-5. **権限**: `fsxadmin` は全権限を持つ。隔離の Lambda が必要とする操作は、export policy のルール、Snapshot、FlexClone の 3 種類である。操作を限った専用の管理ロールとユーザーに替えられるかは、このリポジトリでは試していない（未確認）。替えるまでは、シークレットの読み取りを許す IAM を、隔離の Lambda のロールだけに限る
+5. **権限**: `fsxadmin` は全権限を持つ。隔離の Lambda が必要とする操作は、ボリュームの export policy の参照と付け替え、拒否専用の export policy の作成と参照、Snapshot、FlexClone の 4 種類である。操作を限った専用の管理ロールとユーザーに替えられるかは、このリポジトリでは試していない（未確認）。替えるまでは、シークレットの読み取りを許す IAM を、隔離の Lambda のロールだけに限る
 6. **冪等性**: Create/Update ハンドラは冪等に実装（リトライ対応）
 
 ```python

@@ -429,12 +429,13 @@ aws fsx describe-file-systems --file-system-ids <file-system-id> \
 
 ### Step 3: Store fsxadmin Credentials
 
-Name the secret `<ProjectName>-fsxadmin`. The secret that the quarantine Lambda reads is fixed to `${ProjectName}-fsxadmin-*` in `templates/event-driven.yaml`. If you change `ProjectName` from the default `fsxn-cyber-resilience`, change the secret name to match.
+The quarantine Lambda reads one secret: the one whose full ARN you pass as `FsxAdminSecretArn` (see `cfn-params/event-driven.example.json`). The name is free, and the stack creates no secret. Use the ARN that `create-secret` returns; it ends in a six-character suffix, and wildcards are not accepted. Every file system has an `fsxadmin` user of the same name, so tag the secret with the file system it belongs to (`FileSystemId`) and check that tag before you pass the ARN.
 
 ```bash
 aws secretsmanager create-secret \
   --name "fsxn-cyber-resilience-fsxadmin" \
   --secret-string '{"username":"fsxadmin","password":"<your-password>"}' \
+  --tags Key=FileSystemId,Value=<file-system-id> \
   --region ap-northeast-1
 ```
 

@@ -26,5 +26,13 @@
   {
     "ParameterKey": "QuarantineActionS3Key",
     "ParameterValue": "lambda-packages/quarantine-action-latest.zip"
+  },
+  {
+    "ParameterKey": "FsxAdminSecretArn",
+    "ParameterValue": "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:REPLACE_WITH_FSXADMIN_SECRET_NAME-AbCdEf"
+  },
+  {
+    "ParameterKey": "FsxManagementEndpoint",
+    "ParameterValue": ""
   }
 ]

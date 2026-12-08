@@ -429,12 +429,13 @@ aws fsx describe-file-systems --file-system-ids <file-system-id> \
 
 ### Step 3: fsxadmin 認証情報の格納
 
-シークレットの名前は `<ProjectName>-fsxadmin` にする。隔離の Lambda が読むシークレットは、`templates/event-driven.yaml` で `${ProjectName}-fsxadmin-*` に固定されている。`ProjectName` を既定の `fsxn-cyber-resilience` から変えたときは、シークレットの名前も合わせる。
+隔離の Lambda が読むシークレットは、パラメーター `FsxAdminSecretArn` に渡した完全な ARN の 1 つだけである（`cfn-params/event-driven.example.json` を参照）。名前は自由で、このスタックはシークレットを作らない。`create-secret` が返す ARN を使う。末尾に 6 文字のサフィックスが付き、ワイルドカードは受け付けない。どのファイルシステムにも同名の `fsxadmin` があるので、シークレットにタグ `FileSystemId` で所属するファイルシステムを付け、ARN を渡す前にそのタグを確かめる。
 
 ```bash
 aws secretsmanager create-secret \
   --name "fsxn-cyber-resilience-fsxadmin" \
   --secret-string '{"username":"fsxadmin","password":"<your-password>"}' \
+  --tags Key=FileSystemId,Value=<file-system-id> \
   --region ap-northeast-1
 ```
 

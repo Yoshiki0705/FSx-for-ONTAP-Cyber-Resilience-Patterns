@@ -165,8 +165,8 @@ vserver export-policy rule create -vserver svm-prod-dev \
 volume modify -vserver svm-prod-dev -volume vol_prod_dev -policy quarantine_policy
 ```
 
-この手順は、ボリューム 1 つに `quarantine_policy` を割り当てる。自動隔離のワークフロー（この文書の末尾の「自動隔離ワークフローの承認操作」）は、これとは別の方式で、SVM の `default` export policy を書き換える。2 つの方式の違いは、その節にある。
-This step assigns `quarantine_policy` to one volume. The automatic quarantine workflow (the "Quarantine Approval Procedure" at the end of this document) uses a different method and rewrites the SVM's `default` export policy. The differences are in that section.
+この手順は、ボリューム 1 つに `quarantine_policy` を割り当てる。自動隔離のワークフロー（この文書の末尾の「自動隔離ワークフローの承認操作」）も、ボリューム 1 つを拒否専用の export policy（`fsxn-quarantine-deny-all`）に付け替える点は同じで、元の policy の名前を実行の状態に記録し、承認すると、その名前へ戻す。2 つの方式の違いは、その節にある。
+This step assigns `quarantine_policy` to one volume. The automatic quarantine workflow (the "Quarantine Approval Procedure" at the end of this document) also moves one volume to a deny-all export policy (`fsxn-quarantine-deny-all`), records the name of the volume's original policy in the execution state, and moves the volume back to that name when you approve. The differences are in that section.
 
 ### Tamperproof Snapshot 作成
 
@@ -506,10 +506,17 @@ The contact path, the target time to first contact, and a fallback path for when
 
 マルウェア検知時、Step Functions の Quarantine Workflow が自動実行される:
 
-1. Forensic Snapshot 作成（ロックなし。ONTAP REST で名前だけを指定して作る）
-2. Export Policy 制限（アクセス遮断）
+1. Forensic Snapshot 作成（ロックなし。FSx API の `CreateSnapshot`。名前は `forensic-<検知時刻>-<実行名>` で、実行ごとに異なる。失敗は 2 秒の間隔から最大 3 回再試行する）
+2. ボリュームの export policy を拒否専用の policy に付け替える（NFS のアクセス遮断）。結果が `quarantined` でなければ、「CRITICAL: Quarantine NOT Applied」を通知して終了する（承認待ちには進まない）
 3. SNS アラート送信
-4. **承認待ち** (Approval Queue — 24 時間タイムアウト)
+4. **承認待ち** (Approval Queue — 24 時間タイムアウト)。承認の入力には `approvedBy` と `reason` が要る
+
+In English:
+
+1. Create a forensic snapshot (not locked) with the FSx API `CreateSnapshot`. The name is `forensic-<detection time>-<execution name>`, so it differs per execution. A failure is retried up to 3 times, starting at 2 seconds.
+2. Move the volume's export policy to a deny-all policy (NFS access block). If the result is not `quarantined`, publish "CRITICAL: Quarantine NOT Applied" and end; no approval request is created.
+3. Send the SNS alert.
+4. **Wait for approval** (approval queue, 24-hour timeout). The approval input needs `approvedBy` and `reason`.
 
 ### 自動隔離が実際に行うこと / What the automatic quarantine actually does
 
@@ -518,17 +525,20 @@ The automatic quarantine uses a different method from Phase 2, with a different 
 
 | 項目 / Item | Phase 2 の手動の手順 | 自動隔離のワークフロー |
 |---|---|---|
-| 変更する対象 | 1 つのボリュームに、新しい `quarantine_policy` を割り当てる | SVM の `default` export policy。この policy を使うボリュームすべて |
-| 隔離のときの操作 | 拒否のルール 1 本を持つ policy を作り、ボリュームに割り当てる | `default` policy の既存のルールをすべて削除し、拒否のルール 1 本（`0.0.0.0/0`、ro と rw は `never`、superuser は `none`）を作る |
-| 元の状態の保存 | Phase 2 の冒頭で記録する（人が記録する） | 保存しない |
-| 復旧（承認）のときの操作 | 記録した元の policy へ戻す | `default` policy のルールをすべて削除し、`clientMatch`（承認の入力で渡さなければ `0.0.0.0/0`）に、ro・rw・superuser をすべて `sys` で許す 1 本を作る |
-| 復旧後の状態 | 元の policy | 元のルールには戻らない。承認の入力に `clientMatch` を渡さない既定では、任意のクライアントが、root 相当を含めて読み書きできるルールになる |
+| 変更する対象 / What changes | 1 つのボリュームに、新しい `quarantine_policy` を割り当てる | 1 つのボリュームを、export policy `fsxn-quarantine-deny-all` に付け替える。この policy は SVM に 1 つで、隔離中のボリュームが共有する（なければ作る） |
+| 隔離のときの操作 / Containment | 拒否のルール 1 本を持つ policy を作り、ボリュームに割り当てる | 同じ。既存の policy のルールは変更しない。`fsxn-quarantine-deny-all` が許可のルールを持っているときは、使わずに失敗する |
+| 元の状態の保存 / Original state | Phase 2 の冒頭で記録する（人が記録する） | ボリュームが使っていた policy の名前を、実行の状態（`quarantine.originalExportPolicy`）に記録する。ルールは変更しないので、記録しない |
+| 復旧（承認）のときの操作 / Restore | 記録した元の policy へ戻す | 記録した名前の policy へ戻す。名前がない、その policy がもうない、ボリュームが隔離用でも記録した名前でもない policy を使っている、のいずれかなら、何も変更せずに失敗して通知する |
+| 復旧後の状態 / After restore | 元の policy | 元の policy。ルールは隔離の前と同じ |
 
-> **警告 / Warning**: 自動隔離の復旧（承認）は、「デフォルトルールに復旧」ではない。元のルールを保存していないので、元に戻せない。承認の前に、隔離の前のルール（人が記録していなければ、業務の担当が把握しているクライアントの範囲）を確認し、承認のあと、復旧後の `default` policy のルールを読んで、必要な範囲に絞り直す。
-> The recovery (approval) of the automatic quarantine is not "restore the default rules". It does not save the original rules, so it cannot return to them. Before approving, confirm the rules that existed before containment (if no one recorded them, the client range the workload owner knows), and after approving, read the rules of the `default` policy and narrow them to the range you need.
+> **注意 / Note**: 同じボリュームに対する 2 回目以降の実行（スキャナーが同じボリュームを複数回検知したときなど）は、ボリュームがすでに隔離用の policy を使っているので、何も変更せず、元の policy も記録しない（結果は `already_quarantined`。「CRITICAL: Quarantine NOT Applied」を通知して終了する）。復旧は、最初に隔離した実行の承認で行う。その実行は、Step Functions の実行履歴で、`RestrictExportPolicy` の出力の `status` が `quarantined` のものである。
+> From the second execution on the same volume (for example when the scanner detects the same volume several times), the volume already uses the quarantine policy, so the run changes nothing and records no original policy (result `already_quarantined`; it publishes "CRITICAL: Quarantine NOT Applied" and ends). Restore from the approval of the execution that first quarantined the volume. In the Step Functions history, that is the execution whose `RestrictExportPolicy` output has `status` `quarantined`.
 >
-> この動作は、`solutions/event-driven-response/lambda/quarantine_action.py` と `solutions/shared/ontap_client.py` の実装を読んだ結果で、実機では確かめていない。ワークフローの定義（`templates/event-driven.yaml`）は、承認の入力に `clientMatch` を渡さない。
-> This behavior comes from reading the implementation in `solutions/event-driven-response/lambda/quarantine_action.py` and `solutions/shared/ontap_client.py`; it has not been checked on a real file system. The workflow definition (`templates/event-driven.yaml`) does not pass `clientMatch` in the approval input.
+> この動作は、`solutions/event-driven-response/lambda/quarantine_action.py` と `solutions/shared/ontap_client.py` の実装を読み、FSx API、Secrets Manager、ONTAP REST の模擬に対する単体テストで確かめた。実機では確かめていない。
+> This behavior comes from reading the implementation in `solutions/event-driven-response/lambda/quarantine_action.py` and `solutions/shared/ontap_client.py` and from unit tests against in-memory fakes of the FSx API, Secrets Manager and ONTAP REST; it has not been checked on a real file system.
+
+隔離が行われなかったとき（`warning`、`already_quarantined`）は、ワークフローが「CRITICAL: Quarantine NOT Applied - Manual Action Required」を通知して終了し、承認の依頼は作らない。通知の本文に、ボリュームの識別子と理由がある。`warning` は、ONTAP の応答にボリュームの export policy が見つからなかったこと（NFS 用ではないボリュームなど）を示すので、Phase 2 の手動の手順で封じ込める。
+When quarantine did not happen (`warning`, `already_quarantined`), the workflow publishes "CRITICAL: Quarantine NOT Applied - Manual Action Required", ends, and creates no approval request. The message names the volume and the reason. `warning` means the ONTAP response had no export policy for the volume (for example a volume that is not exported over NFS), so contain it by hand with the Phase 2 procedure.
 
 SMB と S3 Access Points は、この自動隔離では閉じない（NFS の export policy だけを変える）。Phase 2 の「経路ごとの封じ込め」の表で、別に閉じる。
 This automatic quarantine does not close SMB or S3 Access Points (it changes the NFS export policy only). Close them separately with the "Containment by access path" table in Phase 2.
@@ -556,18 +566,20 @@ Approving performs the recovery described in the table above. Before you approve
 
 - 業務の担当が、アクセスの再開に同意している
 - 侵入経路が閉じたこと（Phase 4 の「認証情報の回転と侵入経路の確認」）
-- 復旧後の `default` policy のルールを、誰が、いつ読んで絞り直すか
+- 復旧先の policy（承認キューのメッセージの `event.quarantine.originalExportPolicy`）が SVM に残っていること。ない場合、復旧は何も変更せずに失敗する
+- The policy to return to (`event.quarantine.originalExportPolicy` in the approval-queue message) still exists in the SVM. If it does not, the restore fails and changes nothing.
 
-承認は、承認キューのメッセージにあるタスクトークンを知る主体が、`states:SendTaskSuccess` を呼ぶことで成立する。誰が承認したかは、ワークフローの実行履歴に残らない（`approval` は送られた JSON そのもの）。承認の記録（実行した人の識別子、時刻、根拠）は、取り扱い記録に自分で追記する。承認キューを読める主体と `states:SendTaskSuccess` を持つ主体は、承認の権限を持つので、承認キューの読み取りと `states:SendTaskSuccess` の権限を、承認用のロールだけに与える。
-An approval is made by whoever knows the task token in the approval-queue message and calls `states:SendTaskSuccess`. The workflow execution history does not record who approved (`approval` is the JSON that was sent). Append the approval record (the identifier of the person, the time, and the reason) to the handling record yourself. Principals that can read the approval queue and hold `states:SendTaskSuccess` can approve, so limit those IAM permissions to an approval role.
+承認は、承認キューのメッセージにあるタスクトークンを知る主体が、`states:SendTaskSuccess` を呼ぶことで成立する。承認の入力には、`approved` に加えて、`approvedBy`（承認した主体の識別子。`aws sts get-caller-identity` の `Arn`）と `reason`（承認の根拠）が要る。どちらかがない、文字列でない、空であるときは、ワークフローは何も変更せずに「ERROR: Quarantine Workflow Failed」を通知して終了する。`approvedBy` は呼び出す側が書く値で、Step Functions が `SendTaskSuccess` を呼んだ主体と照合した値ではない。呼んだ主体は CloudTrail の `SendTaskSuccess` で確かめる。承認の記録（識別子、時刻、根拠）は、取り扱い記録にも追記する。承認キューを読める主体と `states:SendTaskSuccess` を持つ主体は、承認の権限を持つので、承認キューの読み取りと `states:SendTaskSuccess` の権限を、承認用のロールだけに与える。
+An approval is made by whoever knows the task token in the approval-queue message and calls `states:SendTaskSuccess`. Besides `approved`, the input needs `approvedBy` (the identifier of the approving principal: the `Arn` from `aws sts get-caller-identity`) and `reason` (the grounds). If either is missing, not a string, or empty, the workflow changes nothing and ends with the "ERROR: Quarantine Workflow Failed" notification. `approvedBy` is a value the caller writes; Step Functions does not check it against the principal that called `SendTaskSuccess`. Confirm the calling principal in CloudTrail (`SendTaskSuccess`). Append the approval record (identifier, time, reason) to the handling record as well. Principals that can read the approval queue and hold `states:SendTaskSuccess` can approve, so limit those IAM permissions to an approval role.
 
 調査の結果、誤検知（False Positive）と判断した場合:
 
 ```bash
-# Step Functions タスクトークンを使用してアクセス復旧を承認
+# Step Functions タスクトークンを使用してアクセス復旧を承認する。approvedBy は自分の ARN、reason は根拠（二重引用符を含めない）
+APPROVER_ARN=$(aws sts get-caller-identity --query Arn --output text)
 aws stepfunctions send-task-success \
   --task-token "<taskToken from approval message>" \
-  --task-output '{"approved": true}'
+  --task-output "{\"approved\": true, \"approvedBy\": \"${APPROVER_ARN}\", \"reason\": \"<reason for restoring access>\"}"
 
 # 応答したメッセージを承認キューから削除する
 aws sqs delete-message --queue-url "$QUEUE_URL" \
@@ -576,18 +588,21 @@ aws sqs delete-message --queue-url "$QUEUE_URL" \
 
 これにより:
 
-- SVM の `default` export policy のルールが、すべて削除され、`clientMatch` を許す 1 本のルールに置き換えられる（「自動隔離が実際に行うこと」の表の復旧の行。元のルールには戻らない）
-- その policy を使うボリュームへの NFS のアクセスが再開される
+- ボリュームの export policy が、記録した元の policy（承認キューのメッセージの `event.quarantine.originalExportPolicy`）へ戻る。ルールは変更されない
+- そのボリュームへの NFS のアクセスが、隔離の前の範囲で再開される。同じ SVM の、他の隔離中のボリュームは隔離のまま
+- The volume's export policy returns to the recorded original policy (`event.quarantine.originalExportPolicy` in the approval-queue message). No rule is changed.
+- NFS access to that volume resumes with its range from before the quarantine. Other quarantined volumes of the SVM stay quarantined.
 
 ### 拒否 (Reject — フォレンジック継続)
 
 攻撃が確認された場合:
 
 ```bash
-# 拒否 → FlexClone 作成 (フォレンジック用)
+# 拒否 → FlexClone 作成 (フォレンジック用)。approvedBy と reason は承認と同じく必須
+APPROVER_ARN=$(aws sts get-caller-identity --query Arn --output text)
 aws stepfunctions send-task-success \
   --task-token "<taskToken from approval message>" \
-  --task-output '{"approved": false}'
+  --task-output "{\"approved\": false, \"approvedBy\": \"${APPROVER_ARN}\", \"reason\": \"<reason for keeping the quarantine>\"}"
 
 # 応答したメッセージを承認キューから削除する
 aws sqs delete-message --queue-url "$QUEUE_URL" \
@@ -613,7 +628,8 @@ aws sqs delete-message --queue-url "$QUEUE_URL" \
 
 ### 承認の判定値が不正なとき
 
-`--task-output` に `approved` がない、または `true` / `false` 以外の値を渡すと、ワークフローは「ERROR: Quarantine Workflow Failed」を SNS で通知して終了します。ボリュームは隔離状態のままです。渡した値は、元のイベントを残したまま `approval` に保存されます。復旧や FlexClone の作成が失敗したときも、同じ通知が出ます。
+`--task-output` に `approved` がない、`true` / `false` 以外の値を渡した、`approvedBy` か `reason` がない（文字列でない、空である場合を含む）、のいずれかのとき、ワークフローは「ERROR: Quarantine Workflow Failed」を SNS で通知して終了します。ボリュームは隔離状態のままです。タスクトークンは使用済みなので、同じ実行では承認をやり直せません。次の「手動復旧」で戻します。渡した値は、元のイベントを残したまま `approval` に保存されます。復旧や FlexClone の作成が失敗したときも、同じ通知が出ます。復旧の失敗には、記録した policy がない、その policy がもうない、ボリュームが隔離用でも記録した名前でもない policy を使っている、が含まれ、どれも export policy を変更しません。
+The workflow publishes "ERROR: Quarantine Workflow Failed" through SNS and ends when `--task-output` has no `approved`, a value other than `true` or `false`, or no `approvedBy` or `reason` (including a value that is not a string or is empty). The volume stays quarantined. The task token is spent, so the same execution cannot take the approval again; restore with "Manual recovery" below. The value you sent is kept in `approval`, next to the original event. A failed restore or FlexClone creation gives the same notification. A restore fails when no policy was recorded, the recorded policy no longer exists, or the volume uses a policy that is neither the quarantine policy nor the recorded name, and none of these changes the export policy.
 
 ### 手動復旧 (ワークフロー外)
 
@@ -632,22 +648,18 @@ umask 077
 NETRC_TMP=$(mktemp)
 printf 'machine <management-ip> login %s password %s\n' "$FSX_USER" "$FSX_PASS" > "$NETRC_TMP"
 
-# 3. 自動隔離が作った拒否のルールを、index を指定して削除する
-#    ONTAP は export policy のルールを index の順に評価し、最初に一致したルールを使う。
-#    先頭の拒否のルール（0.0.0.0/0、ro と rw は never）が残っていると、後ろに足した許可のルールは評価されず、アクセスは戻らない
-#    （ONTAP の文書: https://docs.netapp.com/us-en/ontap/nfs-admin/export-rules-concept.html）
-#    まずルールの一覧を読み、拒否のルールの index を確かめる（自動隔離の直後は、ルールが 1 本だけで index は 1 のはずだが、実機では確かめていない）
+# 3. 隔離前の policy の名前と、ボリュームの UUID を確かめる
+#    名前は、承認キューのメッセージの event.quarantine.originalExportPolicy か、Step Functions の実行履歴の RestrictExportPolicy の出力にある
+#    ボリュームの UUID は、同じ出力の volumeUuid。いまの policy は、次の GET の nas.export_policy.name で読む（隔離中なら fsxn-quarantine-deny-all）
 curl -k --netrc-file "$NETRC_TMP" \
-  "https://<management-ip>/api/protocols/nfs/export-policies/<policy-id>/rules?fields=index,clients,ro_rule,rw_rule"
-curl -k --netrc-file "$NETRC_TMP" \
-  -X DELETE "https://<management-ip>/api/protocols/nfs/export-policies/<policy-id>/rules/<deny-rule-index>"
-# 4. ONTAP REST API で Export Policy に許可のルールを足す
+  "https://<management-ip>/api/storage/volumes/<volume-uuid>?fields=name,nas.export_policy"
+# 4. ボリュームを記録した policy へ付け替える。fsxn-quarantine-deny-all のルールは変更しない（他の隔離中のボリュームが使う）
 #    -k は証明書を検証しない。ONTAP の管理エンドポイントの証明書を信頼する設定ができるなら、-k の代わりに --cacert を使う
-#    下のルールは、隔離の前に記録したクライアントの範囲だけに、読み書きを許す（root 相当は許さない）。範囲を記録していないときは、業務の担当に確認してから値を入れる
+#    記録した名前がないときは、業務の担当に、隔離の前にボリュームが使っていた policy を確認してから、名前を入れる
 curl -k --netrc-file "$NETRC_TMP" \
-  -X POST "https://<management-ip>/api/protocols/nfs/export-policies/<policy-id>/rules" \
+  -X PATCH "https://<management-ip>/api/storage/volumes/<volume-uuid>" \
   -H "Content-Type: application/json" \
-  -d '{"clients":[{"match":"<client-range-recorded-before-containment>"}],"ro_rule":["sys"],"rw_rule":["sys"],"superuser":["none"]}'
+  -d '{"nas":{"export_policy":{"name":"<original-export-policy>"}}}'
 # 5. 一時ファイルを消す
 rm -f "$NETRC_TMP"
 ```

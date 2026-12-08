@@ -35,3 +35,25 @@ def mock_env_vars():
     }
     with patch.dict(os.environ, env):
         yield env
+
+
+@pytest.fixture
+def quarantine_env(monkeypatch: pytest.MonkeyPatch):
+    """Fakes of FSx, Secrets Manager and the ONTAP REST API behind the quarantine Lambda.
+
+    ``boto3.client`` serves the FSx and Secrets Manager fakes, ``urllib3.PoolManager`` serves the
+    ONTAP fake, so the real handler and the real ``OntapClient`` run end to end. The Lambda
+    environment is the one the template sets: a concrete secret ARN and no management endpoint.
+    """
+    import boto3
+    import urllib3
+
+    from tests.quarantine_helpers import SECRET_ARN, QuarantineEnv
+
+    env = QuarantineEnv()
+    monkeypatch.setattr(boto3, "client", env.boto3_client)
+    monkeypatch.setattr(urllib3, "PoolManager", env.pool_manager)
+    monkeypatch.setenv("FSX_SECRET_ARN", SECRET_ARN)
+    monkeypatch.delenv("FSX_MANAGEMENT_ENDPOINT", raising=False)
+    monkeypatch.setenv("ENVIRONMENT", "dev")
+    return env
