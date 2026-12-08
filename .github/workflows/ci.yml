@@ -18,6 +18,11 @@ on:
       - 'docs/**'
       - '**/*.md'
       - 'scripts/**'
+      # The deployment tests read these: the Makefile deploy targets, the parameter files and env.example.
+      - 'Makefile'
+      - 'parameters/**'
+      - 'cfn-params/**'
+      - 'env.example'
   pull_request:
     branches: [main]
     paths:
@@ -35,6 +40,11 @@ on:
       - 'docs/**'
       - '**/*.md'
       - 'scripts/**'
+      # The deployment tests read these: the Makefile deploy targets, the parameter files and env.example.
+      - 'Makefile'
+      - 'parameters/**'
+      - 'cfn-params/**'
+      - 'env.example'
 
 permissions:
   contents: read
@@ -113,15 +123,24 @@ jobs:
           python3 tools/ai_style_rules.py --selftest
           python3 tools/ai_style_rules.py docs/ --exclude 'articles/*' --fail
 
-      - name: Run Bandit (Python SAST)
+      # A gate, not a report: a finding at or above the threshold fails the job. The threshold is
+      # MEDIUM or HIGH severity at any confidence. Four LOW findings exist and do not fail it (B101,
+      # `assert` in solutions/config-probe/config_probe/cli.py, solutions/supply-chain/supply_chain/run_record.py
+      # and vex.py). tests/test_ci_security_gates.py runs this command on fixtures: it must fail on MEDIUM and
+      # HIGH and pass on LOW.
+      - name: Run Bandit (Python SAST, fails on MEDIUM or HIGH severity)
         run: |
           pip install bandit==1.9.4
-          bandit -r solutions/ -f json -o bandit-results.json || true
+          bandit -r solutions/ --severity-level medium
 
-      - name: Run pip-audit (dependency vulnerabilities)
+      # Fails on any known vulnerability in the runtime pins of requirements.txt (boto3, botocore and
+      # what they pull in); no finding is accepted today. To accept one, add `--ignore-vuln <ID>` with the
+      # GHSA, CVE or PYSEC ID, and put the reason and the review date in a comment above the command.
+      # `--output` takes a file name, not a format; pip-audit prints its table to the log.
+      - name: Run pip-audit (fails on a known vulnerability in requirements.txt)
         run: |
           pip install pip-audit==2.10.1
-          pip-audit -r requirements.txt --output json || true
+          pip-audit -r requirements.txt
 
       - name: Validate Lambda packaging
         run: |
