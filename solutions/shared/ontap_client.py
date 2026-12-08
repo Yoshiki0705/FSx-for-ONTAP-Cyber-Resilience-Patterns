@@ -4,6 +4,12 @@ Provides a reusable client for interacting with the ONTAP REST API
 through the FSx for ONTAP management endpoint. Handles authentication
 via AWS Secrets Manager and TLS certificate verification.
 
+TLS: the server certificate is verified by default. The FSx for ONTAP management endpoint
+presents a certificate issued by an Amazon FSx root CA for the Region, which is not in the default
+trust stores. Set ``ONTAP_CA_BUNDLE`` to the bundle for the Region (see
+``docs/deployment-guide-existing-fsxn.md``), or set ``ONTAP_TLS_VERIFY=false`` to turn
+verification off (a WARNING is logged once per client).
+
 Usage:
     from solutions.shared.ontap_client import OntapClient
 
@@ -18,7 +24,9 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import quote
@@ -26,10 +34,41 @@ from urllib.parse import quote
 import boto3
 import urllib3
 
-# Suppress InsecureRequestWarning for FSx self-signed certificates
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
 logger = logging.getLogger(__name__)
+
+#: Environment variables read when the constructor arguments are not given.
+ENV_TLS_VERIFY = "ONTAP_TLS_VERIFY"
+ENV_CA_BUNDLE = "ONTAP_CA_BUNDLE"
+_FALSE_WORDS = frozenset({"false", "0", "no", "off"})
+
+
+def resolve_tls_settings(
+    verify_ssl: bool | None,
+    ca_bundle: str | None,
+    environ: Mapping[str, str] | None = None,
+) -> tuple[bool, str | None]:
+    """Decide whether to verify the server certificate and against which CA bundle.
+
+    Verification is on unless it is explicitly turned off. A value that is not recognised as
+    "false" keeps verification on, so a typo cannot disable it.
+
+    Args:
+        verify_ssl: Explicit choice, or ``None`` to read ``ONTAP_TLS_VERIFY``.
+        ca_bundle: Path of a PEM CA bundle, or ``None`` to read ``ONTAP_CA_BUNDLE``.
+        environ: Environment to read; defaults to ``os.environ``.
+
+    Returns:
+        ``(verify, bundle_path)``. ``bundle_path`` is ``None`` when verification is off or no
+        bundle was given (the default trust store is then used).
+    """
+    env = os.environ if environ is None else environ
+    if verify_ssl is None:
+        verify_ssl = env.get(ENV_TLS_VERIFY, "").strip().lower() not in _FALSE_WORDS
+    if not verify_ssl:
+        return False, None
+    bundle = ca_bundle if ca_bundle is not None else env.get(ENV_CA_BUNDLE, "")
+    return True, bundle.strip() or None
+
 
 #: ARP volume states, grouped by what they mean for protection.
 #:
@@ -116,6 +155,10 @@ def _is_deny_rule(rule: dict[str, Any]) -> bool:
     )
 
 
+class OntapTlsError(Exception):
+    """Raised when the TLS handshake with the management endpoint fails certificate verification."""
+
+
 @dataclass
 class OntapApiError(Exception):
     """Raised when ONTAP REST API returns an error."""
@@ -135,14 +178,18 @@ class OntapClient:
     Attributes:
         management_endpoint: FSx for ONTAP management DNS name or IP.
         secret_arn: ARN of Secrets Manager secret containing fsxadmin credentials.
-        verify_ssl: Whether to verify SSL certificates (False for FSx self-signed).
+        verify_ssl: Whether to verify the server certificate. ``None`` (default) reads
+            ``ONTAP_TLS_VERIFY`` and verifies unless it is ``false``, ``0``, ``no`` or ``off``.
+        ca_bundle: Path of a PEM CA bundle to verify against. ``None`` (default) reads
+            ``ONTAP_CA_BUNDLE``; when that is empty too, the default trust store is used.
         timeout: Request timeout in seconds.
         max_retries: Maximum number of retries for transient failures.
     """
 
     management_endpoint: str
     secret_arn: str
-    verify_ssl: bool = False
+    verify_ssl: bool | None = None
+    ca_bundle: str | None = None
     timeout: int = 30
     max_retries: int = 3
     _credentials: dict[str, str] = field(default_factory=dict, init=False, repr=False)
@@ -150,11 +197,28 @@ class OntapClient:
 
     def __post_init__(self) -> None:
         """Initialize HTTP client and fetch credentials."""
-        self._http = urllib3.PoolManager(
-            cert_reqs="CERT_NONE" if not self.verify_ssl else "CERT_REQUIRED",
-            timeout=urllib3.Timeout(connect=10, read=self.timeout),
-            retries=urllib3.Retry(total=self.max_retries, backoff_factor=1),
-        )
+        verify, bundle = resolve_tls_settings(self.verify_ssl, self.ca_bundle)
+        self.verify_ssl, self.ca_bundle = verify, bundle
+        pool_options: dict[str, Any] = {
+            "cert_reqs": "CERT_REQUIRED" if verify else "CERT_NONE",
+            "timeout": urllib3.Timeout(connect=10, read=self.timeout),
+            "retries": urllib3.Retry(total=self.max_retries, backoff_factor=1),
+        }
+        if verify and bundle:
+            if not os.path.isfile(bundle):
+                raise FileNotFoundError(f"{ENV_CA_BUNDLE} points to a file that does not exist: {bundle}")
+            pool_options["ca_certs"] = bundle
+        if not verify:
+            # One WARNING per client replaces urllib3's per-request InsecureRequestWarning.
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+            logger.warning(
+                "TLS certificate verification is OFF for the ONTAP management endpoint %s (%s=false). "
+                "The endpoint is not authenticated; set %s to turn verification on.",
+                self.management_endpoint,
+                ENV_TLS_VERIFY,
+                ENV_CA_BUNDLE,
+            )
+        self._http = urllib3.PoolManager(**pool_options)
         self._credentials = self._get_credentials()
 
     def _get_credentials(self) -> dict[str, str]:
@@ -209,7 +273,7 @@ class OntapClient:
 
         logger.info(f"ONTAP API {method} {path}")
 
-        response = self._http.request(
+        response = self._send(
             method,
             url,
             headers=self._auth_headers,
@@ -233,6 +297,25 @@ class OntapClient:
             return json.loads(response.data.decode())
         return {}
 
+    def _send(self, method: str, url: str, **kwargs: Any) -> urllib3.HTTPResponse:
+        """Send one HTTP request, turning a certificate failure into :class:`OntapTlsError`."""
+        try:
+            return self._http.request(method, url, **kwargs)
+        except urllib3.exceptions.MaxRetryError as exc:
+            if isinstance(exc.reason, urllib3.exceptions.SSLError):
+                raise self._tls_error() from exc
+            raise
+        except urllib3.exceptions.SSLError as exc:
+            raise self._tls_error() from exc
+
+    def _tls_error(self) -> OntapTlsError:
+        """Build the error for a failed certificate verification, naming the two ways out."""
+        return OntapTlsError(
+            f"TLS verification of the ONTAP management endpoint {self.management_endpoint} failed. "
+            f"Set {ENV_CA_BUNDLE} to the Amazon FSx CA bundle for the Region, or set {ENV_TLS_VERIFY}=false "
+            "to accept an unauthenticated endpoint."
+        )
+
     def _poll_job(self, response: urllib3.HTTPResponse, poll_interval: int = 2) -> dict[str, Any]:
         """Poll an async job until completion.
 
@@ -253,7 +336,7 @@ class OntapClient:
 
         for _ in range(60):  # Max 2 minutes
             time.sleep(poll_interval)
-            job_response = self._http.request(
+            job_response = self._send(
                 "GET",
                 f"https://{self.management_endpoint}{job_link}",
                 headers=self._auth_headers,
