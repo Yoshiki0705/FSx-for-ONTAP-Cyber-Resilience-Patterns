@@ -126,7 +126,7 @@ The export policy in the steps below stops NFS only. SMB and S3 Access Points ar
 | 経路 / Path | 閉じる手段 / How to close | 閉じたことの確認 / Check | 根拠 / Basis |
 |---|---|---|---|
 | NFS | 下の `quarantine_policy` をボリュームに割り当てる | `volume show -vserver <svm> -volume <vol> -fields policy`。クライアントの既存のキャッシュは `vserver export-policy cache flush -vserver <svm>` で捨てる | 下の手順 |
-| SMB | AD でアカウントを無効化し、`vserver cifs session close -vserver <svm>` で既存のセッションを閉じる | `vserver cifs session show -vserver <svm>` で対象のセッションがないこと | CIFS サーバーが export policy でアクセスを制御するかは、advanced 権限の `-is-exportpolicy-enabled` で決まり、既定は false（documented、[vserver cifs options modify](https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-options-modify.html)）。既定のままなら、NFS の export policy は SMB のアクセスを止めない。NTFS ボリュームで name-mapping の deny が効かない点は [E-002] |
+| SMB | AD でアカウントを無効化し、`vserver cifs session close -vserver <svm>` で既存のセッションを閉じる | `vserver cifs session show -vserver <svm>` で対象のセッションがないこと | CIFS サーバーが export policy でアクセスを制御するかは、advanced 権限の `-is-exportpolicy-enabled` で決まり、既定は false（documented、[vserver cifs options modify](https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-options-modify.html)）。既定のままなら、NFS の export policy は SMB のアクセスを止めない [E-066]。NTFS ボリュームで name-mapping の deny が効かない点は [E-002] |
 | S3 Access Points | アクセスポイントのポリシーを絞り、該当する IAM 主体に Deny を付けるか SCP で止める | ポリシーの変更後に、対象の主体のアクセスが拒否されること | [持ち出し対応の runbook](data-exfiltration-response.md) の Phase 4 |
 | 管理面 | `fsxadmin` のパスワードの変更、IAM ロールのセッションの失効 | [持ち出し対応の runbook](data-exfiltration-response.md) の Phase 4 の管理面 | 同左 |
 
@@ -290,8 +290,8 @@ After any of Options A to D, continue to the common steps: rotate credentials an
 
 ### Option A: ARP Snapshot からの復旧
 
-> **ロックを使うボリュームの場合 / If the volume uses snapshot locking**: `volume snapshot restore` は、より新しい期限内の Snapshot（Phase 2 の証拠用 Snapshot を含む）が残る間、失敗する。Option B の末尾にある FlexClone の手順を使う。詳しくは [Tamperproof Snapshot の復元の経路](../ontap-native/tamperproof-snapshot.md#復元の経路-ロック付きの-snapshot-から戻す--restoring-from-locked-snapshots)。ロックのない Snapshot でも、より新しいロック付き Snapshot が残るなら、同じ理由で失敗する見込みである（推論。測っていない）。
-> `volume snapshot restore` fails while newer unexpired snapshots exist (including the evidence snapshot of Phase 2). Use the FlexClone steps at the end of Option B. Details: [restore path for locked snapshots](../ontap-native/tamperproof-snapshot.md). For an unlocked snapshot it is expected to fail for the same reason when newer locked snapshots remain (inference; not measured).
+> **ロックを使うボリュームの場合 / If the volume uses snapshot locking**: `volume snapshot restore` は、より新しい期限内の Snapshot（Phase 2 の証拠用 Snapshot を含む）が残る間、失敗する [E-065]。Option B の末尾にある FlexClone の手順を使う。詳しくは [Tamperproof Snapshot の復元の経路](../ontap-native/tamperproof-snapshot.md#復元の経路-ロック付きの-snapshot-から戻す--restoring-from-locked-snapshots)。ロックのない Snapshot でも、より新しいロック付き Snapshot が残るなら、同じ理由で失敗する見込みである（推論。測っていない）。
+> `volume snapshot restore` fails while newer unexpired snapshots exist (including the evidence snapshot of Phase 2) [E-065]. Use the FlexClone steps at the end of Option B. Details: [restore path for locked snapshots](../ontap-native/tamperproof-snapshot.md). For an unlocked snapshot it is expected to fail for the same reason when newer locked snapshots remain (inference; not measured).
 
 > **戻すと失うもの / What a restore costs**: `volume snapshot restore` は、現在のボリュームを Snapshot の内容で置き換える。その後に書かれたデータは失われる。受け入れるデータ損失の判断は、上の「復旧点の選択」の手順 5 で記録する。SnapMirror の関係があるボリュームでは、復元の後に関係の状態を確認する。
 > `volume snapshot restore` replaces the current volume with the snapshot contents; data written afterwards is lost. Record the decision to accept that loss in step 5 of "Choosing the recovery point". For a volume in a SnapMirror relationship, check the relationship state after the restore.
@@ -308,8 +308,8 @@ volume snapshot restore -vserver svm-prod-dev -volume vol_prod_dev \
 
 ### Option B: 通常 Snapshot からの復旧
 
-> **ロックを使うボリュームの場合**: 下の `volume snapshot restore` は、より新しい期限内の Snapshot が残る間、失敗する。この節の末尾の FlexClone の手順を基本の経路にする。
-> If the volume uses snapshot locking, the `volume snapshot restore` below fails while newer unexpired snapshots exist. Use the FlexClone steps at the end of this section as the primary path.
+> **ロックを使うボリュームの場合**: 下の `volume snapshot restore` は、より新しい期限内の Snapshot が残る間、失敗する [E-065]。この節の末尾の FlexClone の手順を基本の経路にする。
+> If the volume uses snapshot locking, the `volume snapshot restore` below fails while newer unexpired snapshots exist [E-065]. Use the FlexClone steps at the end of this section as the primary path.
 
 ```bash
 # List available snapshots (find last known clean)
@@ -320,8 +320,8 @@ volume snapshot restore -vserver svm-prod-dev -volume vol_prod_dev \
   -snapshot hourly.2026-06-25_0800
 ```
 
-管理面の侵害を疑うときは、ロック付きの Snapshot（`snaplock-expiry-time` が設定されたもの）だけから選ぶ。CLI の `volume snapshot restore` でロック付きの Snapshot を戻せるのは、それが最新の場合だけで、それより新しい期限内の Snapshot が 1 つでもあると失敗する（documented、[snapshot-lock-concept.html](https://docs.netapp.com/us-en/ontap/snaplock/snapshot-lock-concept.html)、[Tamperproof Snapshot](../ontap-native/tamperproof-snapshot.md)）。Phase 2 で証拠用のロック付き Snapshot を作っているので、攻撃前のロック付き Snapshot はこの条件に当たる。そのため、攻撃前のロック付き Snapshot からは SnapRestore ではなく FlexClone で戻す。ロック付きの Snapshot から volume clone を作れることは同じページにある（documented）。後の Snapshot は消さずに残る。
-When a management-plane compromise is suspected, choose only from locked snapshots (those with `snaplock-expiry-time` set). With the CLI, `volume snapshot restore` restores a locked snapshot only if it is the most recent one, and fails if any unexpired later snapshot exists (documented, [snapshot-lock-concept.html](https://docs.netapp.com/us-en/ontap/snaplock/snapshot-lock-concept.html), [Tamperproof Snapshot](../ontap-native/tamperproof-snapshot.md)). Phase 2 creates a locked evidence snapshot, so any pre-attack locked snapshot falls under this rule. Recover from a pre-attack locked snapshot with a FlexClone instead of SnapRestore; the same page documents that volume clones can be created from a locked snapshot (documented). Later snapshots stay in place.
+管理面の侵害を疑うときは、ロック付きの Snapshot（`snaplock-expiry-time` が設定されたもの）だけから選ぶ。CLI の `volume snapshot restore` でロック付きの Snapshot を戻せるのは、それが最新の場合だけで、それより新しい期限内の Snapshot が 1 つでもあると失敗する（documented、[snapshot-lock-concept.html](https://docs.netapp.com/us-en/ontap/snaplock/snapshot-lock-concept.html)、[Tamperproof Snapshot](../ontap-native/tamperproof-snapshot.md)）[E-065]。Phase 2 で証拠用のロック付き Snapshot を作っているので、攻撃前のロック付き Snapshot はこの条件に当たる。そのため、攻撃前のロック付き Snapshot からは SnapRestore ではなく FlexClone で戻す。ロック付きの Snapshot から volume clone を作れることは同じページにある（documented）。後の Snapshot は消さずに残る。
+When a management-plane compromise is suspected, choose only from locked snapshots (those with `snaplock-expiry-time` set). With the CLI, `volume snapshot restore` restores a locked snapshot only if it is the most recent one, and fails if any unexpired later snapshot exists (documented, [snapshot-lock-concept.html](https://docs.netapp.com/us-en/ontap/snaplock/snapshot-lock-concept.html), [Tamperproof Snapshot](../ontap-native/tamperproof-snapshot.md)) [E-065]. Phase 2 creates a locked evidence snapshot, so any pre-attack locked snapshot falls under this rule. Recover from a pre-attack locked snapshot with a FlexClone instead of SnapRestore; the same page documents that volume clones can be created from a locked snapshot (documented). Later snapshots stay in place.
 
 ```bash
 # List locked snapshots and pick the last known clean one created before the attack

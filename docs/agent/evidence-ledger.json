@@ -1974,6 +1974,61 @@
         "docs/en/cyber-resilience-framework-mapping.md"
       ],
       "note": "Reverify when a supported-resource-types page for AWS Assurance is published or when the run is repeated in a later month. Until then do not write that Assurance does not support FSx for ONTAP."
+    },
+    {
+      "id": "E-065",
+      "claim": "With the ONTAP CLI, a locked snapshot can be restored with `volume snapshot restore` only if it is the most recent snapshot. If any unexpired snapshot is later than the one being restored, the restore operation fails.",
+      "subject": "ONTAP snapshot locking (tamperproof snapshots) and `volume snapshot restore`, ONTAP 9.12.1 and later",
+      "tier": "documented",
+      "premise": true,
+      "sources": [
+        {
+          "url": "https://docs.netapp.com/us-en/ontap/snaplock/snapshot-lock-concept.html",
+          "retrieved": "2026-12-08",
+          "read": "full",
+          "note": "Last bullet of 'Tamperproof snapshot requirements and considerations': with the ONTAP CLI, a locked snapshot is restored with volume snapshot restore 'only if the locked snapshot is the most recent', and the restore fails when unexpired snapshots later than the one being restored exist. The bullet is scoped to the ONTAP CLI. The page does not say whether the same limit applies in System Manager or the REST API, does not define 'unexpired' for a snapshot that has no lock, and says nothing about FSx for ONTAP."
+        }
+      ],
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Public vendor documentation states the restore condition for the ONTAP CLI. Whether FSx for ONTAP enforces it the same way was not observed here."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "appears_in": [
+        "docs/ontap-native/tamperproof-snapshot.md",
+        "docs/runbooks/ransomware-recovery.md",
+        "docs/ja/recovery-objectives-guide.md",
+        "docs/en/recovery-objectives-guide.md"
+      ],
+      "note": "Documented for ONTAP in general; a restore of a locked snapshot with newer unexpired snapshots present was not run on FSx for ONTAP in this repository. The documents that cite this entry also state a separate inference, that restoring an unlocked snapshot fails when newer locked snapshots remain; the page does not say that, and this entry does not cover it. Reverify when the page changes its wording on the restore condition, when an ONTAP release note changes `volume snapshot restore` for locked snapshots, or when such a restore is run on a test volume here."
+    },
+    {
+      "id": "E-066",
+      "claim": "The CIFS server option `-is-exportpolicy-enabled` (`vserver cifs options modify`, privilege: advanced) specifies whether the CIFS server uses export policies to control client access, and its default value is false. The page does not spell out what follows for a change made to an NFS export policy; the reading used in this repository is that, with the default, such a change alone does not stop SMB clients.",
+      "subject": "ONTAP CIFS server option -is-exportpolicy-enabled and SMB client access",
+      "tier": "documented",
+      "premise": true,
+      "sources": [
+        {
+          "url": "https://docs.netapp.com/us-en/ontap-cli/vserver-cifs-options-modify.html",
+          "retrieved": "2026-12-08",
+          "read": "full",
+          "note": "Parameter entry '-is-exportpolicy-enabled {true|false} - Is Export Policies for CIFS Enabled (privilege: advanced)': 'specifies whether the CIFS server uses export policies to control client access. The default value for this parameter is false.' The page is the ONTAP CLI reference. It does not describe an NFS export-policy change or its effect on SMB clients, and it says nothing about FSx for ONTAP."
+        }
+      ],
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Public ONTAP CLI reference states the option and its default. The value on a given SVM was not read here."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "appears_in": [
+        "docs/runbooks/ransomware-recovery.md"
+      ],
+      "note": "The documented part is the option and its default. The consequence for SMB clients is a reading of that default, not a sentence on the page, and it holds only while the option is false on the SVM in question. Reverify when the page changes the default or the description of the option, when the option is read on the verification file system (advanced privilege), or when the runbook's SMB containment steps are run against SMB clients."
     }
   ]
 }
