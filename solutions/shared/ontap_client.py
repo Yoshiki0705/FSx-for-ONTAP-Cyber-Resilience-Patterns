@@ -21,6 +21,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import quote
 
 import boto3
 import urllib3
@@ -83,6 +84,36 @@ def classify_arp_state(state: Any) -> str:
     if token in ARP_TRANSITIONAL:
         return "transitional"
     return "unknown"
+
+
+#: One rule that denies every client. ONTAP also denies a client that no rule matches, so the rule
+#: makes the intent visible in the policy and in any later review of it.
+DENY_ALL_RULE: dict[str, Any] = {
+    "clients": [{"match": "0.0.0.0/0"}],
+    "ro_rule": ["never"],
+    "rw_rule": ["never"],
+    "superuser": ["none"],
+    "protocols": ["any"],
+}
+
+
+def _is_deny_rule(rule: dict[str, Any]) -> bool:
+    """Say whether an export rule, as ONTAP reports it, denies access to everyone.
+
+    A rule whose access fields are missing from the response is not a deny: the caller has no
+    evidence that it denies.
+
+    Args:
+        rule: One record of ``/protocols/nfs/export-policies/{id}/rules``.
+
+    Returns:
+        True only if read and write are ``never`` and superuser is ``none`` or ``never``.
+    """
+    return (
+        rule.get("ro_rule") == ["never"]
+        and rule.get("rw_rule") == ["never"]
+        and rule.get("superuser") in (["none"], ["never"])
+    )
 
 
 @dataclass
@@ -470,87 +501,107 @@ class OntapClient:
 
     # ------------------------------------------------------------------
     # Export Policy operations (for quarantine)
+    #
+    # Quarantine is scoped to one volume: the volume is pointed at a deny-all policy and, later,
+    # back at the policy it had. No operation here edits or deletes the rules of an existing
+    # policy, because a policy such as ``default`` is shared by every volume that uses it.
     # ------------------------------------------------------------------
 
     def get_export_policy(self, svm_uuid: str, policy_name: str = "default") -> dict[str, Any]:
-        """Get export policy details."""
-        result = self._request(
-            "GET",
-            f"/protocols/nfs/export-policies?svm.uuid={svm_uuid}&name={policy_name}",
-        )
+        """Get an export policy record (``id``, ``name``) by name, or ``{}`` when the SVM has none.
+
+        Args:
+            svm_uuid: SVM UUID.
+            policy_name: Export policy name.
+
+        Returns:
+            The first matching record, or an empty dict.
+        """
+        query = f"svm.uuid={quote(svm_uuid, safe='')}&name={quote(policy_name, safe='')}"
+        result = self._request("GET", f"/protocols/nfs/export-policies?{query}")
         records = result.get("records", [])
         return records[0] if records else {}
 
-    def restrict_export_policy(self, policy_id: int) -> dict[str, Any]:
-        """Restrict all export policy rules to deny access (quarantine).
+    def get_volume_export_policy(self, volume_uuid: str) -> dict[str, Any]:
+        """Read the export policy a volume uses (``nas.export_policy.name``).
 
         Args:
-            policy_id: Export policy ID to restrict.
+            volume_uuid: ONTAP volume UUID.
 
         Returns:
-            Updated policy rules.
+            ``volume_name``, ``svm_uuid`` and ``export_policy``. ``export_policy`` is an empty string
+            when ONTAP reports no export policy for the volume (for example a LUN-only volume).
         """
-        # Get current rules
-        rules = self._request("GET", f"/protocols/nfs/export-policies/{policy_id}/rules")
+        record = self._request("GET", f"/storage/volumes/{volume_uuid}?fields=name,svm,nas.export_policy")
+        nas = record.get("nas") or {}
+        return {
+            "volume_name": record.get("name", ""),
+            "svm_uuid": (record.get("svm") or {}).get("uuid", ""),
+            "export_policy": (nas.get("export_policy") or {}).get("name", ""),
+        }
 
-        # Delete all existing rules
-        for rule in rules.get("records", []):
-            rule_index = rule.get("index")
-            if rule_index:
-                self._request(
-                    "DELETE",
-                    f"/protocols/nfs/export-policies/{policy_id}/rules/{rule_index}",
-                )
-
-        # Create a deny-all rule
-        return self._request(
-            "POST",
-            f"/protocols/nfs/export-policies/{policy_id}/rules",
-            body={
-                "clients": [{"match": "0.0.0.0/0"}],
-                "ro_rule": ["never"],
-                "rw_rule": ["never"],
-                "superuser": ["none"],
-                "protocols": ["any"],
-            },
-        )
-
-    def restore_export_policy(
-        self,
-        policy_id: int,
-        client_match: str = "0.0.0.0/0",
-    ) -> dict[str, Any]:
-        """Restore export policy to allow access (un-quarantine).
+    def set_volume_export_policy(self, volume_uuid: str, policy_name: str) -> dict[str, Any]:
+        """Point a volume at an export policy of its SVM.
 
         Args:
-            policy_id: Export policy ID to restore.
-            client_match: Client match pattern for the allow rule.
+            volume_uuid: ONTAP volume UUID.
+            policy_name: Name of an existing export policy in the volume's SVM.
 
         Returns:
-            Updated policy rules.
+            The PATCH response.
         """
-        # Remove quarantine rule
-        rules = self._request("GET", f"/protocols/nfs/export-policies/{policy_id}/rules")
-        for rule in rules.get("records", []):
-            rule_index = rule.get("index")
-            if rule_index:
-                self._request(
-                    "DELETE",
-                    f"/protocols/nfs/export-policies/{policy_id}/rules/{rule_index}",
-                )
-
-        # Create permissive rule (restore access)
         return self._request(
-            "POST",
-            f"/protocols/nfs/export-policies/{policy_id}/rules",
-            body={
-                "clients": [{"match": client_match}],
-                "ro_rule": ["sys"],
-                "rw_rule": ["sys"],
-                "superuser": ["sys"],
-                "protocols": ["any"],
-            },
+            "PATCH",
+            f"/storage/volumes/{volume_uuid}",
+            body={"nas": {"export_policy": {"name": policy_name}}},
         )
+
+    def ensure_deny_all_export_policy(self, svm_uuid: str, policy_name: str) -> dict[str, Any]:
+        """Create the deny-all export policy, or confirm that an existing one only denies.
+
+        An existing policy of that name is reused only if every rule in it denies access. A policy
+        that someone has since given an allow rule is refused rather than trusted: pointing a
+        quarantined volume at it would leave the volume open.
+
+        Args:
+            svm_uuid: SVM UUID.
+            policy_name: Name of the quarantine policy.
+
+        Returns:
+            The policy record (``id``, ``name``).
+
+        Raises:
+            ValueError: If the policy exists and a rule in it allows access, or its rules cannot be
+                told to deny.
+            OntapApiError: If ONTAP rejects a request, or the new policy cannot be read back.
+        """
+        policy = self.get_export_policy(svm_uuid, policy_name)
+        if not policy:
+            self._request(
+                "POST",
+                "/protocols/nfs/export-policies",
+                body={"name": policy_name, "svm": {"uuid": svm_uuid}, "rules": [dict(DENY_ALL_RULE)]},
+            )
+            policy = self.get_export_policy(svm_uuid, policy_name)
+            if not policy:
+                raise OntapApiError(
+                    status_code=404,
+                    message=f"Export policy '{policy_name}' was created but is not visible in SVM {svm_uuid}",
+                    target="/protocols/nfs/export-policies",
+                )
+            return policy
+
+        rules_path = f"/protocols/nfs/export-policies/{policy['id']}/rules"
+        rules = self._request("GET", f"{rules_path}?fields=*").get("records", [])
+        allowing = [rule.get("index") for rule in rules if not _is_deny_rule(rule)]
+        if allowing:
+            raise ValueError(
+                f"Export policy '{policy_name}' allows access (or its rules cannot be read) at rule index "
+                f"{allowing}; it will not be used for quarantine."
+            )
+        if not rules:
+            self._request("POST", rules_path, body=dict(DENY_ALL_RULE))
+        return policy
 
     # ------------------------------------------------------------------
     # SVM operations

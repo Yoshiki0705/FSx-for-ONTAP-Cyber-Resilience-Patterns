@@ -6,7 +6,7 @@
 
 🌐 **Language**: [English](../../README.md) | 日本語
 
-> NAS 上のファイルがランサムウェアで暗号化され始めたら？ コンパニオンの Observability リポジトリ（関連リポジトリ。一覧は下の「関連プロジェクト・記事」）の Lambda は、ARP の検知から 2 分未満でストレージ層でアクセスを遮断した（実測、ONTAP 9.17.1P7D1。実行回数はコンパニオンリポジトリの記録にあり、ここには書いていない）。本リポジトリは Step Functions による承認つきの隔離を加える。承認つきの隔離のワークフローは実機で通しを済ませておらず、所要時間も測っていない。コードを読むと、先に直す点がある（下の制約の表）。ARP が検知するまでの時間は、負荷とモデルの世代によって変わる。CloudFormation のテンプレートで、ネットワーク、Event-Driven、Storage の各スタックをデプロイできる。
+> NAS 上のファイルがランサムウェアで暗号化され始めたら？ コンパニオンの Observability リポジトリ（関連リポジトリ。一覧は下の「関連プロジェクト・記事」）の Lambda は、ARP の検知から 2 分未満でストレージ層でアクセスを遮断した（実測、ONTAP 9.17.1P7D1。実行回数はコンパニオンリポジトリの記録にあり、ここには書いていない）。本リポジトリは Step Functions による承認つきの隔離を加える。承認つきの隔離のワークフローは実機で通しを済ませておらず、所要時間も測っていない。挙動は、FSx、Secrets Manager、ONTAP REST の模擬に対する単体テストで確かめた。それで分からない点は下の制約の表にある。ARP が検知するまでの時間は、負荷とモデルの世代によって変わる。CloudFormation のテンプレートで、ネットワーク、Event-Driven、Storage の各スタックをデプロイできる。
 
 Amazon FSx for NetApp ONTAP 向けの多層サイバーレジリエンスパターン — ストレージネイティブセキュリティ、AI 脅威防御、イベント駆動型自動応答を組み合わせたリファレンスアーキテクチャです。
 
@@ -117,8 +117,8 @@ flowchart TB
 | 制約 | 影響 | 緩和策 |
 |-----|------|--------|
 | SMB 遮断は SVM 全体に影響 | 対象ボリュームだけでなく全共有が影響 | 高リスクワークロードを専用 SVM に分離 |
-| NFS の隔離は SVM の `default` export policy に作用する | `restrict_export_policy` は SVM の `default` policy のルールをすべて削除して拒否ルール 1 本を足し、元のルールを保存しない。その policy を使うすべてのボリュームが影響を受ける。復旧は全ルールを削除して、`0.0.0.0/0` に `ro`、`rw`、`superuser` をすべて `sys` で許可する 1 本を作るので、元より広く開くことがある（`solutions/shared/ontap_client.py` と `quarantine_action.py` を読んだ結果。実機では実行していない） | テストやインシデントの前に policy のルールを記録し、復旧のあとに手で作り直す。[復旧のランブック](../runbooks/ransomware-recovery.md)も、復旧（承認）は元のルールには戻らないと書く |
-| 隔離の Lambda に ONTAP の管理エンドポイントを渡す場所がない | Lambda は環境変数 `FSX_MANAGEMENT_ENDPOINT` か、イベントの `managementEndpoint` を読む。`templates/event-driven.yaml` はどちらも設定しないので、ワークフローの最初の状態が失敗して通知に進む見込み（コードを読んだ結果。実機では実行していない） | ワークフローは未検証として扱う。本番の前にコードの修正が要る |
+| NFS の隔離は 1 つのボリュームを拒否専用の export policy へ移す | `restrict_export_policy` は、ボリュームを export policy `fsxn-quarantine-deny-all`（SVM になければ作る）に付け替え、ボリュームが使っていた policy の名前を返す。ワークフローはその名前を実行の状態に持つ。既存の policy のルールは変更しないので、同じ SVM の他のボリュームのアクセスは変わらない。`restore_export_policy` は、記録した policy へ付け替える。名前が渡されない、その policy がもうない、ボリュームが第三の policy を使っている、のいずれかなら、何も変更せずに通知する。対象は NFS だけで、SMB と S3 Access Points は閉じない（コードを読み、FSx API、Secrets Manager、ONTAP REST の模擬に対する単体テストで確かめた。実機では実行していない） | テストの前に、ボリュームが使う policy を読んでおく（`volume show -fields policy`）。承認には `approvedBy` と `reason` が要る。SMB と S3 Access Points は別に閉じる（[復旧のランブック](../runbooks/ransomware-recovery.md)） |
+| 隔離の Lambda は管理エンドポイントを FSx API から探す | Lambda は、FSx のボリュームと SVM の ID を ONTAP の UUID に変え、ファイルシステムの管理エンドポイントを `fsx:DescribeVolumes`、`fsx:DescribeStorageVirtualMachines`、`fsx:DescribeFileSystems` で読む。Lambda は VPC の中にある。`templates/network.yaml` は `EnableNatGateway` が `true` のときだけ NAT ゲートウェイを作り、FSx のインターフェイスエンドポイントは作らない。どちらもないと、この呼び出しは接続タイムアウトで失敗し、ワークフローは通知に進む（テンプレートを読んだ結果。実機では実行していない） | Lambda のサブネットから FSx API への経路（NAT ゲートウェイか、FSx のインターフェイス VPC エンドポイント）を用意する。`FsxManagementEndpoint` は管理エンドポイントを固定するが、UUID の解決は残る |
 | NTFS スタイルのボリュームでは、SMB の name-mapping による遮断が適用されない | AD アカウントの無効化か NACL が必要 | [運用上の注意事項](operational-considerations.md) 参照 |
 | Domain Admins は遮断を回避できる | `FileSystemAdministratorsGroup` のメンバーは遮断の影響を受けない | 非管理者ユーザーでテスト |
 | クライアントと FSx for ONTAP が同じサブネットにあると、NACL による遮断が適用されない | export-policy の拒否だけが有効 | クライアントと FSx for ONTAP の ENI を別サブネットに配置 |

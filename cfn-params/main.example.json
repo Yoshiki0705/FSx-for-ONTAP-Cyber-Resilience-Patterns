@@ -40,6 +40,14 @@
     "ParameterValue": "REPLACE_WITH_MANIFEST_quarantine-action"
   },
   {
+    "ParameterKey": "FsxAdminSecretArn",
+    "ParameterValue": "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:REPLACE_WITH_FSXADMIN_SECRET_NAME-AbCdEf"
+  },
+  {
+    "ParameterKey": "FsxManagementEndpoint",
+    "ParameterValue": ""
+  },
+  {
     "ParameterKey": "NotificationEmail",
     "ParameterValue": "security-alerts@example.com"
   },

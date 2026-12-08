@@ -60,10 +60,12 @@ git worktree add --detach ../fsxn-cyber-new origin/main
 `fsxn-cyber-new` で実行します。何も変更しません。
 
 ```
-aws cloudformation create-change-set --stack-name fsxn-cyber-resilience-events-dev --change-set-name main-check --template-body file://templates/event-driven.yaml --capabilities CAPABILITY_NAMED_IAM --parameters ParameterKey=ProjectName,UsePreviousValue=true ParameterKey=Environment,UsePreviousValue=true ParameterKey=NotificationEmail,UsePreviousValue=true ParameterKey=LambdaArtifactBucket,UsePreviousValue=true ParameterKey=LambdaArtifactPrefix,UsePreviousValue=true ParameterKey=EventTransformerS3Key,UsePreviousValue=true ParameterKey=QuarantineActionS3Key,UsePreviousValue=true ParameterKey=LogGroupKmsKeyArn,UsePreviousValue=true ParameterKey=LambdaEnvKmsKeyArn,UsePreviousValue=true
+aws cloudformation create-change-set --stack-name fsxn-cyber-resilience-events-dev --change-set-name main-check --template-body file://templates/event-driven.yaml --capabilities CAPABILITY_NAMED_IAM --parameters ParameterKey=ProjectName,UsePreviousValue=true ParameterKey=Environment,UsePreviousValue=true ParameterKey=NotificationEmail,UsePreviousValue=true ParameterKey=LambdaArtifactBucket,UsePreviousValue=true ParameterKey=LambdaArtifactPrefix,UsePreviousValue=true ParameterKey=EventTransformerS3Key,UsePreviousValue=true ParameterKey=QuarantineActionS3Key,UsePreviousValue=true ParameterKey=LogGroupKmsKeyArn,UsePreviousValue=true ParameterKey=LambdaEnvKmsKeyArn,UsePreviousValue=true ParameterKey=FsxAdminSecretArn,ParameterValue=<fsxadmin secret ARN>
 aws cloudformation wait change-set-create-complete --stack-name fsxn-cyber-resilience-events-dev --change-set-name main-check
 aws cloudformation describe-change-set --stack-name fsxn-cyber-resilience-events-dev --change-set-name main-check --query 'Changes[].ResourceChange.[LogicalResourceId,Action,Replacement]' --output table
 ```
+
+`FsxAdminSecretArn` は、Event-Driven スタックの必須パラメーターである。このパラメーターができる前に作ったスタックには前の値がないので、コマンドのとおり、守るファイルシステムの既存の fsxadmin のシークレットの ARN を渡す。次の更新からは `UsePreviousValue=true` を使う。
 
 | `SecurityAlertTopic` の行 | 判断 |
 |---------------------------|------|

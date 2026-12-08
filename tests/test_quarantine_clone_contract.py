@@ -3,6 +3,9 @@
 ``CreateForensicSnapshot`` calls the FSx API (``aws-sdk:fsx:createSnapshot``), which returns an
 FSx snapshot ID (``fsvolsnap-...``), not an ONTAP snapshot UUID. The ``CreateFlexClone`` task must
 send the Lambda a key it reads, and the REST body must carry a parent snapshot the ONTAP API accepts.
+
+The Lambda runs against the fakes of ``tests/quarantine_helpers.py``, so the identifiers are the FSx IDs
+the state machine really sends and the REST body is checked as ONTAP would check it.
 """
 
 from __future__ import annotations
@@ -11,10 +14,11 @@ import json
 import re
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock, patch
 
 import pytest
 import yaml
+
+from tests.quarantine_helpers import MGMT, SVM_FSX, SVM_UUID, VOL_FSX, VOL_UUID
 
 TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "event-driven.yaml"
 
@@ -66,48 +70,51 @@ def _resolve_parameters(state: dict[str, Any], data: dict[str, Any]) -> dict[str
     return event
 
 
-@patch("quarantine_action._get_client")
-def test_clone_task_output_selects_parent_snapshot(mock_get_client: MagicMock, clone_state: dict[str, Any]) -> None:
+def _clone_request(env: Any) -> Any:
+    """Return the REST request that created the clone."""
+    return next(r for r in env.ontap.requests if r.method == "POST" and r.path == "/storage/volumes")
+
+
+def test_clone_task_output_selects_parent_snapshot(quarantine_env: Any, clone_state: dict[str, Any]) -> None:
     """The Lambda must receive the snapshot created by the first state as the clone's parent."""
-    mock_client = MagicMock()
-    mock_client.create_clone.return_value = {"uuid": "clone-uuid"}
-    mock_get_client.return_value = mock_client
-    data = {"detail": {"volumeId": "vol-1", "svmId": "svm-1"}, "snapshot": FSX_CREATE_SNAPSHOT_OUTPUT}
+    name = FSX_CREATE_SNAPSHOT_OUTPUT["Snapshot"]["Name"]
+    quarantine_env.ontap.add_snapshot(VOL_UUID, name)
+    data = {"detail": {"volumeId": VOL_FSX, "svmId": SVM_FSX}, "snapshot": FSX_CREATE_SNAPSHOT_OUTPUT}
 
-    from quarantine_action import handler
+    result = quarantine_env.invoke(_resolve_parameters(clone_state, data))
 
-    handler(_resolve_parameters(clone_state, data), None)
+    assert result["status"] == "clone_created"
+    body = _clone_request(quarantine_env).body
+    assert body["clone"]["parent_snapshot"] == {"name": "forensic-2026-06-25T10:30:00Z"}
+    assert body["clone"]["parent_volume"] == {"uuid": VOL_UUID}
+    assert body["svm"] == {"uuid": SVM_UUID}
+    assert {r.host for r in quarantine_env.ontap.requests} == {MGMT}
 
-    kwargs = mock_client.create_clone.call_args.kwargs
-    assert kwargs.get("snapshot_name") == "forensic-2026-06-25T10:30:00Z"
 
-
-@patch("quarantine_action._get_client")
-def test_clone_task_does_not_send_fsx_snapshot_id_as_uuid(
-    mock_get_client: MagicMock, clone_state: dict[str, Any]
-) -> None:
+def test_clone_task_does_not_send_fsx_snapshot_id_as_uuid(quarantine_env: Any, clone_state: dict[str, Any]) -> None:
     """An FSx snapshot ID (``fsvolsnap-...``) must never reach ONTAP as a parent snapshot UUID."""
-    mock_client = MagicMock()
-    mock_client.create_clone.return_value = {}
-    mock_get_client.return_value = mock_client
-    data = {"detail": {"volumeId": "vol-1", "svmId": "svm-1"}, "snapshot": FSX_CREATE_SNAPSHOT_OUTPUT}
+    quarantine_env.ontap.add_snapshot(VOL_UUID, FSX_CREATE_SNAPSHOT_OUTPUT["Snapshot"]["Name"])
+    data = {"detail": {"volumeId": VOL_FSX, "svmId": SVM_FSX}, "snapshot": FSX_CREATE_SNAPSHOT_OUTPUT}
 
-    from quarantine_action import handler
+    quarantine_env.invoke(_resolve_parameters(clone_state, data))
 
-    handler(_resolve_parameters(clone_state, data), None)
-
-    kwargs = mock_client.create_clone.call_args.kwargs
-    assert not str(kwargs.get("snapshot_uuid") or "").startswith("fsvolsnap-")
+    parent = _clone_request(quarantine_env).body["clone"]["parent_snapshot"]
+    assert not str(parent.get("uuid") or "").startswith("fsvolsnap-")
+    assert "fsvolsnap-" not in json.dumps(quarantine_env.ontap.requests[-1].body)
 
 
-def test_lambda_passes_uuid_through_when_no_name() -> None:
+def test_lambda_passes_uuid_through_when_no_name(quarantine_env: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     """A caller that sends only a snapshot UUID keeps working."""
-    with patch("quarantine_action._get_client") as mock_get_client:
-        mock_client = MagicMock()
-        mock_client.create_clone.return_value = {}
-        mock_get_client.return_value = mock_client
-        from quarantine_action import handler
+    monkeypatch.setenv("FSX_MANAGEMENT_ENDPOINT", MGMT)
+    snapshot_uuid = "9d0c7a1e-0b6f-4f0e-8a55-2f3a4b5c6d7e"
 
-        handler({"action": "create_forensic_clone", "volumeId": "v", "snapshotUuid": "u"}, None)
-        assert mock_client.create_clone.call_args.kwargs["snapshot_uuid"] == "u"
-        assert mock_client.create_clone.call_args.kwargs["snapshot_name"] is None
+    quarantine_env.invoke(
+        {
+            "action": "create_forensic_clone",
+            "volumeUuid": VOL_UUID,
+            "svmUuid": SVM_UUID,
+            "snapshotUuid": snapshot_uuid,
+        }
+    )
+
+    assert _clone_request(quarantine_env).body["clone"]["parent_snapshot"] == {"uuid": snapshot_uuid}

@@ -99,6 +99,8 @@ Event-Driven スタックで、パラメーターとして渡して決める項�
 | `Environment` | `dev`（許容値は `dev`、`staging`、`production`） | デプロイ先で決める。キューと IAM ロールの名前に入るので、同じ `ProjectName` で同じ値を 2 回使わない | `deploy.sh` の第 1 引数、`Makefile` の `ENVIRONMENT` | `production` でも `DeletionPolicy: Delete` のリソースがあることを承知している |
 | `LambdaArtifactBucket` | 既定値なし（必須） | Step 2 で作ったバケット | `deploy.sh` は環境変数 `LAMBDA_ARTIFACT_BUCKET` から渡す。`make deploy-existing` は渡さない | バケットの暗号化、バージョニング、読み取り権限 |
 | `EventTransformerS3Key`、`QuarantineActionS3Key` | 既定値なし（必須） | `lambda-packages/manifest.json` の `event-transformer`、`quarantine-action` の値 | `deploy.sh` が自動で渡す。`make deploy-existing` は渡さない | 内容のハッシュがマニフェストと一致している |
+| `FsxAdminSecretArn` | 既定値なし（必須） | 守るファイルシステムの `fsxadmin` の認証情報を持つ、既存のシークレットの完全な ARN（末尾の 6 文字を含む）。どのファイルシステムにも同名の `fsxadmin` があるので、シークレットのタグ `FileSystemId` が守るファイルシステムを指すことを確かめてから設定する。ワイルドカードは受け付けない。このスタックはシークレットを作らない | `deploy.sh` は環境変数 `FSX_ADMIN_SECRET_ARN` から渡す。`make deploy-existing` は渡さない | 隔離の Lambda のロールが読めるシークレットはこの 1 つだけで、`GetSecretValue` が 1 回成功する |
+| `FsxManagementEndpoint` | 空 | 空のとき、隔離の Lambda は FSx API（`fsx:DescribeVolumes`、`fsx:DescribeStorageVirtualMachines`、`fsx:DescribeFileSystems`）で、ボリュームのファイルシステムの管理エンドポイントを読み、FSx のボリュームと SVM の ID を ONTAP の UUID に変える。この読み取りには、Lambda のサブネットから FSx API への経路（NAT ゲートウェイか、FSx のインターフェイス VPC エンドポイント）が要る。`templates/network.yaml` は、`EnableNatGateway` が `true` のときだけ NAT ゲートウェイを作り、FSx のインターフェイスエンドポイントは作らない。守るファイルシステムが 1 つで、管理エンドポイントを固定したいときに設定する（UUID を読む呼び出しは、設定しても残る） | `deploy.sh` は環境変数 `FSX_MANAGEMENT_ENDPOINT`（任意）から渡す | 隔離を起動するテストイベントで、制限が実際に適用される |
 | `NotificationEmail` | 空 | 当番が受ける宛先。1 人の個人のメールだけにしない。本番ではチャット連携や監視ツールの宛先も加える | パラメーターの上書き。`deploy.sh` は渡さない。`make deploy-existing` は渡す | SNS の購読確認のメールを承認した |
 | `FallbackNotificationEmail` | 空 | `NotificationEmail` とは別のメールシステムの宛先。主の通知が失敗したときと、承認待ちアラームの通知先になる | パラメーターの上書き | テスト送信が届く |
 | `ApprovalWaitingAlarmThresholdSeconds` | 3600（範囲 300〜82800） | 承認待ちが続いたときに当番へ知らせる秒数。承認の当番が通知を受けてから応答するまでに通常かかる最長の時間（自組織の当番の応答の記録から最大値を読む）より長くする。短いと、通常の待ちでもアラームが鳴る。上限はテンプレートの 82800 秒で、承認の期限（24 時間）より短くする | パラメーターの上書き | 承認キューに古いメッセージを置いてアラームを鳴らし、通知が宛先へ着くことを確かめた |
@@ -111,8 +113,8 @@ Event-Driven スタックで、パラメーターとして渡して決める項�
 | 項目 | 現状 | 変更するファイルと箇所 | 決め方 | 本番に入れる前の確認 |
 |---|---|---|---|---|
 | 自動隔離の有効・無効 | `RuleQuarantine` は `State: ENABLED` 固定 | `templates/event-driven.yaml` の `RuleQuarantine` の `State`。デプロイ後にルールを無効にしてもよい | 誤検知で業務のボリュームを止めることを受け入れられるか。受け入れられないときは `DISABLED` で通知だけにし、誤検知を数えてから `ENABLED` にする。「本番移行チェックリスト」の 16 | 解除手順と承認の当番がある |
-| 守るボリュームの範囲 | 隔離の Lambda のロールが `Resource: '*'` | `templates/event-driven.yaml` の隔離の Lambda のロール | 守るファイルシステムの ARN だけに絞る。守る対象を増やすたびに ARN を足す | ロールが対象のファイルシステムだけを操作できる |
-| ONTAP の管理エンドポイント | 渡すパラメーターがなく、Lambda の環境変数 `FSX_MANAGEMENT_ENDPOINT` も未設定 | `templates/event-driven.yaml` の隔離の Lambda の環境変数と、`solutions/event-driven-response/lambda/quarantine_action.py` の読み取り（イベントの `managementEndpoint` でも渡せる） | 守るファイルシステムの管理 DNS 名 | 隔離を起動するテストイベントで、制限が実際に適用される |
+| 守るボリュームの範囲 | 隔離の Lambda のロールは、FSx の読み取り 3 つ（`DescribeVolumes`、`DescribeStorageVirtualMachines`、`DescribeFileSystems`）だけを `Resource: '*'` で持つ。この 3 つの操作は、Service Authorization Reference のリソースの種類の欄が空で、`Resource` には `'*'` を書く。ステートマシンのロールの `fsx:CreateSnapshot` は `Resource: '*'` | `templates/event-driven.yaml` のステートマシンのロール | `fsx:CreateSnapshot` を、守るボリュームの ARN に絞る（この操作は volume と snapshot のリソースを指定できる）。守る対象を増やすたびに ARN を足す。ONTAP の変更は `fsxadmin` の認証情報で行うので、IAM では絞れない | ロールが対象のボリュームだけにスナップショットを作れる |
+| ONTAP の管理エンドポイントと FSx の ID の変換に使う経路 | 隔離の Lambda は VPC の中にあり、FSx API の呼び出しに、NAT ゲートウェイか FSx のインターフェイス VPC エンドポイントが要る。`templates/network.yaml` は FSx のインターフェイスエンドポイントを作らない | `templates/network.yaml` の VPC エンドポイント。または `EnableNatGateway` | FSx のインターフェイス VPC エンドポイントを足すか、NAT ゲートウェイを有効にする。経路がないと、隔離の最初の手順が接続タイムアウトで失敗し、通知に進む | 隔離を起動するテストイベントで、制限が実際に適用される |
 | ONTAP への TLS 検証 | `verify_ssl=False`（`solutions/shared/ontap_client.py`）で、証明書を検証しない | 同ファイルの `verify_ssl` の既定値と、CA 証明書を Lambda に持たせる変更 | 本番では検証を有効にする。ONTAP の管理エンドポイントの証明書を発行した CA の証明書を Lambda に持たせる。この変更が済むまでは、検証しない理由を記録し、Lambda から管理エンドポイントへの経路を Lambda のセキュリティグループだけに限る | 検証を有効にして、隔離を起動するテストイベントが成功する。経路が限定されている |
 | Lambda の予約同時実行数 | 隔離 10、変換 50、PreTraffic 用 2 | `templates/event-driven.yaml` の `ReservedConcurrentExecutions` | 同時に来るイベントの最大数と、アカウントの未予約枠から決める。隔離は、同時に隔離したいボリュームの数以上にする | アカウントの同時実行の上限に収まる |
 
@@ -140,6 +142,8 @@ Event-Driven スタックで、パラメーターとして渡して決める項�
 | `LambdaArtifactPrefix` | `lambda-packages` | S3 キープレフィックス | 通常変更不要 |
 | `EventTransformerS3Key` | — | manifest.json から自動取得 | `deploy.sh` が自動設定 |
 | `QuarantineActionS3Key` | — | manifest.json から自動取得 | `deploy.sh` が自動設定 |
+| `FsxAdminSecretArn` | — | 守るファイルシステムの `fsxadmin` のシークレットの完全な ARN。環境変数 `FSX_SECRET_ARN` と IAM の `Resource` に同じ値を使う | **必須。** 決め方は上の「決めるパラメーター」の表 |
+| `FsxManagementEndpoint` | `''` | ONTAP の管理エンドポイント。空なら FSx API から読む | 決め方は上の「決めるパラメーター」の表 |
 | `NotificationEmail` | `''` | アラートメール送信先 | 本番では設定推奨 |
 | `FallbackNotificationEmail` | `''` | 主の通知が失敗したときと、承認待ちアラームの通知先 | 本番では `NotificationEmail` と別の経路で設定推奨 |
 | `ApprovalWaitingAlarmThresholdSeconds` | `3600` | 承認待ちアラームを鳴らす、承認キューの最も古いメッセージの経過秒数（300〜82800） | 決め方は上の「決めるパラメーター」の表 |
@@ -269,7 +273,9 @@ echo "Created: $BUCKET_NAME"
 # Network Stack
 ./scripts/deploy.sh dev network
 
-# Event-Driven Stack
+# Event-Driven Stack（FSX_ADMIN_SECRET_ARN が要る。FSx がない確認では、形式だけ正しい仮の ARN でよい。
+# 次の「動作確認」では、FSx のスナップショットの作成が先に失敗し、隔離の Lambda は呼ばれない）
+export FSX_ADMIN_SECRET_ARN="arn:aws:secretsmanager:${AWS_REGION}:123456789012:secret:placeholder-AbCdEf"
 ./scripts/deploy.sh dev events
 
 # Observability Stack
@@ -319,7 +325,7 @@ aws stepfunctions list-executions \
 
 **期待される結果**:
 - Lambda: `Published: 1, Failed: 0`
-- Step Functions: FSx がないため `CreateSnapshot` は失敗し、Catch → NotifyFailure → SNS 送信へ進む。通知が送れれば実行は `SUCCEEDED` で終わり、通知にも失敗したときは `FAILED` になる見込みである（どの状態で終わると何になるかは、下のトラブルシューティングの「Step Functions のトラブル」の表）
+- Step Functions: FSx がないため `CreateSnapshot` は失敗し、2 秒の間隔から最大 3 回再試行したあと、Catch → NotifyFailure → SNS 送信へ進む。通知が送れれば実行は `SUCCEEDED` で終わり、通知にも失敗したときは `FAILED` になる見込みである（どの状態で終わると何になるかは、下のトラブルシューティングの「Step Functions のトラブル」の表）
 
 ---
 
@@ -394,14 +400,14 @@ aws fsx describe-volumes \
 make deploy-existing
 ```
 
-`make deploy-existing` が作るのは Network スタックである。続けて呼ぶ Event-Driven スタックには、必須の `LambdaArtifactBucket`、`EventTransformerS3Key`、`QuarantineActionS3Key` が渡らず、失敗する見込みである（Makefile とテンプレートの記述から確認。実機では未確認）。Network スタックのあとに、次のどちらかで Event-Driven スタックを作る。
+`make deploy-existing` が作るのは Network スタックである。続けて呼ぶ Event-Driven スタックには、必須の `LambdaArtifactBucket`、`EventTransformerS3Key`、`QuarantineActionS3Key`、`FsxAdminSecretArn` が渡らず、失敗する見込みである（Makefile とテンプレートの記述から確認。実機では未確認）。Network スタックのあとに、次のどちらかで Event-Driven スタックを作る。
 
-- `LAMBDA_ARTIFACT_BUCKET` を設定した状態で `./scripts/deploy.sh dev events`（`dev` は `dev`、`staging`、`production` のどれか）
+- `LAMBDA_ARTIFACT_BUCKET` と `FSX_ADMIN_SECRET_ARN` を設定した状態で `./scripts/deploy.sh dev events`（`dev` は `dev`、`staging`、`production` のどれか）。管理エンドポイントを固定するときは、`FSX_MANAGEMENT_ENDPOINT` も設定する
 - [既存環境ガイドの Step 5](deployment-guide-existing-fsxn.md#step-5-event-driven-response-stack-デプロイ) の `aws cloudformation deploy`（`NotificationEmail` も渡せる）
 
 どちらも、スタック名は `fsxn-cyber-resilience-events-<Environment>` になる。同じ `ProjectName` と `Environment` で別名のスタックを重ねて作らない。キューや IAM ロールの名前が重なり、`AlreadyExists` になる見込みである。
 
-> **未解決の点**: 隔離の Lambda に ONTAP の管理エンドポイントを渡す場所が、`templates/event-driven.yaml` にない（既存環境ガイドの Step 5 の注記を参照）。実機での確認とコードの修正が済むまで、承認つきの隔離を本番で頼らない。
+> **未確認の点**: 隔離の Lambda の動作（FSx の ID の変換、管理エンドポイントの取得、ボリューム単位の export policy の付け替え、復旧）は、FSx API、Secrets Manager、ONTAP REST の模擬に対する単体テストで確かめた。実機では通していない。承認つきの隔離を本番で頼る前に、実機で 1 回、隔離から承認までを通す。Lambda のサブネットから FSx API への経路（上の `FsxManagementEndpoint` の行）も、実機で確かめる。
 
 ---
 

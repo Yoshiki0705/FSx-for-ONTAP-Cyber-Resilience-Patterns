@@ -106,7 +106,7 @@ cp parameters/existing-fsxn.json parameters/my-environment.json
 
 ## Step 3: fsxadmin 認証情報を Secrets Manager に格納
 
-シークレットの名前は `<ProjectName>-fsxadmin` にする。隔離の Lambda が読むシークレットは、`templates/event-driven.yaml` の IAM ポリシーと環境変数で `${ProjectName}-fsxadmin-*` に固定されている。`ProjectName` を既定の `fsxn-cyber-resilience` から変えたときは、シークレットの名前も合わせる。合わないと、Lambda は `AccessDenied` で止まる見込みである（テンプレートの記述から確認。実機では未確認）。
+隔離の Lambda が読むシークレットは、Step 5 でパラメーター `FsxAdminSecretArn` に渡す完全な ARN の 1 つだけで、`templates/event-driven.yaml` の IAM ポリシーと環境変数に同じ値が入る。名前は自由で、このスタックはシークレットを作らない。`create-secret` が返す ARN（末尾に 6 文字のサフィックスが付く）を使い、ワイルドカードは使わない。
 
 複数のファイルシステムが同じアカウントにあるときは、どのファイルシステム用のシークレットかを、シークレットのタグか説明に書く。どのファイルシステムでも管理ユーザーは `fsxadmin` で、名前だけでは取り違える。
 
@@ -114,6 +114,7 @@ cp parameters/existing-fsxn.json parameters/my-environment.json
 aws secretsmanager create-secret \
   --name "fsxn-cyber-resilience-fsxadmin" \
   --secret-string '{"username":"fsxadmin","password":"<your-password>"}' \
+  --tags Key=FileSystemId,Value=<file-system-id> \
   --region ap-northeast-1
 ```
 
@@ -129,7 +130,7 @@ source .env
 make deploy-existing
 ```
 
-`make deploy-existing` が作るのは、1 つ目の Network Stack（既存 VPC/Subnet/SG の ID をそのまま Export。新規リソースは作らない）である。2 つ目の Event-Driven Stack の呼び出しは、`ProjectName`、`Environment`、`NotificationEmail` の 3 つしか渡さない。`LambdaArtifactBucket`、`EventTransformerS3Key`、`QuarantineActionS3Key` は `templates/event-driven.yaml` で既定値のない必須パラメーターなので、この呼び出しは「Parameters ... must have values」で失敗する見込みである（Makefile とテンプレートの記述から確認。実機では未確認）。Network Stack は作られたあとなので、Event-Driven Stack は次の Step 5 の手順で作る。
+`make deploy-existing` が作るのは、1 つ目の Network Stack（既存 VPC/Subnet/SG の ID をそのまま Export。新規リソースは作らない）である。2 つ目の Event-Driven Stack の呼び出しは、`ProjectName`、`Environment`、`NotificationEmail` の 3 つしか渡さない。`LambdaArtifactBucket`、`EventTransformerS3Key`、`QuarantineActionS3Key`、`FsxAdminSecretArn` は `templates/event-driven.yaml` で既定値のない必須パラメーターなので、この呼び出しは「Parameters ... must have values」で失敗する見込みである（Makefile とテンプレートの記述から確認。実機では未確認）。Network Stack は作られたあとなので、Event-Driven Stack は次の Step 5 の手順で作る。
 
 Event-Driven Stack を作ると、SQS、EventBridge、Step Functions、Lambda が新しくできる。既存 VPC 内の Lambda が、既存 FSx for ONTAP の ONTAP REST API へ到達できる状態になる。
 
@@ -158,13 +159,14 @@ aws cloudformation deploy \
     LambdaArtifactPrefix=lambda-packages \
     EventTransformerS3Key=<lambda-packages/manifest.json の event-transformer の値> \
     QuarantineActionS3Key=<lambda-packages/manifest.json の quarantine-action の値> \
+    FsxAdminSecretArn=<守るファイルシステムの fsxadmin のシークレットの完全な ARN> \
   --capabilities CAPABILITY_NAMED_IAM \
   --region ap-northeast-1
 ```
 
-`./scripts/deploy.sh dev events` は、マニフェストの 2 つのキーを同じスタック名で渡す（`NotificationEmail` は渡さない）。このスタックのほかのパラメーター（`FallbackNotificationEmail`、承認待ちアラームのしきい値など）は、[クイックスタートの「決めるパラメーター」](quickstart-deployment.md#決めるパラメーター)にある。
+`./scripts/deploy.sh dev events` は、マニフェストの 2 つのキーと、環境変数 `FSX_ADMIN_SECRET_ARN` の値（`FsxAdminSecretArn`）を同じスタック名で渡す（`NotificationEmail` は渡さない）。`FsxAdminSecretArn` は、既存のシークレットの ARN で、このスタックはシークレットを作らない。どのファイルシステムにも `fsxadmin` があるので、シークレットのタグ `FileSystemId` が守るファイルシステムを指すことを確かめてから渡す。このスタックのほかのパラメーター（`FallbackNotificationEmail`、承認待ちアラームのしきい値など）は、[クイックスタートの「決めるパラメーター」](quickstart-deployment.md#決めるパラメーター)にある。
 
-> **未解決の点**: 隔離の Lambda は ONTAP の管理エンドポイントを、イベントの `managementEndpoint` か環境変数 `FSX_MANAGEMENT_ENDPOINT` から読む。`templates/event-driven.yaml` はこの環境変数を設定せず、ステートマシンも `managementEndpoint` を渡さない（`grep` で確認）ので、このスタックをそのままデプロイした状態では、承認つきの隔離は管理エンドポイントを得られず失敗する見込みである。実機では未確認で、コードの修正が要る。修正されるまでは、隔離の動作確認を本番に頼らない。
+> **未確認の点**: 隔離の Lambda は、FSx のボリュームと SVM の ID を ONTAP の UUID に変え、ファイルシステムの管理エンドポイントを FSx API から読む。管理エンドポイントを固定するときは、パラメーター `FsxManagementEndpoint` に渡す（UUID を読む呼び出しは残る）。Lambda は VPC の中にあるので、FSx API への経路（NAT ゲートウェイか、FSx のインターフェイス VPC エンドポイント）が要る。既存 VPC の場合は、その VPC に経路があることを確かめる。この動作は、FSx API、Secrets Manager、ONTAP REST の模擬に対する単体テストで確かめた。実機では通していないので、隔離の動作確認を本番に頼る前に、実機で 1 回、隔離から承認までを通す。
 
 ## Step 6: Storage Stack のデプロイと ONTAP セキュリティ設定
 
