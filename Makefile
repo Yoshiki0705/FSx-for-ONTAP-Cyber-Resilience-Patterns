@@ -146,8 +146,7 @@ deploy: lint ## Deploy network stack (ENV=dev|staging|production)
 # The queue, topic, role and function names and the CloudFormation export names inside the
 # templates also carry ProjectName and Environment, so a second stack of the same kind with the
 # same two values collides on those names whatever its stack name is. To keep two copies in one
-# account and Region, change ProjectName or Environment (and name the fsxadmin secret
-# <ProjectName>-fsxadmin to match).
+# account and Region, change ProjectName or Environment.
 #
 # The Lambda packages. scripts/package-lambdas.sh --upload --bucket <bucket> uploads each zip to
 # s3://<bucket>/<prefix>/<zip name> and writes lambda-packages/manifest.json with the zip names.
@@ -158,8 +157,12 @@ LAMBDA_ARTIFACT_PREFIX ?= lambda-packages
 LAMBDA_MANIFEST ?= lambda-packages/manifest.json
 EVENT_TRANSFORMER_S3_KEY ?= $(shell test -f "$(LAMBDA_MANIFEST)" && python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["event-transformer"])' "$(LAMBDA_MANIFEST)" 2>/dev/null)
 QUARANTINE_ACTION_S3_KEY ?= $(shell test -f "$(LAMBDA_MANIFEST)" && python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["quarantine-action"])' "$(LAMBDA_MANIFEST)" 2>/dev/null)
-# The quarantine Lambda may read only secrets named <ProjectName>-fsxadmin-* (event-driven.yaml).
-FSX_ADMIN_SECRET_NAME ?= $(PROJECT_NAME)-fsxadmin
+# The quarantine Lambda reads one existing secret, given to event-driven.yaml as the full ARN
+# (FsxAdminSecretArn). The secret's name is free and the stack creates no secret. The pattern is
+# the template's AllowedPattern for that parameter: the pre-flight applies it before any AWS call,
+# so a wildcard or an ARN without the six-character suffix stops here and not at the second stack.
+# tests/test_deploy_inputs.py compares the two patterns. `$$` is a literal `$` in a Make variable.
+FSX_ADMIN_SECRET_ARN_PATTERN := ^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}$$
 
 # Runs before any AWS call, so a missing value stops deploy-existing before the network stack is
 # created. Each message says where the value comes from. tests/test_deploy_inputs.py derives the
@@ -175,10 +178,8 @@ check-deploy-existing-inputs: ## Fail before any AWS call when a value deploy-ex
 	need LAMBDA_ARTIFACT_BUCKET "$(LAMBDA_ARTIFACT_BUCKET)" "S3 bucket that holds the Lambda zips. Create it and upload with: ./scripts/package-lambdas.sh --upload --bucket <bucket> (docs/quickstart-deployment.md, Steps 2 and 3)"; \
 	need EVENT_TRANSFORMER_S3_KEY "$(EVENT_TRANSFORMER_S3_KEY)" "Zip name of event-transformer. It is read from $(LAMBDA_MANIFEST), which ./scripts/package-lambdas.sh writes; run it first or set the zip name by hand"; \
 	need QUARANTINE_ACTION_S3_KEY "$(QUARANTINE_ACTION_S3_KEY)" "Zip name of quarantine-action. It is read from $(LAMBDA_MANIFEST), which ./scripts/package-lambdas.sh writes; run it first or set the zip name by hand"; \
-	[ -z "$(PROJECT_NAME)" ] || case "$(FSX_ADMIN_SECRET_NAME)" in \
-		"$(PROJECT_NAME)-fsxadmin") ;; \
-		*) echo "ERROR: FSX_ADMIN_SECRET_NAME is $(FSX_ADMIN_SECRET_NAME) but must be $(PROJECT_NAME)-fsxadmin: event-driven.yaml lets the quarantine Lambda read only secrets named <ProjectName>-fsxadmin-*" >&2; rc=1 ;; \
-	esac; \
+	need FSX_ADMIN_SECRET_ARN "$(FSX_ADMIN_SECRET_ARN)" "Full ARN of the existing Secrets Manager secret that holds the fsxadmin credentials of the file system to protect. The stack creates no secret and the name is free. Create the secret first with create-secret and the tag FileSystemId (every file system has an fsxadmin user, and the tag tells the secrets apart); create-secret prints the ARN (docs/deployment-guide-existing-fsxn.md, Step 3). Set it in .env"; \
+	[ -z "$(FSX_ADMIN_SECRET_ARN)" ] || printf '%s\n' "$(FSX_ADMIN_SECRET_ARN)" | grep -Eq '$(FSX_ADMIN_SECRET_ARN_PATTERN)' || { echo "ERROR: FSX_ADMIN_SECRET_ARN is $(FSX_ADMIN_SECRET_ARN), which is not the full ARN of one secret. event-driven.yaml accepts arn:<partition>:secretsmanager:<region>:<account>:secret:<name>-<six characters>, with no wildcard. create-secret prints the full ARN" >&2; rc=1; }; \
 	exit $$rc
 
 deploy-existing: check-deploy-existing-inputs lint ## Deploy the network and event-driven stacks using an existing VPC/FSx (requires .env; see env.example)
@@ -217,6 +218,8 @@ deploy-existing: check-deploy-existing-inputs lint ## Deploy the network and eve
 			LambdaArtifactPrefix=$(LAMBDA_ARTIFACT_PREFIX) \
 			EventTransformerS3Key=$(EVENT_TRANSFORMER_S3_KEY) \
 			QuarantineActionS3Key=$(QUARANTINE_ACTION_S3_KEY) \
+			FsxAdminSecretArn=$(FSX_ADMIN_SECRET_ARN) \
+			FsxManagementEndpoint=$(FSX_MANAGEMENT_ENDPOINT) \
 		--region $(AWS_REGION) \
 		--capabilities CAPABILITY_NAMED_IAM \
 		--no-fail-on-empty-changeset \
@@ -224,8 +227,7 @@ deploy-existing: check-deploy-existing-inputs lint ## Deploy the network and eve
 	@echo "Event-driven stack deployed."
 	@echo ""
 	@echo "Next steps:"
-	@echo "  1. Store fsxadmin credentials (the name must be $(PROJECT_NAME)-fsxadmin): aws secretsmanager create-secret --name $(FSX_ADMIN_SECRET_NAME) --secret-string '{\"username\":\"fsxadmin\",\"password\":\"YOUR_PASSWORD\"}'"
-	@echo "  2. Deploy storage stack: make deploy-storage-existing"
+	@echo "  1. Deploy storage stack: make deploy-storage-existing"
 
 # storage.yaml requires FsxAdminPassword, but only a new file system reads it. This target passes a
 # placeholder, which is why it refuses USE_EXISTING_FSX other than true: the placeholder must never

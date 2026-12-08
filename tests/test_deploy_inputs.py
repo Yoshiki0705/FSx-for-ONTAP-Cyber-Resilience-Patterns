@@ -14,8 +14,11 @@ its template from its own keys.
   ``aws cloudformation deploy``. Nothing is executed and no AWS call is made.
 * Each Make variable that feeds a required parameter is found from the expanded command
   and then emptied in turn; the pre-flight target must fail and name it.
+* A required parameter with an ``AllowedPattern`` (the secret ARN) is checked by the
+  pre-flight with the template's own pattern, so a malformed value stops before any AWS call.
 * A parameter file gives a non-empty value for every required parameter of its
-  template, and names no parameter the template does not declare.
+  template, names no parameter the template does not declare, and holds no value
+  outside the template's ``AllowedPattern``.
 """
 
 from __future__ import annotations
@@ -103,7 +106,7 @@ def variables_to_set(text: str, target: str) -> list[str]:
 def run_make(makefile: Path, *args: str) -> subprocess.CompletedProcess[str]:
     """Run make with none of the variables the Makefile reads taken from the caller's environment.
 
-    A developer who has run ``source .env`` has PROJECT_NAME, FSX_ADMIN_SECRET_NAME and the rest
+    A developer who has run ``source .env`` has PROJECT_NAME, FSX_ADMIN_SECRET_ARN and the rest
     exported; Make would read them and the result would depend on that shell.
     """
     read = set(re.findall(r"\$\(([A-Z][A-Z0-9_]*)\)", makefile.read_text()))
@@ -220,19 +223,55 @@ def test_the_check_reports_the_original_event_driven_call(tmp_path: Path) -> Non
 # ---------------------------------------------------------------------------
 # The pre-flight target of `make deploy-existing`
 # ---------------------------------------------------------------------------
-def _required_variables(target: str) -> dict[str, str]:
-    """Required template parameter -> the Make variable that feeds it (found from the sentinel)."""
+def _feeders(target: str) -> list[tuple[Path, str, str]]:
+    """(template, required parameter, Make variable that feeds it); the variable is found from the sentinel."""
     text = MAKEFILE.read_text()
     names = variables_to_set(text, target)
-    feeders: dict[str, str] = {}
+    found: list[tuple[Path, str, str]] = []
     for options in deploy_commands(MAKEFILE, target, names):
         template = ROOT / options["--template-file"][0]
         given = provided_parameters(options, ROOT)
-        for parameter in required_parameters(template_parameters(template)):
+        for parameter in sorted(required_parameters(template_parameters(template))):
             match = _SENTINEL.match(given.get(parameter, ""))
             if match:
-                feeders[f"{template.name}:{parameter}"] = match.group(1)
-    return feeders
+                found.append((template, parameter, match.group(1)))
+    return found
+
+
+def _required_variables(target: str) -> dict[str, str]:
+    """Required template parameter -> the Make variable that feeds it (found from the sentinel)."""
+    return {f"{template.name}:{parameter}": variable for template, parameter, variable in _feeders(target)}
+
+
+def _allowed_pattern(template: Path, parameter: str) -> str | None:
+    return template_parameters(template)[parameter].get("AllowedPattern")
+
+
+def _value_the_pattern_accepts(parameter: str, pattern: str) -> str:
+    """A value for ``parameter`` that ``pattern`` accepts, taken from the repository's own parameter files."""
+    for path in PARAMETER_FILES:
+        value = read_parameter_file(path).get(parameter, "")
+        if re.fullmatch(pattern, value):
+            return value
+    pytest.fail(f"no parameter file holds a {parameter} value that matches {pattern}")
+
+
+def pre_flight_values(target: str) -> dict[str, str]:
+    """A value for every variable the target reads, such that the pre-flight passes.
+
+    A variable gets its sentinel. A variable that feeds a parameter with an ``AllowedPattern`` the
+    sentinel does not satisfy (a secret ARN) gets a value from a parameter file instead.
+    """
+    values = {name: f"__{name}__" for name in variables_to_set(MAKEFILE.read_text(), target)}
+    for template, parameter, variable in _feeders(target):
+        pattern = _allowed_pattern(template, parameter)
+        if pattern and not re.fullmatch(pattern, values[variable]):
+            values[variable] = _value_the_pattern_accepts(parameter, pattern)
+    return values
+
+
+def _arguments(values: dict[str, str], **overrides: str) -> list[str]:
+    return [f"{name}={overrides.get(name, value)}" for name, value in values.items()]
 
 
 def test_deploy_existing_runs_a_pre_flight_target_first() -> None:
@@ -247,18 +286,87 @@ def test_the_variables_feeding_required_parameters_are_found() -> None:
 
 
 def test_pre_flight_passes_when_every_variable_is_set() -> None:
-    names = variables_to_set(MAKEFILE.read_text(), "deploy-existing")
-    result = run_make(MAKEFILE, PREFLIGHT_TARGET, *sentinels(names))
+    result = run_make(MAKEFILE, PREFLIGHT_TARGET, *_arguments(pre_flight_values("deploy-existing")))
     assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.parametrize("variable", sorted(set(_required_variables("deploy-existing").values())))
 def test_pre_flight_fails_and_names_an_empty_variable(variable: str) -> None:
-    names = variables_to_set(MAKEFILE.read_text(), "deploy-existing")
-    arguments = [a for a in sentinels(names) if not a.startswith(f"{variable}=")] + [f"{variable}="]
+    arguments = _arguments(pre_flight_values("deploy-existing"), **{variable: ""})
     result = run_make(MAKEFILE, PREFLIGHT_TARGET, *arguments)
     assert result.returncode != 0, f"{variable} is empty and the pre-flight still passed"
     assert variable in result.stderr, result.stderr
+
+
+# ---------------------------------------------------------------------------
+# A required parameter with an AllowedPattern: the pre-flight applies the template's own rule
+# ---------------------------------------------------------------------------
+PATTERNED = [
+    (template, parameter, variable)
+    for template, parameter, variable in _feeders("deploy-existing")
+    if _allowed_pattern(template, parameter)
+]
+PATTERNED_IDS = [f"{t.name}:{p}" for t, p, _ in PATTERNED]
+
+
+def test_a_required_parameter_with_an_allowed_pattern_is_fed_by_deploy_existing() -> None:
+    """event-driven.yaml requires the ARN of one secret (FsxAdminSecretArn); the target must feed it."""
+    assert "FsxAdminSecretArn" in [parameter for _, parameter, _ in PATTERNED]
+
+
+@pytest.mark.parametrize(("template", "parameter", "variable"), PATTERNED, ids=PATTERNED_IDS)
+def test_the_pre_flight_pattern_is_the_templates_allowed_pattern(template: Path, parameter: str, variable: str) -> None:
+    """``<VARIABLE>_PATTERN`` in the Makefile equals the template's ``AllowedPattern`` (``$$`` is one ``$``)."""
+    defined = _makefile_variables(MAKEFILE.read_text())
+    assert f"{variable}_PATTERN" in defined, f"the Makefile has no {variable}_PATTERN for {parameter}"
+    assert defined[f"{variable}_PATTERN"].replace("$$", "$") == _allowed_pattern(template, parameter)
+
+
+# The ARNs a template with this pattern refuses. Each is also checked against the pattern itself, so
+# this list cannot claim that the template refuses a value it accepts.
+REFUSED_SECRET_ARNS = {
+    "a wildcard": "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:fsxn-cyber-resilience-fsxadmin-*",
+    "no six-character suffix": "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:fsxn-cyber-resilience-fsxadmin",
+    "a secret name, not an ARN": "fsxn-cyber-resilience-fsxadmin",
+    "the placeholder of env.example": "<fsxadmin-secret-arn>",
+}
+# Names that are not <ProjectName>-fsxadmin: the template reads whichever secret it is given.
+ACCEPTED_SECRET_ARNS = {
+    "a name that does not start with the project name": (
+        "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:prod/tokyo/ontap-admin-AbCdEf"
+    ),
+    "the default project name": (
+        "arn:aws:secretsmanager:ap-northeast-1:123456789012:secret:fsxn-cyber-resilience-fsxadmin-AbCdEf"
+    ),
+    "another partition": "arn:aws-us-gov:secretsmanager:us-gov-west-1:123456789012:secret:fsx-admin-a1B2c3",
+}
+SECRET_ARN = ("event-driven.yaml", "FsxAdminSecretArn")
+
+
+def _secret_arn_feeder() -> tuple[Path, str]:
+    template, _, variable = next(f for f in _feeders("deploy-existing") if (f[0].name, f[1]) == SECRET_ARN)
+    return template, variable
+
+
+@pytest.mark.parametrize("reason", sorted(REFUSED_SECRET_ARNS))
+def test_pre_flight_refuses_a_secret_arn_the_template_refuses(reason: str) -> None:
+    template, variable = _secret_arn_feeder()
+    value = REFUSED_SECRET_ARNS[reason]
+    assert not re.fullmatch(_allowed_pattern(template, SECRET_ARN[1]) or "", value), f"the template accepts {value}"
+    result = run_make(MAKEFILE, PREFLIGHT_TARGET, *_arguments(pre_flight_values("deploy-existing"), **{variable: value}))
+    assert result.returncode != 0, f"the pre-flight passed {reason}: {value}"
+    assert variable in result.stderr, result.stderr
+
+
+@pytest.mark.parametrize("reason", sorted(ACCEPTED_SECRET_ARNS))
+def test_pre_flight_accepts_any_secret_name_the_template_accepts(reason: str) -> None:
+    """The secret's name is free: ``<ProjectName>-fsxadmin`` is a suggestion, not a rule the target checks."""
+    template, variable = _secret_arn_feeder()
+    value = ACCEPTED_SECRET_ARNS[reason]
+    assert re.fullmatch(_allowed_pattern(template, SECRET_ARN[1]) or "", value), f"the template refuses {value}"
+    arguments = _arguments(pre_flight_values("deploy-existing"), **{variable: value, "PROJECT_NAME": "other-project"})
+    result = run_make(MAKEFILE, PREFLIGHT_TARGET, *arguments)
+    assert result.returncode == 0, result.stderr
 
 
 def test_the_pre_flight_does_not_call_aws() -> None:
@@ -311,6 +419,23 @@ def test_a_parameter_file_gives_every_required_parameter_a_value(path: Path) -> 
     given = read_parameter_file(path)
     missing = sorted(name for name in required_parameters(template_parameters(template)) if not given.get(name))
     assert missing == [], f"{path.relative_to(ROOT)} gives {template.name} no value for {missing}"
+
+
+@pytest.mark.parametrize("path", PARAMETER_FILES, ids=[p.relative_to(ROOT).as_posix() for p in PARAMETER_FILES])
+def test_a_parameter_file_value_satisfies_the_templates_allowed_pattern(path: Path) -> None:
+    """CloudFormation refuses a value outside ``AllowedPattern``, so a file that holds one cannot be deployed as it is.
+
+    A placeholder is fine when it has the right shape (``...:secret:REPLACE_WITH_FSXADMIN_SECRET_NAME-AbCdEf``).
+    """
+    template, _ = template_for(path)
+    assert template is not None
+    declared = template_parameters(template)
+    refused = {
+        key: value
+        for key, value in read_parameter_file(path).items()
+        if value and declared[key].get("AllowedPattern") and not re.fullmatch(declared[key]["AllowedPattern"], value)
+    }
+    assert refused == {}, f"{path.relative_to(ROOT)}: {template.name} refuses {refused}"
 
 
 def _builds_a_prefixed_key(path: Path) -> bool:

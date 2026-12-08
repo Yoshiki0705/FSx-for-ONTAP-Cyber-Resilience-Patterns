@@ -122,7 +122,7 @@ aws secretsmanager create-secret \
 既存 VPC を使う場合は Option A、新規 VPC を作る場合は Option B を実行する。Option A は Network Stack と Event-Driven Stack の両方を作る。Option B は Network Stack だけを作るので、Event-Driven Stack は Step 5 で作る。
 
 ### Option A: 既存 VPC と既存リソースを使う
-FSx for ONTAP と同じ VPC に Lambda を置きたいときに選ぶ。`.env` を [`env.example`](../env.example) から作り、既存リソースの ID のほかに、AZ 名（`AVAILABILITY_ZONE_1`、`AVAILABILITY_ZONE_2`）と Lambda のバケット（`LAMBDA_ARTIFACT_BUCKET`）を書く。Lambda のパッケージは、Prerequisites の手順でバケットに上げておく。
+FSx for ONTAP と同じ VPC に Lambda を置きたいときに選ぶ。`.env` を [`env.example`](../env.example) から作り、既存リソースの ID のほかに、AZ 名（`AVAILABILITY_ZONE_1`、`AVAILABILITY_ZONE_2`）、Lambda のバケット（`LAMBDA_ARTIFACT_BUCKET`）、Step 3 で作ったシークレットの ARN（`FSX_ADMIN_SECRET_ARN`）を書く。Lambda のパッケージは、Prerequisites の手順でバケットに上げておく。
 
 ```bash
 # .env に既存リソース情報を記入後:
@@ -179,7 +179,7 @@ aws cloudformation deploy \
 `templates/event-driven.yaml` のキュー名、トピック名、IAM ロール名、Lambda 名と、各テンプレートの Export 名は `${ProjectName}-...-${Environment}` で固定されている。同じアカウントとリージョンで、同じ `ProjectName` と `Environment` の Event-Driven Stack を別名で 2 つ作ると、リソース名が重なって `AlreadyExists` になる見込みである（テンプレートの記述から確認。実機では未確認）。
 
 - 同じセットを更新するときは、同じスタック名を使う。`make deploy-existing` で作ったスタックを、Option B の手順で別名のスタックとして作り直さない
-- 2 つ目のセットを同じアカウントとリージョンに置くときは、`Environment`（`dev`、`staging`、`production` のどれか）か `ProjectName` を変える。`ProjectName` を変えたら、fsxadmin のシークレットも `<ProjectName>-fsxadmin` にする
+- 2 つ目のセットを同じアカウントとリージョンに置くときは、`Environment`（`dev`、`staging`、`production` のどれか）か `ProjectName` を変える。`ProjectName` を変えても、fsxadmin のシークレットは変えなくてよい（`FsxAdminSecretArn` の ARN で指す）
 - `scripts/deploy.sh` は `ProjectName` を `fsxn-cyber-resilience` に固定している。`ProjectName` を変えるときは `make` か `aws cloudformation deploy` を使う
 
 Stack names follow `<ProjectName>-<network|storage|events>-<Environment>`. Queue, topic, role and function names and export names inside the templates carry the same two values, so a second stack of the same kind with the same two values collides whatever its stack name is. To keep a second copy in one account and Region, change `Environment` or `ProjectName`; `scripts/deploy.sh` fixes `ProjectName`, so use `make` or `aws cloudformation deploy` for that.

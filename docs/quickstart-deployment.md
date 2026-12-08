@@ -95,7 +95,7 @@ Event-Driven スタックで、パラメーターとして渡して決める項�
 
 | パラメーター | このリポジトリでの値 | 決め方 | 設定する場所 | 本番に入れる前の確認 |
 |---|---|---|---|---|
-| `ProjectName` | `fsxn-cyber-resilience`（`event-driven.yaml`。`deploy.sh` は同じ値を固定） | 同じアカウントに複数セットを置くときだけ変える。`<ProjectName>-fsxadmin` のシークレット名と Network スタックの Export 名が、この値に依存する | パラメーターの上書き。`deploy.sh` は変えられない | シークレット名と Network スタックの名前が合っている |
+| `ProjectName` | `fsxn-cyber-resilience`（`event-driven.yaml`。`deploy.sh` は同じ値を固定） | 同じアカウントに複数セットを置くときだけ変える。Network スタックの Export 名が、この値に依存する | パラメーターの上書き。`deploy.sh` は変えられない | Network スタックの名前が合っている |
 | `Environment` | `dev`（許容値は `dev`、`staging`、`production`） | デプロイ先で決める。キューと IAM ロールの名前に入るので、同じ `ProjectName` で同じ値を 2 回使わない | `deploy.sh` の第 1 引数、`Makefile` の `ENVIRONMENT` | `production` でも `DeletionPolicy: Delete` のリソースがあることを承知している |
 | `LambdaArtifactBucket` | 既定値なし（必須） | Step 2 で作ったバケット | `deploy.sh` と `make deploy-existing` は環境変数 `LAMBDA_ARTIFACT_BUCKET` から渡す。未設定なら `make deploy-existing` は AWS を呼ぶ前に止まる | バケットの暗号化、バージョニング、読み取り権限 |
 | `EventTransformerS3Key`、`QuarantineActionS3Key` | 既定値なし（必須） | `lambda-packages/manifest.json` の `event-transformer`、`quarantine-action` の値 | `deploy.sh` が `lambda-packages/manifest.json` から渡す。`make deploy-existing` は環境変数 `EVENT_TRANSFORMER_S3_KEY`、`QUARANTINE_ACTION_S3_KEY` から渡し、未設定ならマニフェストから読む | 内容のハッシュがマニフェストと一致している |
@@ -148,7 +148,7 @@ Event-Driven スタックで、パラメーターとして渡して決める項�
 
 | パラメーター | 既定値 | 説明 | 変更するとき |
 |-----------|---------|------|--------------|
-| `ProjectName` | `fsxn-cyber-resilience` | リソース命名に使用。スタック名、キューや IAM ロールの名前、Export 名に入る | 同じアカウントに複数セットを置くとき。変えたら `<ProjectName>-fsxadmin` のシークレット名も合わせる |
+| `ProjectName` | `fsxn-cyber-resilience` | リソース命名に使用。スタック名、キューや IAM ロールの名前、Export 名に入る | 同じアカウントに複数セットを置くとき |
 | `Environment` | `dev` | `dev`/`staging`/`production`。`ProjectName` と同じく名前に入る | 環境ごと |
 | `LambdaArtifactBucket` | — | Lambda zip の S3 バケット | **必須: Step 2 で作成したバケット名** |
 | `LambdaArtifactPrefix` | `lambda-packages` | S3 キープレフィックス。テンプレートは `<LambdaArtifactPrefix>/<S3Key>` を読む | 通常変更不要。変えるときは `package-lambdas.sh` にも同じ値（環境変数 `LAMBDA_ARTIFACT_PREFIX`）を渡す |
@@ -370,7 +370,7 @@ FSx for ONTAP を含む完全な環境を新規作成。
 
 ### 追加設定: fsxadmin 認証情報
 
-FSx for ONTAP が作成されたら、管理認証情報を Secrets Manager に格納する。シークレットの名前は `<ProjectName>-fsxadmin` にする。隔離の Lambda が読めるシークレットは、`templates/event-driven.yaml` で `${ProjectName}-fsxadmin-*` に当たるものに固定されている。`ProjectName` を既定の `fsxn-cyber-resilience` から変えたときは、名前も合わせる（`make deploy-existing` は名前を確かめて、合わなければ AWS を呼ぶ前に止まる）。
+FSx for ONTAP が作成されたら、管理認証情報を Secrets Manager に格納する。シークレットの名前は自由で、隔離の Lambda に渡すのは完全な ARN（パラメーター `FsxAdminSecretArn`）である。決め方は上の「決めるパラメーター」の表にある。
 
 ```bash
 aws secretsmanager create-secret \
@@ -403,7 +403,8 @@ source .env
 | `LAMBDA_ARTIFACT_BUCKET` | Step 2 で作ったバケット |
 | `LAMBDA_ARTIFACT_PREFIX`（任意） | S3 のキープレフィックス。既定は `lambda-packages`。`package-lambdas.sh` が読むのと同じ変数 |
 | `EVENT_TRANSFORMER_S3_KEY`、`QUARANTINE_ACTION_S3_KEY`（任意） | zip のファイル名。未設定なら `lambda-packages/manifest.json` から読む |
-| `FSX_ADMIN_SECRET_NAME` | `<PROJECT_NAME>-fsxadmin`。`env.example` は `PROJECT_NAME` から作る |
+| `FSX_ADMIN_SECRET_ARN` | 守るファイルシステムの `fsxadmin` のシークレットの完全な ARN（`FsxAdminSecretArn`）。シークレットは `make deploy-existing` の前に作る（[既存環境ガイドの Step 3](deployment-guide-existing-fsxn.md#step-3-fsxadmin-認証情報を-secrets-manager-に格納)）。ワイルドカードと、末尾の 6 文字がない ARN は、AWS を呼ぶ前に止まる |
+| `FSX_MANAGEMENT_ENDPOINT`（任意） | ONTAP の管理エンドポイント（`FsxManagementEndpoint`）。空なら隔離の Lambda が FSx API から読む |
 
 ### 2. リソース ID の確認方法
 
@@ -452,7 +453,7 @@ Storage スタックは `make deploy-storage-existing` で作る。`USE_EXISTING
 テンプレートの中のキュー、トピック、ステートマシン、IAM ロール、Lambda の名前と、CloudFormation の Export 名にも `ProjectName` と `Environment` が入る。そのため、同じアカウントと同じリージョンで、同じ種類のスタックを同じ `ProjectName` と `Environment` で 2 つ作ると、スタック名を変えても名前が重なり、`AlreadyExists` になる見込みである（テンプレートの名前の記述から確認。実機では未確認）。
 
 - 同じ環境のスタックを更新するときは、同じスタック名を使う。別の名前で作り直さない
-- 同じアカウントとリージョンに 2 つ目のセットを置くときは、`Environment`（`dev`、`staging`、`production` のどれか）か `ProjectName` を変える。`ProjectName` を変えたら、fsxadmin のシークレットも `<ProjectName>-fsxadmin` にする
+- 同じアカウントとリージョンに 2 つ目のセットを置くときは、`Environment`（`dev`、`staging`、`production` のどれか）か `ProjectName` を変える。`ProjectName` を変えても、fsxadmin のシークレットは変えなくてよい（`FsxAdminSecretArn` の ARN で指す）
 - `scripts/deploy.sh` は `ProjectName` を `fsxn-cyber-resilience` に固定している。`ProjectName` を変えるときは `make` か `aws cloudformation deploy` を使う
 
 > **未確認の点**: 隔離の Lambda の動作（FSx の ID の変換、管理エンドポイントの取得、ボリューム単位の export policy の付け替え、復旧）は、FSx API、Secrets Manager、ONTAP REST の模擬に対する単体テストで確かめた。実機では通していない。承認つきの隔離を本番で頼る前に、実機で 1 回、隔離から承認までを通す。Lambda のサブネットから FSx API への経路（上の `FsxManagementEndpoint` の行）も、実機で確かめる。
@@ -528,7 +529,7 @@ echo "All resources deleted."
 | 8 | VPC Flow Logs | ✅ | ✅ |
 | 9 | CloudTrail | アカウントデフォルト | **組織レベル有効化** |
 | 10 | Notification | なし or テスト | **本番メール/Slack/PagerDuty** |
-| 11 | Secrets Manager | テスト値 | **本番 fsxadmin パスワード**（シークレット名は `<ProjectName>-fsxadmin` に固定。復旧期間なしの即時削除は検証環境だけ） |
+| 11 | Secrets Manager | テスト値 | **本番 fsxadmin パスワード**（隔離の Lambda に渡すのは `FsxAdminSecretArn` の 1 つだけ。復旧期間なしの即時削除は検証環境だけ） |
 | 12 | Cost Scheduler | なし | **dev/staging のみ** |
 | 13 | DR (SnapMirror) | なし | **別リージョンへレプリケーション** |
 | 14 | MAV | なし | **2-admin 承認**（FSx for ONTAP 9.18.1P6 の `fsxadmin` では有効化が拒否された（1 回の観測）[E-025]。確認できるまでは Step Functions の承認と AWS Backup のマルチパーティ承認で組む） |
