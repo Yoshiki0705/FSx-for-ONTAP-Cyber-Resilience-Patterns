@@ -47,7 +47,6 @@ class TestVolumeIdShape:
     @pytest.mark.parametrize(
         "bad",
         [
-            "",
             "fsvol-",
             "fsvol-0123456789abcdef",  # 16 hex characters
             "fsvol-0123456789ABCDEF0",  # upper case
@@ -58,29 +57,24 @@ class TestVolumeIdShape:
             "../fsvol-0123456789abcdef0",
             "fsvol-0123456789abcdef0/../x",
             123,
-            None,
             ["fsvol-0123456789abcdef0"],
         ],
     )
-    def test_a_malicious_verdict_with_a_bad_volume_id_is_rejected(self, bad: object) -> None:
+    def test_a_bad_volume_id_is_rejected(self, bad: object) -> None:
         with pytest.raises(ValueError):
             _transform_event(scan_result(volume_id=bad))
 
-    def test_a_missing_volume_id_is_rejected_for_an_event_that_starts_quarantine(self) -> None:
-        body = scan_result()
-        del body["volume_id"]
-        with pytest.raises(ValueError):
-            _transform_event(body)
+    @pytest.mark.parametrize("missing", [None, ""])
+    def test_a_detection_without_a_volume_id_is_still_forwarded(self, missing: object) -> None:
+        """The alert topic gets the event; the workflow reports that it has no volume to isolate."""
+        body = scan_result(volume_id=missing)
+        entry = _transform_event(body)
+        assert entry["DetailType"] == "MalwareDetected"
+        assert json.loads(entry["Detail"])["volumeId"] == ""
 
-    def test_a_ransomware_event_needs_a_volume_id_too(self) -> None:
+    def test_an_arp_event_without_a_volume_id_is_still_forwarded(self) -> None:
         body = {"source": "arp", "event_type": "ransomware_detected", "timestamp": "2026-06-25T10:30:00Z"}
-        with pytest.raises(ValueError):
-            _transform_event(body)
-
-    def test_a_file_event_without_a_volume_id_still_passes(self) -> None:
-        """A plain file event does not start quarantine; an empty ID stays allowed there."""
-        body = {"source": "fpolicy", "event_type": "file_write", "file_path": "/a", "timestamp": "2026-06-25T10:30:00Z"}
-        assert json.loads(_transform_event(body)["Detail"])["volumeId"] == ""
+        assert _transform_event(body)["DetailType"] == "RansomwareDetected"
 
     def test_a_file_event_with_a_malformed_volume_id_is_rejected(self) -> None:
         with pytest.raises(ValueError):
