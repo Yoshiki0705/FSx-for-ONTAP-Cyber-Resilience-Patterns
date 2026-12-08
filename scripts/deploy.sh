@@ -10,7 +10,16 @@
 #   ./scripts/deploy.sh dev package        # Package Lambdas only
 #   ./scripts/deploy.sh production all     # Deploy all to production (confirms)
 
+#
+# Environment:
+#   FSX_ADMIN_PASSWORD      fsxadmin password for a NEW file system (storage, all). Read from
+#                           this variable when set; otherwise prompted without echo on a terminal.
+#                           Never printed. Not used for an existing file system: use
+#                           `make deploy-storage-existing` for that.
+#   LAMBDA_ARTIFACT_BUCKET  S3 bucket for Lambda zips. When set, package/all upload to it.
 set -euo pipefail
+# The password must never reach a trace: keep xtrace off even if the caller exported SHELLOPTS.
+set +x
 
 # -------------------------------------------------------------------
 # Configuration
@@ -27,6 +36,11 @@ if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
     echo "           scanning      — Scanning stack (EC2 scanners)"
     echo "           observability — Observability stack (Dashboard, alarms)"
     echo "           all           — All stacks in dependency order"
+    echo ""
+    echo "  Environment:"
+    echo "    FSX_ADMIN_PASSWORD      fsxadmin password for a new file system (storage, all)."
+    echo "                            Prompted without echo on a terminal when unset."
+    echo "    LAMBDA_ARTIFACT_BUCKET  When set, package and all upload the zips to it."
     echo ""
     echo "  Deploy order: package → network → storage → events → scanning → observability"
     exit 0
@@ -144,8 +158,23 @@ deploy_stack() {
 }
 
 package_lambdas() {
-    log_info "Packaging Lambda functions..."
-    "${SCRIPT_DIR}/package-lambdas.sh"
+    # The quarantine Lambda verifies the ONTAP management endpoint's TLS certificate against the
+    # Amazon FSx CA bundle when the events stack's OntapTlsVerify is true (the default), so the
+    # bundle is always packed: from ONTAP_CA_BUNDLE_FILE when set (no network), otherwise the
+    # bundle of $REGION downloaded from the URL the AWS documentation gives.
+    local bundle_args=(--with-ca-bundle --region "$REGION")
+    if [[ -n "${ONTAP_CA_BUNDLE_FILE:-}" ]]; then
+        bundle_args=(--ca-bundle-file "$ONTAP_CA_BUNDLE_FILE")
+    fi
+    # package-lambdas.sh uploads only with --upload, and the events stack reads the zips from
+    # LAMBDA_ARTIFACT_BUCKET, so upload whenever the bucket is known.
+    if [[ -n "${LAMBDA_ARTIFACT_BUCKET:-}" ]]; then
+        log_info "Packaging Lambda functions and uploading to s3://${LAMBDA_ARTIFACT_BUCKET}..."
+        "${SCRIPT_DIR}/package-lambdas.sh" --upload "${bundle_args[@]}"
+    else
+        log_info "Packaging Lambda functions (LAMBDA_ARTIFACT_BUCKET not set: nothing is uploaded)..."
+        "${SCRIPT_DIR}/package-lambdas.sh" "${bundle_args[@]}"
+    fi
 }
 
 deploy_network() {
@@ -158,9 +187,39 @@ deploy_network() {
     fi
 }
 
+# fsxadmin password for a new file system. storage.yaml has no default for FsxAdminPassword, so
+# without a value the deployment cannot succeed. Never echoed, never logged.
+FSX_PASSWORD=""
+PLACEHOLDER_PASSWORD="not-used-for-existing-fsx"
+
+load_admin_password() {
+    local value="${FSX_ADMIN_PASSWORD:-}"
+    if [[ -z "$value" ]]; then
+        if [[ -t 0 ]]; then
+            read -rsp "fsxadmin password for the new file system (8-50 characters, not echoed): " value
+            echo "" >&2
+        else
+            log_error "FSX_ADMIN_PASSWORD is required to create a new file system (storage, all)."
+            log_error "Set it in the environment, or run from a terminal to be prompted."
+            log_error "For an existing file system use: make deploy-storage-existing (USE_EXISTING_FSX=true)."
+            exit 1
+        fi
+    fi
+    if [[ ${#value} -lt 8 || ${#value} -gt 50 ]]; then
+        log_error "The fsxadmin password must be 8-50 characters (the value is not shown)."
+        exit 1
+    fi
+    if [[ "$value" == "$PLACEHOLDER_PASSWORD" ]]; then
+        log_error "That value is the placeholder for existing file systems, not a password."
+        exit 1
+    fi
+    FSX_PASSWORD="$value"
+}
+
 deploy_storage() {
     deploy_stack "${PROJECT_NAME}-storage-${ENV}" "storage.yaml" \
-        "ProjectName=$PROJECT_NAME" "Environment=$ENV"
+        "ProjectName=$PROJECT_NAME" "Environment=$ENV" \
+        "FsxAdminPassword=$FSX_PASSWORD"
 }
 
 deploy_events() {
@@ -226,6 +285,10 @@ deploy_observability() {
 validate_env
 confirm_production
 
+# Ask for the password before any stack is touched, so "all" cannot fail halfway at storage.
+if [[ "$STACK" == "storage" || "$STACK" == "all" ]]; then
+    load_admin_password
+fi
 if [[ "$STACK" != "package" ]]; then
     check_prerequisites
     lint_templates

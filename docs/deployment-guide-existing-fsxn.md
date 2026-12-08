@@ -36,6 +36,11 @@ Event-Driven Stack のデプロイには Lambda コードパッケージの S3 �
    ```bash
    ./scripts/package-lambdas.sh --upload --bucket $LAMBDA_ARTIFACT_BUCKET --with-ca-bundle --region $AWS_REGION
    ```
+   `./scripts/deploy.sh dev package` も、`LAMBDA_ARTIFACT_BUCKET` が設定されていれば同じ `--upload` で実行する。未設定のときは zip を作るだけで、何もアップロードしない（その旨をログに出す）。
+   With `LAMBDA_ARTIFACT_BUCKET` set, `./scripts/deploy.sh dev package` runs the same `--upload`; without it, the zips are built and nothing is uploaded (the log says so).
+   `./scripts/deploy.sh dev package` は、`AWS_REGION` の CA バンドルも取得して入れる（`--with-ca-bundle --region`）。取得済みのバンドルを使うときは `ONTAP_CA_BUNDLE_FILE` にパスを書く（ネットワークを使わない）。
+   `./scripts/deploy.sh dev package` also fetches and packs the CA bundle of `AWS_REGION` (`--with-ca-bundle --region`). To use a bundle you already downloaded, set its path in `ONTAP_CA_BUNDLE_FILE` (no network call).
+
    `--with-ca-bundle` は、`AWS_REGION` の Amazon FSx の CA バンドルを AWS の文書が示す URL から取り、隔離の Lambda の zip に入れる（このときだけネットワークが要る）。Event-Driven スタックのパラメーター `OntapTlsVerify` が `true`（既定）のとき、Lambda はこのバンドルで ONTAP の管理エンドポイントの TLS 証明書を検証する。バンドルなしで作った zip は、`true` のとき ONTAP との接続に失敗し、隔離は失敗して通知する。バンドルを入れない場合は、検証しないと承知して `OntapTlsVerify=false` を設定する（`make deploy-existing` はこのパラメーターを渡さないので、`false` にするときは Makefile の `--parameter-overrides` に足す）。ネットワークを使わずに自分で取ったバンドルを入れるには `--ca-bundle-file <ファイル>` を使う。詳細は[クイックスタートの Step 3](quickstart-deployment.md)。
 
 ### Stack Deployment Order
@@ -55,6 +60,8 @@ Event-Driven Stack のデプロイには Lambda コードパッケージの S3 �
 ```bash
 ./scripts/deploy.sh dev all
 ```
+`all` と `storage` は、新規のファイルシステムを作る経路である。`templates/storage.yaml` では `FsxAdminPassword` が必須のパラメーターなので、`scripts/deploy.sh` は、環境変数 `FSX_ADMIN_PASSWORD`（8〜50 文字）か、端末での入力（画面に表示しない）から値を読み、`--parameter-overrides` で渡す。どちらも得られないときは、AWS を呼ぶ前に止まる。値はログにも標準出力にも出さない。ただし `aws` コマンドの引数には載るので、同じホストの他のユーザーが `ps` で見られる環境では使わない。既存のファイルシステムを使うときは、`scripts/deploy.sh` ではなく `make deploy-existing` と `make deploy-storage-existing` を使う。
+`all` and `storage` create a new file system. `FsxAdminPassword` is a required parameter of `templates/storage.yaml`, so `scripts/deploy.sh` reads it from the environment variable `FSX_ADMIN_PASSWORD` (8-50 characters) or from a prompt that does not echo, and passes it with `--parameter-overrides`; with neither, it stops before any AWS call. The value is never written to the log or standard output, but it is in the argument list of the `aws` process, so do not use this on a host where other users can read `ps`. For an existing file system use `make deploy-existing` and `make deploy-storage-existing` instead of `scripts/deploy.sh`.
 
 ## Step 1: 情報収集
 
@@ -184,6 +191,49 @@ aws cloudformation deploy \
 - `scripts/deploy.sh` は `ProjectName` を `fsxn-cyber-resilience` に固定している。`ProjectName` を変えるときは `make` か `aws cloudformation deploy` を使う
 
 Stack names follow `<ProjectName>-<network|storage|events>-<Environment>`. Queue, topic, role and function names and export names inside the templates carry the same two values, so a second stack of the same kind with the same two values collides whatever its stack name is. To keep a second copy in one account and Region, change `Environment` or `ProjectName`; `scripts/deploy.sh` fixes `ProjectName`, so use `make` or `aws cloudformation deploy` for that.
+
+### 管理エンドポイントの TLS 検証 / TLS verification of the management endpoint
+
+`solutions/shared/ontap_client.py` の `OntapClient` は、既定でサーバー証明書を検証する（以前は検証しなかった）。AWS のドキュメントは、`fsxadmin` で ONTAP REST API を呼ぶときの選択肢を 2 つ挙げている。TLS 検証を無効にするか、リージョンごとの AWS の認証局（CA）のバンドルを信頼するかである（[Managing FSx for ONTAP resources using NetApp applications](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/managing-resources-ontap-apps.html) の「Using the ONTAP REST API」）。バンドルは、公開リージョンでは `https://fsx-aws-certificates.s3.amazonaws.com/bundle-<aws-region>.pem` にある（GovCloud と中国リージョンの URL は同じ文書にある）。`ap-northeast-1` のバンドルを取得して読むと、証明書は 1 枚で、発行者と主体がともに `Amazon FSx Root CA 1 for ap-northeast-1` だった（取得は 1 回、読んだだけで、管理エンドポイントへの接続では試していない）。`certifi` 2026.11.20 のバンドルには、この名前の証明書がなかった。既定の信頼ストアだけでは検証が通らないので、バンドルを渡す。なお、AWS のドキュメントの `curl` の例は `-k` を付けている。
+
+| 設定 | 動作 |
+|---|---|
+| どちらも未設定（既定） | 既定の信頼ストアで検証する。FSx の CA は入っていないので、接続は `OntapTlsError` で失敗する |
+| `ONTAP_CA_BUNDLE=<PEM ファイルのパス>` | そのバンドルで検証する。ファイルがなければ、クライアントの作成時に `FileNotFoundError` |
+| `ONTAP_TLS_VERIFY=false`（`0`、`no`、`off` も同じ） | 検証しない。クライアントごとに 1 回、WARNING を出す。バンドルは無視する |
+
+`ONTAP_TLS_VERIFY` は、上の 4 つの値以外（空、`true`、綴りの誤り）では検証を有効のままにする。
+
+バンドルは次のように取得し、Lambda のパッケージに入れるか、レイヤーに置いて、`ONTAP_CA_BUNDLE` でそのパスを指す。
+
+```bash
+curl -fsSo bundle-ap-northeast-1.pem https://fsx-aws-certificates.s3.amazonaws.com/bundle-ap-northeast-1.pem
+openssl x509 -in bundle-ap-northeast-1.pem -noout -subject -fingerprint -sha256
+```
+
+**既存のデプロイへの影響**: テンプレート `templates/event-driven.yaml` は、まだ `ONTAP_CA_BUNDLE` も `ONTAP_TLS_VERIFY` も Lambda に渡していない（テンプレートの変更は別の PR）。この変更を取り込んだ Lambda は、環境変数の追加なしでは、管理エンドポイントへの接続を `OntapTlsError` で拒否する。隔離の Lambda では、`restrict_export_policy` が例外を返し、Step Functions の `States.ALL` の Catch が `NotifyFailure` へ進むので、エクスポートポリシーは変わらず（隔離は掛からず）、通知が出る。この動作は、テンプレートの状態機械の記述を読んで確かめた。実機では確かめていない。取り込み前に、次のどちらかを済ませる。
+
+1. バンドルをパッケージに入れ、`ONTAP_CA_BUNDLE` を設定する（推奨。接続先をバンドルの CA で確かめる）。
+2. 検証しないことを受け入れて、`ONTAP_TLS_VERIFY=false` を設定する。接続先が本物の管理エンドポイントかを TLS では確かめられないので、Lambda のセキュリティグループから管理エンドポイントへの経路を限定する。
+
+`OntapClient` を使う他の Lambda（コンプライアンス収集、ARP の有効化、セキュリティ設定のカスタムリソース）も同じ設定を読む。バンドルが管理エンドポイントのホスト名と合うか（証明書の名前の検査）は、この PR では確かめていない。
+
+`OntapClient` in `solutions/shared/ontap_client.py` now verifies the server certificate by default (it did not before). The AWS documentation gives two options for calling the ONTAP REST API with `fsxadmin`: disable TLS validation, or trust the per-Region AWS certificate authority bundle ([Managing FSx for ONTAP resources using NetApp applications](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/managing-resources-ontap-apps.html), "Using the ONTAP REST API"). For public Regions the bundle is at `https://fsx-aws-certificates.s3.amazonaws.com/bundle-<aws-region>.pem` (the GovCloud and China URLs are in the same page). The `ap-northeast-1` bundle, fetched once and only read, holds one certificate whose issuer and subject are both `Amazon FSx Root CA 1 for ap-northeast-1`; no connection to a management endpoint was made. The `certifi` 2026.11.20 bundle has no certificate with that name, so the default trust store alone does not verify the endpoint: pass the bundle. The `curl` examples in the AWS documentation use `-k`.
+
+| Setting | Behavior |
+|---|---|
+| Neither set (default) | Verifies against the default trust store, which has no FSx CA, so the connection fails with `OntapTlsError` |
+| `ONTAP_CA_BUNDLE=<PEM file path>` | Verifies against that bundle; a missing file raises `FileNotFoundError` when the client is created |
+| `ONTAP_TLS_VERIFY=false` (`0`, `no`, `off` too) | Does not verify; logs one WARNING per client; ignores the bundle |
+
+Any other value of `ONTAP_TLS_VERIFY` (empty, `true`, a typo) keeps verification on.
+
+**Impact on existing deployments**: `templates/event-driven.yaml` does not yet pass `ONTAP_CA_BUNDLE` or `ONTAP_TLS_VERIFY` to the Lambda (the template change is a separate PR). A Lambda built from this change refuses the management endpoint with `OntapTlsError` unless one of them is set. In the quarantine Lambda, `restrict_export_policy` then raises, the `States.ALL` Catch of the state machine goes to `NotifyFailure`, the export policy stays as it was (no quarantine is applied) and a notification is sent. This was read from the state machine definition and not run on a real file system. Before taking the change, do one of these:
+
+1. Put the bundle in the package and set `ONTAP_CA_BUNDLE` (recommended; the bundle's CA authenticates the endpoint).
+2. Accept unauthenticated connections and set `ONTAP_TLS_VERIFY=false`; restrict the path from the Lambda security group to the management endpoint, because TLS no longer confirms the peer.
+
+The other Lambdas that use `OntapClient` (compliance collector, ARP enablement, the security-configuration custom resource) read the same settings. Whether the bundle matches the management endpoint host name (the certificate name check) was not tested in this change.
 
 ## Step 6: Storage Stack のデプロイと ONTAP セキュリティ設定
 

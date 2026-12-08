@@ -346,7 +346,8 @@ class HandoffSandbox:
         if Path("/proc/self/stat").exists():
             try:
                 stat = Path(f"/proc/{pid}/stat").read_text(encoding="ascii", errors="replace")
-            except FileNotFoundError:
+            except (FileNotFoundError, ProcessLookupError):
+                # The process exited between the kill check and the read.
                 return False
             fields = stat.rpartition(")")[2].split()
             return bool(fields) and fields[0] not in ("Z", "X")
