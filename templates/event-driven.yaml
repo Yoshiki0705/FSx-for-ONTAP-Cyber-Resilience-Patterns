@@ -96,8 +96,8 @@ Parameters:
       snapshot cannot be deleted, and neither can the volume while it holds an unexpired locked
       snapshot. ONTAP accepts the lock only on volumes with snapshot locking enabled and a
       compliance clock initialized; on other volumes the lock step fails, the workflow records
-      lockError and still quarantines. The lock step has not been run against a real file
-      system in this repository; try it on a throwaway volume with a short value first.
+      lockError and still quarantines. The lock step was run once on AWS
+      (2026-12-09, ONTAP 9.19.1P4, a 1-hour lock on a throwaway volume); try it the same way first.
 
   IngestionQueueAgeAlarmThresholdSeconds:
     Type: Number

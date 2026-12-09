@@ -414,7 +414,7 @@ class OntapClient:
 
         Uses ``snaplock_expiry_time``, the lock field of the snapshot (``expiry_time`` is the
         ordinary expiry and does not lock). ONTAP refuses the change on a volume without
-        snapshot locking enabled. Not run against a real file system in this repository.
+        snapshot locking enabled. Run once against FSx for ONTAP (ONTAP 9.19.1P4, 2026-12-09).
 
         Args:
             volume_uuid: Volume UUID.
