@@ -2076,6 +2076,27 @@
       ],
       "observation": "2026-12-08, ap-northeast-1: a message move task from the batch-scan result DLQ (source: an SQS queue) to its source queue completed (2 of 2 moved). The PutEvents resend from an EventBridge rule DLQ (notification rule, quarantine rule) delivered the event to its target once each. A move task from an EventBridge rule DLQ was not attempted.",
       "note": "Reverify when the API reference changes the note on supported sources."
+    },
+    {
+      "id": "E-069",
+      "claim": "On FSx for ONTAP, a snapshot locked with a one-hour tamperproof lock (set through the ONTAP REST API by the quarantine workflow) could not be deleted before its expiry through the ONTAP REST API or the FSx API, and the FSx API refused to delete the volume that held it. After the expiry both were deleted.",
+      "subject": "Deleting a locked forensic snapshot and its volume before the lock expiry, 2026-12-09, ap-northeast-1",
+      "tier": "verified",
+      "premise": false,
+      "sources": [],
+      "observation": "2026-12-09 (UTC 00:33-01:47), ap-northeast-1, one SINGLE_AZ_1 file system, ONTAP 9.19.1P4, one 1 GiB throwaway volume with snapshot locking enabled; compliance clocks already initialized. Lock expiry 01:33:36Z. ONTAP REST DELETE of the locked snapshot: 202, job failure code 524481, snapshot still listed. FSx API DeleteSnapshot: DELETING, AVAILABLE again within 51 s, no LifecycleTransitionReason. FSx API DeleteVolume (SkipFinalBackup): DELETING, CREATED within about 45 s, LifecycleTransitionReason 'Cannot delete the volume because it contains a locked snapshot. Try again once the retention period of the locked snapshot has expired.' Control: an unlocked FSx snapshot of the same volume was deleted by its first DeleteSnapshot. After the expiry, DeleteSnapshot gave SnapshotNotFound within 50 s and DeleteVolume removed the volume. n=1 per call.",
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Behaviour matches the documented purpose of snapshot locking (E-057); this entry records the observed API responses."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "appears_in": [
+        "docs/runbooks/ransomware-recovery.md",
+        "docs/quickstart-deployment.md"
+      ],
+      "note": "Reverify on a later ONTAP version or when the FSx API documents DeleteSnapshot and DeleteVolume responses for locked snapshots."
     }
   ]
 }
