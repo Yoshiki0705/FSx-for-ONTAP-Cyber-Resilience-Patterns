@@ -136,7 +136,7 @@ flowchart TB
 |-----------|------|
 | [FSx for ONTAP Adoption Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook) | このリポジトリのパターンの設計判断（どの制御を選ぶか、何が不可逆か、承認をどう取るか）を持つ。手順は本リポジトリ、可否と理由は Playbook にある |
 | [FSx for ONTAP Observability Integrations](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations) | 検知 & 応答プリミティブ（自動遮断、EMS パイプライン、検証済み復旧） |
-| [FSx for ONTAP S3 Access Points Serverless Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns) | 監査 & 復旧ワークフローで使用する S3 AP ライフサイクルパターン |
+| [FSx for ONTAP S3 Access Points Serverless Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns) | 監査 & 復旧ワークフローで使用する S3 Access Points のライフサイクルパターン。[archive-verify-delete](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns/tree/main/solutions/data-lifecycle/archive-verify-delete) は、アクセス頻度の低いファイルを S3 Glacier 系へコピーし、チェックサムの一致と承認の後にだけボリュームから取り除く実装で、承認の記録に署名する。取り除いた後も残るコピーは[こちら](../data-protection/deletion-requests-and-retained-copies.md) |
 | [FSx for ONTAP Agentic Access-Aware RAG](https://github.com/Yoshiki0705/FSx-for-ONTAP-Agentic-Access-Aware-RAG) | 本リポジトリが保護する同じデータ上でのパーミッション認識 AI/RAG |
 
 統合ガイド: [JA](companion-repos-integration.md) | [EN](../en/companion-repos-integration.md)
