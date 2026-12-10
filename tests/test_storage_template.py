@@ -255,14 +255,39 @@ class TestStorageTemplate:
         assert snaplock["SnaplockType"] in ["COMPLIANCE", "ENTERPRISE"]
         assert "RetentionPeriod" in snaplock
 
-    def test_volume_snaplock_privileged_delete_disabled(self, template: dict) -> None:
-        """SnapLock volume must have privileged delete permanently disabled."""
+    def test_volume_snaplock_privileged_delete_is_a_parameter_that_defaults_to_disabled(self, template: dict) -> None:
+        """Privileged delete comes from a parameter whose default can still be changed later.
+
+        PERMANENTLY_DISABLED is irreversible (issue #36), so it stays available but is never the default.
+        """
         vol = template["Resources"]["VolumeSnaplock"]["Properties"]["OntapConfiguration"]
         snaplock = vol["SnaplockConfiguration"]
-        assert snaplock["PrivilegedDelete"] == "PERMANENTLY_DISABLED"
+        assert snaplock["PrivilegedDelete"] == {"": "SnaplockPrivilegedDelete"}
+        param = template["Parameters"]["SnaplockPrivilegedDelete"]
+        assert param["Default"] == "DISABLED"
+        # ENABLED needs an audit log volume in the same SVM first, which this template does not create.
+        assert set(param["AllowedValues"]) == {"DISABLED", "PERMANENTLY_DISABLED"}
+        assert "irreversible" in param["Description"]
+
+    def test_the_worm_volume_is_opt_in(self, template: dict) -> None:
+        """The WORM volume is created only when EnableSnaplockVolume is 'true' (default 'false')."""
+        assert template["Parameters"]["EnableSnaplockVolume"]["Default"] == "false"
+        condition = template["Conditions"]["CreateSnaplockVolume"]
+        text = json.dumps(condition)
+        assert "CreateNewSvm" in text and "EnableSnaplockVolume" in text
+        assert template["Resources"]["VolumeSnaplock"]["Condition"] == "CreateSnaplockVolume"
+        assert template["Outputs"]["VolumeSnaplockId"]["Condition"] == "CreateSnaplockVolume"
+
+    def test_the_fsxadmin_password_can_come_from_a_secret(self, template: dict) -> None:
+        """With FsxAdminPasswordSecretArn set, the file system reads a dynamic reference (#122)."""
+        value = template["Resources"]["FsxFileSystem"]["Properties"]["OntapConfiguration"]["FsxAdminPassword"]
+        text = json.dumps(value)
+        assert "HasFsxAdminPasswordSecret" in text
+        assert "{{resolve:secretsmanager:${FsxAdminPasswordSecretArn}:SecretString:password}}" in text
+        assert template["Parameters"]["FsxAdminPasswordSecretArn"]["Default"] == ""
 
     def test_volume_snaplock_no_tiering(self, template: dict) -> None:
-        """SnapLock volume must NOT use capacity pool tiering (data integrity)."""
+        """The WORM volume keeps TieringPolicy NONE: a template choice, not an AWS requirement."""
         vol = template["Resources"]["VolumeSnaplock"]["Properties"]["OntapConfiguration"]
         assert vol["TieringPolicy"]["Name"] == "NONE"
 
@@ -427,7 +452,7 @@ class TestBringYourOwnFsx:
         assert resources["VolumeProduction"].get("Condition") == "CreateNewSvm"
         assert resources["VolumeAudit"].get("Condition") == "CreateNewSvm"
         assert resources["VolumeAuditProduction"].get("Condition") == "CreateNewSvm"
-        assert resources["VolumeSnaplock"].get("Condition") == "CreateNewSvm"
+        assert resources["VolumeSnaplock"].get("Condition") == "CreateSnaplockVolume"
 
     def test_management_endpoint_output(self, template: dict) -> None:
         """Must output ManagementEndpoint (works for both new and existing)."""
