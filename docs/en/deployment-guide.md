@@ -69,25 +69,13 @@ SnapMirror lag monitoring is not a template in this repository. See [SnapMirror 
 |---|----------|-------------|-------------|--------------|
 | 8 | `hub-aggregation.yaml` | Central EventBridge bus for aggregated security events | ~2 min | None (hub account) |
 | 9 | `spoke-monitoring.yaml` | Cross-account EventBridge forwarding (StackSet-ready) | ~2 min | hub-aggregation |
-| 10 | `siem-integration.yaml` | Security Hub, SIEM forwarder (Splunk/QRadar/CEF), compliance collector | ~5 min | event-driven |
-| 11 | `main.yaml` | Root nested stack (orchestrates network + storage + event-driven) | ~35 min | S3 bucket with templates |
+| 10 | `main.yaml` | Root nested stack (orchestrates network + storage + event-driven) | ~35 min | S3 bucket with templates |
 
 ---
 
-## Lambda Concurrency and Dead-Letter Queue (siem-integration)
+## Dead-Letter Queues of the SQS-Invoked Lambdas
 
-The EventBridge-triggered Lambda function in `siem-integration.yaml` caps its concurrency and keeps failed events in its own SQS queue. `siem-integration.yaml` is not nested in `main.yaml`, so deploy it as a separate stack.
-
-| Function | Template | Reserved concurrency | Dead-letter queue | Alarm |
-|----------|----------|----------------------|-------------------|-------|
-| `SecurityHubPublisherLambda` | `siem-integration.yaml` | `SecurityHubPublisherReservedConcurrency` (default 10) | `SecurityHubPublisherDlq` | `SecurityHubPublisherDlqAlarm` |
-
-- The queue is encrypted with the AWS managed key `alias/aws/sqs`, keeps messages for 14 days, and is deleted with its stack.
-- The execution role may call `sqs:SendMessage` only on this queue.
-- The alarm fires when 1 or more messages are visible in the queue (5-minute period) and notifies the SNS topic in `SecurityAlertTopicArn`. A message in the queue means the function failed after Lambda's retries; the event stays there for 14 days for inspection.
-- `SecurityHubPublisherReservedConcurrency` (Number, default 10, minimum 1): Lambda keeps 100 executions of the account's concurrency unreserved, so the value can be at most the account's unreserved concurrency minus 100. See [Lambda reserved concurrency](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html). In an account with the default limit of 1,000 executions and no other reservations, 900 is the upper bound.
 - `EventTransformerLambda` in `event-driven.yaml` reads from SQS queues. For SQS event sources, AWS places the dead-letter queue on the source queue instead of the function, and both source queues already have a `RedrivePolicy`. The template records this as a Checkov skip for `CKV_AWS_116`.
-- Not measured: these changes were checked with cfn-lint, Checkov and unit tests only, and have not been deployed.
 
 ## SnapMirror Lag Monitoring
 
@@ -119,7 +107,7 @@ The `LagMonitorLambda` in the removed `dr-replication.yaml` was a placeholder: i
 
 ## Security Alert Topic Encryption
 
-`event-driven.yaml` encrypts `SecurityAlertTopic` with a customer managed key (`AlertTopicKey`, key rotation on) instead of the AWS managed key `aws/sns`. In a test, a CloudWatch alarm action that named a topic encrypted with `aws/sns` failed [E-039]. Five alarms notify this topic: the dead-letter queue alarm in `event-driven.yaml`, the three alarms in `observability.yaml`, and the dead-letter queue alarm in `siem-integration.yaml`. Going by that test, these alarms could not notify through the topic while it used `aws/sns`. The stack also had no topic policy, and in a test an EventBridge rule delivered nothing to a topic that has only the default policy [E-040], so the `RuleNotification` rule would not have delivered either.
+`event-driven.yaml` encrypts `SecurityAlertTopic` with a customer managed key (`AlertTopicKey`, key rotation on) instead of the AWS managed key `aws/sns`. In a test, a CloudWatch alarm action that named a topic encrypted with `aws/sns` failed [E-039]. Four alarms notify this topic: the dead-letter queue alarm in `event-driven.yaml` and the three alarms in `observability.yaml`. Going by that test, these alarms could not notify through the topic while it used `aws/sns`. The stack also had no topic policy, and in a test an EventBridge rule delivered nothing to a topic that has only the default policy [E-040], so the `RuleNotification` rule would not have delivered either.
 
 ### What the stack creates
 
@@ -128,12 +116,11 @@ The `LagMonitorLambda` in the removed `dr-replication.yaml` was a placeholder: i
 | `AlertTopicKey` and its alias | Encrypts the topic. The account root administers the key. CloudWatch and EventBridge in the same account may call `kms:Decrypt` and `kms:GenerateDataKey*` |
 | `SecurityAlertTopicPolicy` | Lets the account owner manage the topic, and lets CloudWatch and EventBridge in the same account publish |
 | KMS permission on `StepFunctionsExecutionRole` | Lets the quarantine workflow publish alerts to the encrypted topic |
-| KMS permission on `ComplianceCollectorRole` in `siem-integration.yaml` | The key lives in another stack, so the permission is limited to use through SNS (`kms:ViaService`) |
 | Output `AlertTopicKeyArn` | The key ARN for other publishers |
 
 ### Permission another publisher needs
 
-An identity that calls `sns:Publish` on the topic also needs `kms:GenerateDataKey` and `kms:Decrypt` on `AlertTopicKeyArn`, or the same `kms:ViaService` condition as `ComplianceCollectorRole`. A role with only `sns:Publish` got `KMSAccessDenied`.
+An identity that calls `sns:Publish` on the topic also needs `kms:GenerateDataKey` and `kms:Decrypt` on `AlertTopicKeyArn`, or the same permissions limited with a `kms:ViaService` condition for `sns.<region>.amazonaws.com`. A role with only `sns:Publish` got `KMSAccessDenied`.
 
 ### Measured results
 
@@ -342,7 +329,7 @@ The stacks create no KMS keys of their own. With the default parameters, encrypt
 | Parameter | Templates | Applies to |
 |-----------|-----------|------------|
 | `LogGroupKmsKeyArn` | `network.yaml`, `event-driven.yaml`, `main.yaml` | VPC Flow Logs log group (created only when the stack creates the VPC) and the Step Functions log group |
-| `LambdaEnvKmsKeyArn` | `event-driven.yaml`, `siem-integration.yaml`, `main.yaml` (passed to the Event-Driven stack only) | Environment variables of the quarantine action, event transformer and Security Hub publisher Lambda functions |
+| `LambdaEnvKmsKeyArn` | `event-driven.yaml`, `main.yaml` (passed to the Event-Driven stack only) | Environment variables of the quarantine action and event transformer Lambda functions |
 
 Key requirements for `LogGroupKmsKeyArn`, from the [CloudWatch Logs documentation](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/encrypt-log-data-kms.html):
 
@@ -529,7 +516,7 @@ Scanners require outbound HTTPS for signature updates:
 After deployment, navigate to CloudWatch → Dashboards → `fsxn-cyber-resilience-security-<env>`.
 
 Widgets include: Security Events Received, Malware Detected, Ransomware Alerts (ARP),
-Quarantine Actions, Scanner Health, Step Functions Executions, SQS DLQ depth.
+Quarantine Actions, Step Functions Executions, SQS DLQ depth.
 
 ### Alarm Thresholds
 
@@ -538,7 +525,6 @@ Quarantine Actions, Scanner Health, Step Functions Executions, SQS DLQ depth.
 | Malware burst | >10 detections / 5 min | SNS → email |
 | SQS DLQ depth | >0 messages | SNS → email |
 | ARP alert | >0 ransomware events | SNS → email |
-| Scanner health | No heartbeat for 5 min | SNS → email |
 
 ---
 

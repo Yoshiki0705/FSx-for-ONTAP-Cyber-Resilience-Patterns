@@ -27,7 +27,7 @@
 | 記事のセクション | 本リポジトリのレイヤー | 該当パス |
 |-----------------|---------------------|---------|
 | アーキテクチャ（SNS → Lambda → ONTAP REST API） | イベント駆動型レスポンス | `solutions/event-driven-response/` |
-| ARP/AI 検知フロー | ストレージネイティブ（ARP） | `solutions/ontap-native/` |
+| ARP/AI 検知フロー | ストレージネイティブ（ARP） | `docs/ontap-native/` |
 | NFS 用 NACL deny | ネットワークレイヤー | `templates/network.yaml` |
 | SnapMirror ラグ監視 | データ保護 | [`deployment-guide.md`](deployment-guide.md) の「SnapMirror ラグ監視」 |
 | NIST CSF 2.0 機能マップ | フレームワークマッピング | [`cyber-resilience-framework-mapping.md`](cyber-resilience-framework-mapping.md) |
@@ -39,7 +39,7 @@
 
 | Part (EN) | Part (JA) | トピック | 本リポジトリとの関連 |
 |-----------|-----------|---------|-------------------|
-| Part 3 | Part 2 | ARP + FPolicy イベント駆動型検知 | `solutions/ontap-native/` — ARP 設定パターン |
+| Part 3 | Part 2 | ARP + FPolicy イベント駆動型検知 | `docs/ontap-native/` — ARP 設定パターン |
 | Part 17 | Part 5 | CloudWatch Log Alarm（Metric Filter 不要） | `templates/observability.yaml` — アラームパターン |
 | Part 18 | Part 6 | 自動アクセス遮断 | `solutions/event-driven-response/` — 応答オーケストレーション |
 

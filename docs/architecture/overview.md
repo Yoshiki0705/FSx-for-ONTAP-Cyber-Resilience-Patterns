@@ -304,11 +304,11 @@ graph TD
     STOR --> EVT
 ```
 
-`main.yaml` が nested stack として参照するのは上の 3 本。次の 7 本は個別にデプロイする: scanning、scanning-ha、observability、cost-scheduler、siem-integration、hub-aggregation、spoke-monitoring。
-`main.yaml` nests only the three stacks above. These 7 templates are deployed separately: scanning, scanning-ha, observability, cost-scheduler, siem-integration, hub-aggregation, spoke-monitoring.
+`main.yaml` が nested stack として参照するのは上の 3 本。次の 6 本は個別にデプロイする: scanning、scanning-ha、observability、cost-scheduler、hub-aggregation、spoke-monitoring。
+`main.yaml` nests only the three stacks above. These 6 templates are deployed separately: scanning, scanning-ha, observability, cost-scheduler, hub-aggregation, spoke-monitoring.
 
-ARP と FPolicy の設定用の Custom Resource ハンドラ（`solutions/ontap-native/lambda/security_config_handler.py`）はあるが、2026-10 時点でどのテンプレートからも参照されていない。設定は `docs/ontap-native/` の CLI / REST の手順で行う。
-A Custom Resource handler for ARP and FPolicy settings exists (`solutions/ontap-native/lambda/security_config_handler.py`), but as of 2026-10 no template references it. Configure these settings with the CLI / REST steps in `docs/ontap-native/`.
+ARP と FPolicy の設定は `docs/ontap-native/` の CLI / REST の手順で行う。
+Configure ARP and FPolicy settings with the CLI / REST steps in `docs/ontap-native/`.
 
 環境別パラメータは `parameters/dev.json`, `parameters/staging.json`, `parameters/production.json` で管理。
 
@@ -348,11 +348,10 @@ Phase 1 Complete (現在):
 
 **Phase 2 (Production Readiness):**
 1. Multi-AZ Scanner HA (Auto Scaling Group)
-2. ARP Lifecycle Manager (dry_run → enabled 自動移行)
-3. DR / SnapMirror Cross-Region レプリケーション
-4. Multi-Admin Verification (MAV) 統合（`fsxadmin` では有効化が拒否された（9.18.1P6、1 回の観測）ため、別の経路が使えるかの確認後 [E-025]）
-5. コスト最適化 (dev 環境のスキャナー時間帯停止)
-6. 運用ランブック拡充
+2. DR / SnapMirror Cross-Region レプリケーション
+3. Multi-Admin Verification (MAV) 統合（`fsxadmin` では有効化が拒否された（9.18.1P6、1 回の観測）ため、別の経路が使えるかの確認後 [E-025]）
+4. コスト最適化 (dev 環境のスキャナー時間帯停止)
+5. 運用ランブック拡充
 
 **Phase 3 (Enterprise Extensions):**
 1. AWS Security Hub 統合

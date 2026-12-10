@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Package Lambda functions into deployment zip archives.
+# Package the two Lambda functions that templates/event-driven.yaml deploys (event-transformer,
+# quarantine-action) into deployment zip archives.
 #
 # Each Lambda is bundled with its source code and shared dependencies,
 # then optionally uploaded to an S3 bucket for CloudFormation deployment.
@@ -322,7 +323,7 @@ prepare_ca_bundle || exit 1
 # Create output directory
 mkdir -p "$OUTPUT_DIR"
 
-log_info "Lambda Packaging — 4 functions"
+log_info "Lambda Packaging — 2 functions"
 log_info "Output: ${OUTPUT_DIR}/"
 [[ "$UPLOAD" == "true" ]] && log_info "Upload: s3://${S3_BUCKET}/${S3_PREFIX}/"
 if [[ -z "$CA_BUNDLE_PATH" ]]; then
@@ -354,28 +355,10 @@ if [[ -n "$zip_name" ]]; then
     MANIFEST_ENTRIES="${MANIFEST_ENTRIES}  \"quarantine-action\": \"${zip_name}\""
 fi
 
-# 3. Verdict Handler (Deep Instinct)
-zip_name=$(package_one "verdict-handler" "solutions/deep-instinct" "verdict_handler.py" "false") || { ERRORS=$((ERRORS + 1)); zip_name=""; }
-if [[ -n "$zip_name" ]]; then
-    validate_zip "${OUTPUT_DIR}/${zip_name}" "verdict_handler.py" || ERRORS=$((ERRORS + 1))
-    [[ "$UPLOAD" == "true" ]] && { upload_to_s3 "$zip_name" || ERRORS=$((ERRORS + 1)); }
-    [[ -n "$MANIFEST_ENTRIES" ]] && MANIFEST_ENTRIES="${MANIFEST_ENTRIES},"$'\n'
-    MANIFEST_ENTRIES="${MANIFEST_ENTRIES}  \"verdict-handler\": \"${zip_name}\""
-fi
-
-# 4. Scan Result Handler (TrendAI)
-zip_name=$(package_one "scan-result-handler" "solutions/trendai-file-security" "scan_result_handler.py" "false") || { ERRORS=$((ERRORS + 1)); zip_name=""; }
-if [[ -n "$zip_name" ]]; then
-    validate_zip "${OUTPUT_DIR}/${zip_name}" "scan_result_handler.py" || ERRORS=$((ERRORS + 1))
-    [[ "$UPLOAD" == "true" ]] && { upload_to_s3 "$zip_name" || ERRORS=$((ERRORS + 1)); }
-    [[ -n "$MANIFEST_ENTRIES" ]] && MANIFEST_ENTRIES="${MANIFEST_ENTRIES},"$'\n'
-    MANIFEST_ENTRIES="${MANIFEST_ENTRIES}  \"scan-result-handler\": \"${zip_name}\""
-fi
-
 # --- Summary ---
 echo "" >&2
 if [[ $ERRORS -eq 0 ]]; then
-    log_info "All 4 Lambda packages created successfully."
+    log_info "All 2 Lambda packages created successfully."
 else
     log_error "${ERRORS} error(s) during packaging."
     exit 1

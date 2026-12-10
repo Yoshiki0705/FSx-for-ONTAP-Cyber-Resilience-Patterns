@@ -99,13 +99,11 @@ flowchart TB
 
 | ソリューション | ディレクトリ | 説明 |
 |--------------|------------|------|
-| ONTAP ネイティブセキュリティ | `solutions/ontap-native/` | ARP, FPolicy, SnapLock, MAV 構成（MAV は ONTAP 一般の手順。[E-025](../agent/evidence-ledger.json) を参照） |
-| TrendAI File Security | `solutions/trendai-file-security/` | Vision One Vscan/ICAP + S3 AP 統合 |
-| Deep Instinct | `solutions/deep-instinct/` | AI ファイルスキャンパターン |
+| ONTAP ネイティブセキュリティ | `docs/ontap-native/` | ARP, FPolicy, SnapLock, MAV の構成ガイド（文書のみ。テンプレートもコードもない。MAV は ONTAP 一般の手順。[E-025](../agent/evidence-ledger.json) を参照） |
+| TrendAI File Security | `solutions/trendai-file-security/` | Vision One Vscan/ICAP + S3 AP 統合のメモ（README のみ。ハンドラのコードはない。`docs/trendai-file-security/` を参照） |
+| Deep Instinct | `solutions/deep-instinct/` | AI ファイルスキャンのメモ（README のみ。ハンドラのコードはない。`docs/deep-instinct/` を参照） |
 | イベント駆動応答 | `solutions/event-driven-response/` | FPolicy → EventBridge → Step Functions |
 | 可観測性 | `solutions/observability/` | セキュリティメトリクス & CloudWatch ダッシュボード |
-| SIEM 統合 | `solutions/siem/` | Security Hub, Splunk/QRadar/CEF コネクター |
-| 統制の確認とエクスポート | `solutions/compliance/` | ARP、FPolicy、暗号化、Snapshot ポリシーの 4 項目の状態を日次に記録してエクスポートする。コードは各項目に SOC 2 と ISO 27001 の統制番号を付けているが、番号は暫定なので、自分の使う規格の版で確かめてから使う。エクスポートの結果は、監査の報告書でも、どちらの規格への適合の表明でもない |
 | ONTAP カタログのスナップショット | `solutions/ontap-catalog-snapshot/` | ONTAP の版ごとに、管理者が使える CLI コマンドと REST API を記録し、差分を残す Lambda（[エージェント向けプロンプト](../agent-prompts/ontap-catalog-snapshot.md)）|
 | 共有ライブラリ | `solutions/shared/` | ONTAP REST API クライアント |
 

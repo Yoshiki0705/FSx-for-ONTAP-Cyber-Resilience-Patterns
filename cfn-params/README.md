@@ -31,7 +31,6 @@ aws cloudformation create-stack \
 | `cost-scheduler.example.json` | `cost-scheduler.yaml` | Non-production cost savings |
 | `hub-aggregation.example.json` | `hub-aggregation.yaml` | Central hub account |
 | `spoke-monitoring.example.json` | `spoke-monitoring.yaml` | Workload accounts |
-| `siem-integration.example.json` | `siem-integration.yaml` | Security Hub / SIEM |
 | `main.example.json` | `main.yaml` | Nested stack orchestration |
 | `demo-ad-environment.example.json` | `shared/templates/demo-ad-environment.yaml` | AD demo environment (Pattern A) |
 

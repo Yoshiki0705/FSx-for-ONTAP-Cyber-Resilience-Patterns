@@ -27,7 +27,7 @@ These articles describe the automated response module (`ontap_response.py`) from
 | Article Section | This Repo's Layer | Relevant Path |
 |-----------------|-------------------|---------------|
 | Architecture (SNS → Lambda → ONTAP REST API) | Event-driven response | `solutions/event-driven-response/` |
-| ARP/AI detection flow | Storage-native (ARP) | `solutions/ontap-native/` |
+| ARP/AI detection flow | Storage-native (ARP) | `docs/ontap-native/` |
 | NACL deny for NFS | Network layer | `templates/network.yaml` |
 | SnapMirror lag monitoring | Data protection | [`deployment-guide.md`](deployment-guide.md#snapmirror-lag-monitoring) |
 | NIST CSF 2.0 capability map | Framework mapping | [`cyber-resilience-framework-mapping.md`](cyber-resilience-framework-mapping.md) |
@@ -39,7 +39,7 @@ The articles above are Part 18 (EN) / Part 6 (JA) of the "Serverless Observabili
 
 | Part (EN) | Part (JA) | Topic | Relevance to This Repo |
 |-----------|-----------|-------|------------------------|
-| Part 3 | Part 2 | ARP + FPolicy event-driven detection | `solutions/ontap-native/` — ARP configuration patterns |
+| Part 3 | Part 2 | ARP + FPolicy event-driven detection | `docs/ontap-native/` — ARP configuration patterns |
 | Part 17 | Part 5 | CloudWatch Log Alarm (no Metric Filter) | `templates/observability.yaml` — alarm patterns |
 | Part 18 | Part 6 | Automated access blocking | `solutions/event-driven-response/` — response orchestration |
 

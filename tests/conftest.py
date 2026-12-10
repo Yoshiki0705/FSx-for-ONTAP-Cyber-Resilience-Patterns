@@ -14,12 +14,9 @@ PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "solutions" / "shared"))
 sys.path.insert(0, str(PROJECT_ROOT / "solutions" / "event-driven-response" / "lambda"))
-sys.path.insert(0, str(PROJECT_ROOT / "solutions" / "ontap-native" / "lambda"))
 sys.path.insert(0, str(PROJECT_ROOT / "solutions" / "observability"))
 sys.path.insert(0, str(PROJECT_ROOT / "solutions" / "deep-instinct"))
 sys.path.insert(0, str(PROJECT_ROOT / "solutions" / "trendai-file-security"))
-sys.path.insert(0, str(PROJECT_ROOT / "solutions" / "siem"))
-sys.path.insert(0, str(PROJECT_ROOT / "solutions" / "compliance"))
 sys.path.insert(0, str(PROJECT_ROOT / "solutions" / "supply-chain"))
 sys.path.insert(0, str(PROJECT_ROOT / "solutions" / "config-probe"))
 
