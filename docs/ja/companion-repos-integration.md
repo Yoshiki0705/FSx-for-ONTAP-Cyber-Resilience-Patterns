@@ -14,6 +14,7 @@
 | SnapLock を有効にすべきか、どの保持モードか、**何が不可逆か** | Playbook [`domains/data-protection`](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/README.md) |
 | ARP をどう有効化するか、どのモデル世代が適用されるか | 本リポジトリ [`docs/ontap-native/arp-configuration.md`](../ontap-native/arp-configuration.md) |
 | 不可逆操作の承認、監査ログの設計、アクセス認可の層 | Playbook [`domains/security-governance`](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/security-governance/README.md) |
+| ファイルをボリュームから取り除く前に、写しの照合と承認を置く実装の例（承認の記録は署名して改ざんを検知する） | [`solutions/data-lifecycle/archive-verify-delete/`](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns/tree/main/solutions/data-lifecycle/archive-verify-delete)。S3 Glacier 系へのアーカイブの実装で、承認の操作と改ざん検知は README の「承認の操作」「承認の記録の改ざん検知」の節 |
 | ARP / TrendAI / Deep Instinct のどれを選ぶか | 本リポジトリ [`docs/comparison-security-layers.md`](../comparison-security-layers.md) |
 | 検知から遮断までの動く実装（Lambda / EMS Webhook / FPolicy サーバー） | [FSx-for-ONTAP-Observability-integrations](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations) |
 | S3 Access Point のライフサイクルとサーバーレス連携 | [FSx for ONTAP S3 Access Points Serverless Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns) |
