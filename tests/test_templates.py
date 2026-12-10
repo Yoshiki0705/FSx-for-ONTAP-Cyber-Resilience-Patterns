@@ -254,67 +254,10 @@ class TestParameterFiles:
         assert env_param["ParameterValue"] == "dev"
 
 
-class TestLambdaReservedConcurrency:
-    """Event-triggered Lambdas outside event-driven.yaml must cap their concurrency (CKV_AWS_115)."""
-
-    def test_security_hub_publisher_concurrency_is_a_parameter(self) -> None:
-        tpl = load_yaml(TEMPLATES_DIR / "siem-integration.yaml")
-        param = tpl["Parameters"]["SecurityHubPublisherReservedConcurrency"]
-        assert param["Type"] == "Number"
-        assert param["Default"] == 10
-        assert param["MinValue"] == 1
-        lam = tpl["Resources"]["SecurityHubPublisherLambda"]
-        # CfnLoader keeps only the tag payload, so compare the referenced name.
-        ref = lam["Properties"]["ReservedConcurrentExecutions"]
-        assert list(ref.values()) == ["SecurityHubPublisherReservedConcurrency"]
-
-
 def _values(node: object) -> list:
     """Return the payload of a CfnLoader-parsed intrinsic function (it keeps only the payload)."""
     assert isinstance(node, dict)
     return list(node.values())
-
-
-class TestAsyncLambdaDeadLetterQueue:
-    """EventBridge-invoked Lambdas must send failed events to their own SQS queue (CKV_AWS_116)."""
-
-    CASES = [
-        (
-            "siem-integration.yaml",
-            "SecurityHubPublisherLambda",
-            "SecurityHubPublisherRole",
-            "SecurityHubPublisherDlq",
-            "SecurityHubPublisherDlqAlarm",
-        ),
-    ]
-
-    @pytest.mark.parametrize(("file", "fn", "role", "queue", "alarm"), CASES)
-    def test_dead_letter_target_is_the_queue(self, file: str, fn: str, role: str, queue: str, alarm: str) -> None:
-        res = load_yaml(TEMPLATES_DIR / file)["Resources"]
-        assert _values(res[fn]["Properties"]["DeadLetterConfig"]["TargetArn"]) == [f"{queue}.Arn"]
-        assert res[queue]["Type"] == "AWS::SQS::Queue"
-        props = res[queue]["Properties"]
-        assert props["MessageRetentionPeriod"] == 1209600
-        assert props["KmsMasterKeyId"] == "alias/aws/sqs"
-
-    @pytest.mark.parametrize(("file", "fn", "role", "queue", "alarm"), CASES)
-    def test_role_can_send_only_to_the_queue(self, file: str, fn: str, role: str, queue: str, alarm: str) -> None:
-        res = load_yaml(TEMPLATES_DIR / file)["Resources"]
-        statements = [
-            st
-            for policy in res[role]["Properties"]["Policies"]
-            for st in policy["PolicyDocument"]["Statement"]
-            if "sqs:SendMessage" in ([st["Action"]] if isinstance(st["Action"], str) else st["Action"])
-        ]
-        assert len(statements) == 1
-        assert _values(statements[0]["Resource"]) == [f"{queue}.Arn"]
-
-    @pytest.mark.parametrize(("file", "fn", "role", "queue", "alarm"), CASES)
-    def test_queue_has_depth_alarm(self, file: str, fn: str, role: str, queue: str, alarm: str) -> None:
-        props = load_yaml(TEMPLATES_DIR / file)["Resources"][alarm]["Properties"]
-        assert props["MetricName"] == "ApproximateNumberOfMessagesVisible"
-        assert _values(props["Dimensions"][0]["Value"]) == [f"{queue}.QueueName"]
-        assert _values(props["AlarmActions"][0]) == ["SecurityAlertTopicArn"]
 
 
 class TestSqsSourcedLambdaDlqSkip:
@@ -372,7 +315,6 @@ OPTIONAL_KMS_BINDINGS = [
     ("event-driven.yaml", "EventTransformerLambda", "KmsKeyArn", "LambdaEnvKmsKeyArn"),
     ("event-driven.yaml", "EventTransformerPreTrafficFunction", "KmsKeyArn", "LambdaEnvKmsKeyArn"),
     ("event-driven.yaml", "ApprovalWebhookConnection", "KmsKeyIdentifier", "ApprovalWebhookKmsKeyArn"),
-    ("siem-integration.yaml", "SecurityHubPublisherLambda", "KmsKeyArn", "LambdaEnvKmsKeyArn"),
 ]
 # main.yaml nests only these templates; the others are deployed as standalone stacks
 NESTED_IN_MAIN = {"network.yaml", "event-driven.yaml"}
@@ -526,16 +468,6 @@ class TestAlertTopicDelivery:
         assert len(grants) == 1
         # The role holds exactly the keys of the two topics it publishes to.
         assert grants[0]["Resource"] == [{"GetAtt": "AlertTopicKey.Arn"}, {"GetAtt": "AlertFallbackTopicKey.Arn"}]
-
-    def test_compliance_role_can_use_the_key_only_through_sns(self) -> None:
-        siem = _load_tagged("siem-integration.yaml")
-        policy = siem["Resources"]["ComplianceCollectorRole"]["Properties"]["Policies"][0]["PolicyDocument"]
-        grants = [s for s in policy["Statement"] if "kms:Decrypt" in s["Action"]]
-        assert len(grants) == 1
-        assert sorted(grants[0]["Action"]) == ["kms:Decrypt", "kms:GenerateDataKey"]
-        assert grants[0]["Condition"] == {
-            "StringEquals": {"kms:ViaService": {"Sub": "sns.${AWS::Region}.amazonaws.com"}}
-        }
 
     def test_key_arn_is_exported_for_other_publishers(self, template: dict) -> None:
         output = template["Outputs"]["AlertTopicKeyArn"]

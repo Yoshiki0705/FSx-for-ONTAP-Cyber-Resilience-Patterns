@@ -15,11 +15,10 @@ This procedure deploys the stacks to a test environment and checks that alerts r
 | 5 | Does the hub rule deliver to the hub topic, and is the hub bus policy what you intend? | Step 6 |
 | 6 | Does a state change of the approval wait alarm reach the webhook through the API destination? | Step 5, C6 |
 
-These steps do not check four things:
+These steps do not check three things:
 
 - The approval path from `WaitForApproval` onward. It needs ONTAP, so it needs a deployment with FSx for ONTAP (Quickstart pattern B).
 - The `NotificationFailed` end state. It needs an SNS failure to be injected.
-- The KMS permission of `ComplianceCollectorRole` in `siem-integration.yaml`. It needs that stack.
 - Events forwarded from a spoke account to the hub bus. It needs a second account.
 
 ## Prerequisites
@@ -190,7 +189,7 @@ The dead-letter queue uses SQS managed encryption (`SqsManagedSseEnabled` read b
 
 ## Not Measured
 
-- The four items listed under "What This Checks" (the approval path, `NotificationFailed`, `ComplianceCollectorRole`, and events forwarded from a spoke account).
+- The three items listed under "What This Checks" (the approval path, `NotificationFailed`, and events forwarded from a spoke account).
 - C5. The fallback topic was added after the run under "Results".
 - C6 with a 5xx response from the receiver in the deployed stack. Retries on 5xx were measured only with standalone resources ([deployment guide](deployment-guide.md#approval-wait-webhook)).
 - The charge for a key pending deletion.

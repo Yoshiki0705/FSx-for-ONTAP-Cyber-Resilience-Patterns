@@ -8,8 +8,8 @@
 
 | Module | Purpose |
 |--------|---------|
-| `security_metrics.py` | CloudWatch カスタムメトリクス publisher (Lambda 内で利用) |
-| `dashboard_config.py` | CloudWatch Dashboard JSON 生成 (CloudFormation テンプレートで利用) |
+| `security_metrics.py` | CloudWatch カスタムメトリクス publisher（ライブラリ。このリポジトリのどのテンプレートの Lambda も組み込んでいない） |
+| `dashboard_config.py` | CloudWatch Dashboard JSON 生成（ライブラリ。`templates/observability.yaml` はダッシュボードをテンプレート内に直接書いており、このモジュールを参照しない） |
 
 ## Custom Metrics (Namespace: `FsxOntapCyberResilience`)
 

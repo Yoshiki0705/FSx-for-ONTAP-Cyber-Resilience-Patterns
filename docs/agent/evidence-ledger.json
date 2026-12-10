@@ -1275,7 +1275,7 @@
         "docs/en/deployment-guide.md",
         "docs/ja/deployment-guide.md"
       ],
-      "note": "Five alarms in this repository notify the security alert topic: the dead-letter queue alarm in event-driven.yaml, three alarms in observability.yaml and the dead-letter queue alarm in siem-integration.yaml. Not tested: other Regions, and a deployment of these templates."
+      "note": "Four alarms in this repository notify the security alert topic: the dead-letter queue alarm in event-driven.yaml and three alarms in observability.yaml. Not tested: other Regions, and a deployment of these templates."
     },
     {
       "id": "E-040",

@@ -69,25 +69,13 @@ SnapMirror ラグ監視は、このリポジトリのテンプレートではあ
 |---|------------|------|------------|------|
 | 8 | `hub-aggregation.yaml` | 集約セキュリティイベント用の中央 EventBridge バス | ~2 分 | なし (ハブアカウント) |
 | 9 | `spoke-monitoring.yaml` | クロスアカウント EventBridge 転送 (StackSet 対応) | ~2 分 | hub-aggregation |
-| 10 | `siem-integration.yaml` | Security Hub、SIEM フォワーダー (Splunk/QRadar/CEF)、コンプライアンスコレクター | ~5 分 | event-driven |
-| 11 | `main.yaml` | ルートネステッドスタック (network + storage + event-driven を統合) | ~35 分 | テンプレート格納 S3 バケット |
+| 10 | `main.yaml` | ルートネステッドスタック (network + storage + event-driven を統合) | ~35 分 | テンプレート格納 S3 バケット |
 
 ---
 
-## Lambda 同時実行数と DLQ (siem-integration)
+## SQS から呼ばれる Lambda の DLQ
 
-`siem-integration.yaml` の、EventBridge から呼ばれる Lambda 関数は、同時実行数に上限を設け、失敗したイベントを専用の SQS キューに残します。`siem-integration.yaml` は `main.yaml` に入れ子にされていないため、別のスタックとしてデプロイします。
-
-| 関数 | テンプレート | 予約同時実行数 | DLQ | アラーム |
-|------|-------------|----------------|-----|---------|
-| `SecurityHubPublisherLambda` | `siem-integration.yaml` | `SecurityHubPublisherReservedConcurrency` (既定 10) | `SecurityHubPublisherDlq` | `SecurityHubPublisherDlqAlarm` |
-
-- キューは AWS マネージドキー `alias/aws/sqs` で暗号化され、メッセージを 14 日間保持し、スタックと一緒に削除されます。
-- 実行ロールの `sqs:SendMessage` は、このキューにだけ許可されます。
-- アラームは、キューに 1 件以上のメッセージが見えている状態 (5 分周期) で発火し、`SecurityAlertTopicArn` の SNS トピックに通知します。キューにメッセージがあることは、Lambda の再試行後も関数が失敗したことを示します。イベントは 14 日間キューに残るので、内容を確認できます。
-- `SecurityHubPublisherReservedConcurrency` (Number、既定 10、最小 1): Lambda はアカウントの同時実行数のうち 100 を未予約のまま残すため、設定できる上限は「アカウントの未予約枠 − 100」です。[Lambda の予約同時実行数](https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html)を参照してください。既定の上限 1,000 で他に予約がなければ、上限は 900 です。
 - `event-driven.yaml` の `EventTransformerLambda` は SQS キューから取り込みます。SQS をイベントソースにする場合、AWS は DLQ を関数ではなく取り込み元のキューに置く構成とし、この 2 つの取り込み元キューには `RedrivePolicy` が設定済みです。テンプレートでは `CKV_AWS_116` の Checkov 除外として記録しています。
-- 未測定: これらの変更は cfn-lint、Checkov、ユニットテストで確認しただけで、デプロイはしていません。
 
 ## SnapMirror ラグ監視
 
@@ -119,7 +107,7 @@ CloudWatch アラームは、他のリージョンの SNS トピックを指定�
 
 ## セキュリティアラートトピックの暗号化
 
-`event-driven.yaml` は、`SecurityAlertTopic` を AWS マネージドキー `aws/sns` ではなく、カスタマーマネージドキー（`AlertTopicKey`、キーローテーション有効）で暗号化します。試験では、`aws/sns` で暗号化したトピックを指定した CloudWatch アラームのアクションが失敗しました [E-039]。このトピックに通知するアラームは 5 つです。`event-driven.yaml` の DLQ アラーム、`observability.yaml` の 3 つ、`siem-integration.yaml` の DLQ アラームです。この試験の結果からは、トピックが `aws/sns` のままだと、これらのアラームは通知できなかったと考えています。スタックにはトピックポリシーもなく、既定のポリシーだけのトピックには EventBridge ルールが何も配信しませんでした [E-040]。そのため `RuleNotification` ルールも配信できていなかったと考えています。
+`event-driven.yaml` は、`SecurityAlertTopic` を AWS マネージドキー `aws/sns` ではなく、カスタマーマネージドキー（`AlertTopicKey`、キーローテーション有効）で暗号化します。試験では、`aws/sns` で暗号化したトピックを指定した CloudWatch アラームのアクションが失敗しました [E-039]。このトピックに通知するアラームは 4 つです。`event-driven.yaml` の DLQ アラームと、`observability.yaml` の 3 つです。この試験の結果からは、トピックが `aws/sns` のままだと、これらのアラームは通知できなかったと考えています。スタックにはトピックポリシーもなく、既定のポリシーだけのトピックには EventBridge ルールが何も配信しませんでした [E-040]。そのため `RuleNotification` ルールも配信できていなかったと考えています。
 
 ### スタックが作るもの
 
@@ -128,12 +116,11 @@ CloudWatch アラームは、他のリージョンの SNS トピックを指定�
 | `AlertTopicKey` とそのエイリアス | トピックを暗号化する。アカウントのルートがキーを管理し、同じアカウントの CloudWatch と EventBridge が `kms:Decrypt` と `kms:GenerateDataKey*` を呼べる |
 | `SecurityAlertTopicPolicy` | アカウントの所有者にトピックの管理を許可し、同じアカウントの CloudWatch と EventBridge に発行を許可する |
 | `StepFunctionsExecutionRole` への KMS 権限 | 隔離ワークフローが暗号化したトピックへアラートを発行できるようにする |
-| `siem-integration.yaml` の `ComplianceCollectorRole` への KMS 権限 | キーは別のスタックにあるため、SNS 経由の利用（`kms:ViaService`）に限定する |
 | 出力 `AlertTopicKeyArn` | 他の発行元向けのキー ARN |
 
 ### 他の発行元に必要な権限
 
-トピックに `sns:Publish` する主体は、`AlertTopicKeyArn` に対する `kms:GenerateDataKey` と `kms:Decrypt` も必要です。`ComplianceCollectorRole` と同じ `kms:ViaService` 条件でも構いません。`sns:Publish` だけのロールは `KMSAccessDenied` になりました。
+トピックに `sns:Publish` する主体は、`AlertTopicKeyArn` に対する `kms:GenerateDataKey` と `kms:Decrypt` も必要です。`sns.<リージョン>.amazonaws.com` に限る `kms:ViaService` 条件を付けても構いません。`sns:Publish` だけのロールは `KMSAccessDenied` になりました。
 
 ### 実測した内容
 
@@ -342,7 +329,7 @@ ARP と FPolicy は、スタックのデプロイ後に [ARP 設定ガイド](..
 | パラメータ | テンプレート | 対象 |
 |-----------|-------------|------|
 | `LogGroupKmsKeyArn` | `network.yaml`、`event-driven.yaml`、`main.yaml` | VPC Flow Logs のロググループ（スタックが VPC を作るときだけ作成される）と Step Functions のロググループ |
-| `LambdaEnvKmsKeyArn` | `event-driven.yaml`、`siem-integration.yaml`、`main.yaml`（Event-Driven スタックにだけ渡す） | 隔離アクション、イベント変換、Security Hub 発行の各 Lambda 関数の環境変数 |
+| `LambdaEnvKmsKeyArn` | `event-driven.yaml`、`main.yaml`（Event-Driven スタックにだけ渡す） | 隔離アクション、イベント変換の各 Lambda 関数の環境変数 |
 
 `LogGroupKmsKeyArn` のキーの要件。出典は [CloudWatch Logs のドキュメント](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/encrypt-log-data-kms.html)。
 
@@ -527,7 +514,7 @@ ARP/AI（FlexVol は 9.16.1 以降、FlexGroup は 9.18.1 以降）は学習期�
 デプロイ後、CloudWatch → Dashboards → `fsxn-cyber-resilience-security-<env>` を参照。
 
 ウィジェット: Security Events Received、Malware Detected、Ransomware Alerts (ARP)、
-Quarantine Actions、Scanner Health、Step Functions Executions、SQS DLQ depth。
+Quarantine Actions、Step Functions Executions、SQS DLQ depth。
 
 ### アラーム閾値
 
@@ -536,7 +523,6 @@ Quarantine Actions、Scanner Health、Step Functions Executions、SQS DLQ depth�
 | マルウェアバースト | >10 検知 / 5 分 | SNS → メール |
 | SQS DLQ depth | >0 メッセージ | SNS → メール |
 | ARP アラート | >0 ランサムウェアイベント | SNS → メール |
-| スキャナーヘルス | 5 分間ハートビートなし | SNS → メール |
 
 ---
 

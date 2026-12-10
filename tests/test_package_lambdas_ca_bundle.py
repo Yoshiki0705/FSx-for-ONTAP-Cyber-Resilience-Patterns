@@ -58,8 +58,6 @@ class Project:
         for relative in (
             "solutions/shared/ontap_client.py",
             "solutions/event-driven-response/lambda",
-            "solutions/deep-instinct/verdict_handler.py",
-            "solutions/trendai-file-security/scan_result_handler.py",
         ):
             source = ROOT / relative
             target = root / relative
@@ -144,7 +142,7 @@ class TestWithoutTheFlag:
 
     def test_no_zip_holds_a_bundle_and_the_manifest_has_no_bundle_entry(self, project):
         assert project.run().returncode == 0
-        for name in ("event-transformer", "quarantine-action", "verdict-handler", "scan-result-handler"):
+        for name in ("event-transformer", "quarantine-action"):
             assert BUNDLE_NAME not in project.members(name)
         assert not [key for key in project.manifest() if "ca-bundle" in key]
 
@@ -160,7 +158,7 @@ class TestWithALocalFile:
         assert result.returncode == 0, result.stderr
         assert project.members("quarantine-action").count(BUNDLE_NAME) == 1
         assert project.read_member("quarantine-action", BUNDLE_NAME) == TEST_CA.read_bytes()
-        for name in ("event-transformer", "verdict-handler", "scan-result-handler"):
+        for name in ("event-transformer",):
             assert BUNDLE_NAME not in project.members(name)
 
     def test_the_bundle_sits_at_the_zip_root_where_lambda_unpacks_it_to_var_task(self, project):

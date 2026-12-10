@@ -100,17 +100,15 @@ flowchart TB
 
 | Solution | Directory | Description |
 |----------|-----------|-------------|
-| ONTAP Native Security | `solutions/ontap-native/` | ARP, FPolicy, SnapLock, MAV configurations (the MAV one is ONTAP-general; see [E-025](docs/agent/evidence-ledger.json)) |
-| TrendAI File Security | `solutions/trendai-file-security/` | Vision One Vscan/ICAP + S3 AP integration |
-| Deep Instinct | `solutions/deep-instinct/` | AI-powered file scanning patterns |
+| ONTAP Native Security | `docs/ontap-native/` | ARP, FPolicy, SnapLock, MAV configuration guides (documents only, no template or code) (the MAV one is ONTAP-general; see [E-025](docs/agent/evidence-ledger.json)) |
+| TrendAI File Security | `solutions/trendai-file-security/` | Vision One Vscan/ICAP + S3 AP integration notes (README only, no handler code; see `docs/trendai-file-security/`) |
+| Deep Instinct | `solutions/deep-instinct/` | AI-powered file scanning notes (README only, no handler code; see `docs/deep-instinct/`) |
 | Event-Driven Response | `solutions/event-driven-response/` | FPolicy → EventBridge → Step Functions |
 | Observability | `solutions/observability/` | Security metrics & CloudWatch dashboard |
-| SIEM Integration | `solutions/siem/` | Security Hub, Splunk/QRadar/CEF connectors |
-| Control-check export | `solutions/compliance/` | Records the state of four checks (ARP, FPolicy, encryption, Snapshot policy) daily and exports them. The code tags each check with SOC 2 and ISO 27001 control numbers; treat the numbers as candidates to confirm against your own edition, because the exported result is neither an audit report nor a statement of compliance with either standard |
 | ONTAP Catalog Snapshot | `solutions/ontap-catalog-snapshot/` | Lambda that records, per ONTAP version, the CLI commands and REST APIs the administrator can use, with a diff ([agent prompts](docs/agent-prompts/ontap-catalog-snapshot.md)) |
 | Shared Library | `solutions/shared/` | ONTAP REST API client library |
 
-**Templates** (`templates/`): `main.yaml` (nested stack orchestrator), `network.yaml`, `storage.yaml`, `event-driven.yaml`, `scanning.yaml`, `scanning-ha.yaml`, `observability.yaml`, `cost-scheduler.yaml`, `siem-integration.yaml`, `hub-aggregation.yaml`, `spoke-monitoring.yaml`
+**Templates** (`templates/`): `main.yaml` (nested stack orchestrator), `network.yaml`, `storage.yaml`, `event-driven.yaml`, `scanning.yaml`, `scanning-ha.yaml`, `observability.yaml`, `cost-scheduler.yaml`, `hub-aggregation.yaml`, `spoke-monitoring.yaml`
 
 </details>
 

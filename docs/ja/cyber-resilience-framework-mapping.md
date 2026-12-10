@@ -27,11 +27,11 @@
 
 | CSF 2.0 機能 | 主なカテゴリ | このリポジトリが寄与する範囲 | 本リポジトリ | コンパニオンリポジトリ ([observability](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations)) | ギャップ / 組織的責任 |
 |-------------|-------------|:----:|------------|---------------------|-----|
-| **Govern（統制）** | GV.RM、GV.RR、GV.OC | ⚠️ | CloudFormation-as-code 監査証跡、cfn-guard コンプライアンスルール、`solutions/compliance/` 証跡収集。移行前のデータ保護計画とコストの見積り（[ボールト文書](../data-protection/aws-backup-logically-air-gapped-vault.md)）。破壊的操作の承認（AWS Backup の MPA。ONTAP の MAV は有効化できる環境で。`fsxadmin` での有効化は拒否された（1 回の観測）[E-025]） | CloudWatch Logs + SNS 通知証跡 | リスク戦略、役割、取締役会レベルの監督は組織が決める。提供するのは証跡の成果物だけである |
+| **Govern（統制）** | GV.RM、GV.RR、GV.OC | ⚠️ | CloudFormation-as-code 監査証跡、cfn-guard コンプライアンスルール。移行前のデータ保護計画とコストの見積り（[ボールト文書](../data-protection/aws-backup-logically-air-gapped-vault.md)）。破壊的操作の承認（AWS Backup の MPA。ONTAP の MAV は有効化できる環境で。`fsxadmin` での有効化は拒否された（1 回の観測）[E-025]） | CloudWatch Logs + SNS 通知証跡 | リスク戦略、役割、取締役会レベルの監督は組織が決める。提供するのは証跡の成果物だけである |
 | **Identify（識別）** | ID.AM、ID.RA | ⚠️ | CloudFormation のタグ（`Project` / `Layer` / `Component`、ボリュームの `DataClassification` = internal / confidential、`templates/storage.yaml`） | コンテンツレベル PII スキャナー（Amazon Comprehend）、スキーマレベルフィールド分類 | テキスト/構造化データはカバー済み；Office/PDF 抽出は対象外（コンパニオンリポジトリの現状） |
 | **Protect（保護）** | PR.AA、PR.DS、PR.PS、PR.IR | ✅ | SnapLock（WORM）、MAV（マルチ管理者検証。ONTAP では documented。`fsxadmin` での有効化は拒否された（1 回の観測）[E-025]）、TrendAI インラインスキャン、Deep Instinct AI 防御、export-policy/name-mapping 強化、KMS 暗号化、論理エアギャップボールト（文書のみ。本リポジトリでは未検証） | ONTAP Snapshot、export-policy、Tamperproof Snapshot | 保護するのは復旧点とファイルの可用性・完全性。認可された読み取りによる持ち出しは止めない（持ち出し型の節） |
-| **Detect（検知）** | DE.CM、DE.AE | ✅ | ARP/AI 設定（`solutions/ontap-native/`。**S3 Access Point 経由の書き込みも検知する**。実測 2026-08-26）、FPolicy イベントキャプチャ（**NFS / SMB のみ**）、CloudWatch アラーム（`templates/observability.yaml`） | EMS Webhook パイプライン（~30秒）、CloudWatch Log Alarm（~90秒）、FPolicy 外部サーバー | 行動 ML ベースラインは SIEM（Datadog/Elastic/Splunk ML）に委任。ARP の検知条件として文書にあるのは書き込み系で、読み取りだけで発火する条件は文書にない [E-012]。読み取りだけのワークロードで ARP が発火するかは確かめていない。読み取りだけの持ち出しは監査ログと SIEM で見る |
-| **Respond（対応）** | RS.MA、RS.AN、RS.MI、RS.CO | ✅ | Step Functions オーケストレーション（隔離、承認ワークフロー）、Security Hub 連携 | Lambda 直接ブロック（Lambda の実行が 1.8 秒。コンパニオンの検証用環境での実測で、実行回数と日付はコンパニオンの記録にある。コールドスタートを含めると +10〜15 秒）：name-mapping deny + export-policy deny + NACL deny + セッション切断 + 保護 Snapshot、フォレンジックのダッシュボード（4 SIEM） | 検知元を問わず SNS から起動できる。注: SMB name-mapping deny は NTFS セキュリティスタイルのボリュームでは無効 |
+| **Detect（検知）** | DE.CM、DE.AE | ✅ | ARP/AI 設定（`docs/ontap-native/` の手順。**S3 Access Point 経由の書き込みも検知する**。実測 2026-08-26）、FPolicy イベントキャプチャ（**NFS / SMB のみ**）、CloudWatch アラーム（`templates/observability.yaml`） | EMS Webhook パイプライン（~30秒）、CloudWatch Log Alarm（~90秒）、FPolicy 外部サーバー | 行動 ML ベースラインは SIEM（Datadog/Elastic/Splunk ML）に委任。ARP の検知条件として文書にあるのは書き込み系で、読み取りだけで発火する条件は文書にない [E-012]。読み取りだけのワークロードで ARP が発火するかは確かめていない。読み取りだけの持ち出しは監査ログと SIEM で見る |
+| **Respond（対応）** | RS.MA、RS.AN、RS.MI、RS.CO | ✅ | Step Functions オーケストレーション（隔離、承認ワークフロー） | Lambda 直接ブロック（Lambda の実行が 1.8 秒。コンパニオンの検証用環境での実測で、実行回数と日付はコンパニオンの記録にある。コールドスタートを含めると +10〜15 秒）：name-mapping deny + export-policy deny + NACL deny + セッション切断 + 保護 Snapshot、フォレンジックのダッシュボード（4 SIEM） | 検知元を問わず SNS から起動できる。注: SMB name-mapping deny は NTFS セキュリティスタイルのボリュームでは無効 |
 | **Recover（復旧）** | RC.RP、RC.CO | ⚠️ | DR レプリケーションパターン、AWS Backup / 論理エアギャップボールト（restore testing の対象に FSx for ONTAP が入る、documented） | 検証済みクリーン復旧ポイント（FlexClone + 拡張子スキャン + 判定）、TTL 自動ブロック解除、SnapMirror ラグ監視（Terraform モジュール。設定は[デプロイガイド](deployment-guide.md)の「SnapMirror ラグ監視」） | 完全なリストアリハーサルは AWS Backup restore testing を推奨；RC.CO（ステークホルダーコミュニケーション）は最小限 |
 
 この表の記号は次の意味である。✅ は、列挙した構成要素が、その機能のサブカテゴリの一部に寄与し、実測または文書で確かめたものがあること。⚠ は、寄与はあるが、確かめた範囲が限られること。どの機能も、満たしたとは主張しない。この表の「主なカテゴリ」は主なものだけで、他の表（脅威の類型、PDCA）は別のカテゴリも使う。Respond の ✅ のうち、ARP の検知から 2 分以内の遮断は、コンパニオンリポジトリの Lambda による直接遮断の実測（ONTAP 9.17.1P7D1）に基づく。このリポジトリの Step Functions による承認つきの隔離は、実機で通しを済ませていない。
@@ -170,7 +170,7 @@ AWS は 2026-12 に AWS Continuum for threats を限定プレビューとして�
 
 | Well-Architected 柱 | 関連コンポーネント |
 |---------------------|-------------------|
-| **セキュリティ** | IAM 最小権限（Lambda ロールごと）、保存時暗号化（KMS）、転送時暗号化（ONTAP REST API への TLS）、VPC 分離、Security Hub 連携 |
+| **セキュリティ** | IAM 最小権限（Lambda ロールごと）、保存時暗号化（KMS）、転送時暗号化（ONTAP REST API への TLS）、VPC 分離 |
 | **信頼性** | Multi-AZ FSx for ONTAP、SnapMirror クロスリージョンレプリケーション、失敗したレスポンスアクション用 DLQ、パイプライン健全性の CloudWatch アラーム、AWS Backup の論理エアギャップボールト（文書のみ） |
 | **コスト最適化** | `templates/cost-scheduler.yaml`（開発/ステージング環境の自動停止/起動）、レスポンスモジュールのコストは月額約 0.51 ドル（リージョン、価格を引いた日、構成は記録していない見積り） |
 | **運用上の優秀性** | CloudFormation IaC、CI/CD パイプライン（`make test` の結果は実行時に確認）、cfn-guard セキュリティポリシー |
@@ -255,7 +255,7 @@ CIS の実施グループ（IG1〜IG3）は、読者が自分の組織の規模�
 - DynamoDB 判定レコード（復旧検証の合否）
 - SNS 通知証跡（誰に何がいつ通知されたか）
 
-これらの記録がカバーする期間と、削除や改ざんへの耐性は、保存先の設定で決まる（CloudWatch Logs の保持日数、`solutions/compliance` の報告の保存先での Object Lock の有無と保持モードなど）。デプロイごとに決めて記録する。期間を通じて統制が運用された証拠になるか、ある時点の設定のエクスポートにとどまるかも、取得の頻度で変わる。
+これらの記録がカバーする期間と、削除や改ざんへの耐性は、保存先の設定で決まる（CloudWatch Logs の保持日数、記録の保存先での Object Lock の有無と保持モードなど）。デプロイごとに決めて記録する。期間を通じて統制が運用された証拠になるか、ある時点の設定のエクスポートにとどまるかも、取得の頻度で変わる。
 
 ### 監査証跡の制限事項
 

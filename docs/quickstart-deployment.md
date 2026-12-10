@@ -176,27 +176,6 @@ Event-Driven スタックで、パラメーターとして渡して決める項�
 
 SnapMirror ラグ監視は、このリポジトリのテンプレートではなく、Observability リポジトリの Terraform モジュールで行います。設定と通知先は [デプロイガイド](ja/deployment-guide.md) の「SnapMirror ラグ監視」を参照。
 
-### siem-integration.yaml
-
-| パラメーター | 既定値 | 説明 | 変更するとき |
-|-----------|---------|------|--------------|
-| `ProjectName` | `fsxn-cyber-resilience` | リソース命名に使用 | プロジェクトごと |
-| `Environment` | `dev` | `dev`/`staging`/`production` | 環境ごと |
-| `EnableSecurityHub` | `true` | Security Hub 連携を有効にする | 使わないとき `false` |
-| `EnableSiemForwarder` | `false` | サードパーティ SIEM への転送（Splunk、QRadar、CEF）を有効にする | SIEM へ転送するとき `true` |
-| `EnableComplianceCollector` | `true` | コンプライアンス証跡の日次収集を有効にする | 収集しないとき `false` |
-| `SiemFormat` | `splunk` | SIEM の出力形式（`splunk`、`qradar`、`cef`）。`EnableSiemForwarder` が `true` のとき使う | 転送先に合わせる |
-| `SiemEndpoint` | `''` | SIEM の配信先 HTTPS エンドポイント URL | SIEM へ転送するとき |
-| `SiemSecretArn` | `''` | SIEM の認証情報を入れた Secrets Manager の ARN | SIEM へ転送するとき |
-| `SecurityEventBusName` | — | Event-Driven Stack の出力値（EventBridge のバス名） | **必須: スタック作成時に指定** |
-| `ManagementEndpoint` | `''` | FSx for ONTAP の管理エンドポイント（コンプライアンス収集用） | 収集するとき |
-| `FsxAdminSecretArn` | `''` | fsxadmin の認証情報を入れた Secrets Manager の ARN（コンプライアンス収集用） | 収集するとき |
-| `ComplianceReportBucket` | `''` | コンプライアンスレポートの S3 バケット（Object Lock 有効） | 収集するとき |
-| `SecurityAlertTopicArn` | — | Event-Driven Stack の出力値。DLQ アラームの通知先 | **必須: スタック作成時に指定** |
-| `LambdaArtifactBucket` | `''` | Lambda コードの S3 バケット | パッケージを S3 から読むとき |
-| `SecurityHubPublisherReservedConcurrency` | `10` | Security Hub 発行 Lambda の予約同時実行数 (最小 1)。上限は「アカウントの未予約枠 − 100」 | 同時実行枠が小さいアカウント、または同時発生イベントが多い環境 |
-| `LambdaEnvKmsKeyArn` | `''` | Lambda 関数の環境変数を暗号化する KMS キー ARN。空のときは Lambda の既定のキーのまま | 自管理キーで暗号化するとき。デプロイするロールに `kms:CreateGrant` と `kms:Encrypt` が要る |
-
 ### observability.yaml
 
 | パラメーター | 既定値 | 説明 | 変更するとき |

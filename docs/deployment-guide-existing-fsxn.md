@@ -216,7 +216,7 @@ openssl x509 -in bundle-ap-northeast-1.pem -noout -subject -fingerprint -sha256
 1. バンドルをパッケージに入れ、`ONTAP_CA_BUNDLE` を設定する（推奨。接続先をバンドルの CA で確かめる）。
 2. 検証しないことを受け入れて、`ONTAP_TLS_VERIFY=false` を設定する。接続先が本物の管理エンドポイントかを TLS では確かめられないので、Lambda のセキュリティグループから管理エンドポイントへの経路を限定する。
 
-`OntapClient` を使う他の Lambda（コンプライアンス収集、ARP の有効化、セキュリティ設定のカスタムリソース）も同じ設定を読む。上の確認は、隔離の Lambda で、管理エンドポイントの DNS 名へ接続したもので、証明書の名前の検査も通っている。IP アドレスで接続したときの名前の検査は確かめていない。
+`OntapClient` を使う Lambda は、このリポジトリでは隔離の Lambda だけである。上の確認は、隔離の Lambda で、管理エンドポイントの DNS 名へ接続したもので、証明書の名前の検査も通っている。IP アドレスで接続したときの名前の検査は確かめていない。
 
 `OntapClient` in `solutions/shared/ontap_client.py` now verifies the server certificate by default (it did not before). The AWS documentation gives two options for calling the ONTAP REST API with `fsxadmin`: disable TLS validation, or trust the per-Region AWS certificate authority bundle ([Managing FSx for ONTAP resources using NetApp applications](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/managing-resources-ontap-apps.html), "Using the ONTAP REST API"). For public Regions the bundle is at `https://fsx-aws-certificates.s3.amazonaws.com/bundle-<aws-region>.pem` (the GovCloud and China URLs are in the same page). The `ap-northeast-1` bundle, fetched once and only read, holds one certificate whose issuer and subject are both `Amazon FSx Root CA 1 for ap-northeast-1`; no connection to a management endpoint was made. The `certifi` 2026.11.20 bundle has no certificate with that name, so the default trust store alone does not verify the endpoint: pass the bundle. The `curl` examples in the AWS documentation use `-k`.
 
@@ -233,7 +233,7 @@ Any other value of `ONTAP_TLS_VERIFY` (empty, `true`, a typo) keeps verification
 1. Put the bundle in the package and set `ONTAP_CA_BUNDLE` (recommended; the bundle's CA authenticates the endpoint).
 2. Accept unauthenticated connections and set `ONTAP_TLS_VERIFY=false`; restrict the path from the Lambda security group to the management endpoint, because TLS no longer confirms the peer.
 
-The other Lambdas that use `OntapClient` (compliance collector, ARP enablement, the security-configuration custom resource) read the same settings. The check above used the quarantine Lambda and the DNS name of the management endpoint, so the certificate name check passed as well. Connecting by IP address was not tested.
+In this repository only the quarantine Lambda uses `OntapClient`. The check above used the quarantine Lambda and the DNS name of the management endpoint, so the certificate name check passed as well. Connecting by IP address was not tested.
 
 ## Step 6: Storage Stack のデプロイと ONTAP セキュリティ設定
 
