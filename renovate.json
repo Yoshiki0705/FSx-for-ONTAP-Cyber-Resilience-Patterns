@@ -46,6 +46,12 @@
       "allowedVersions": "<9.1"
     },
     {
+      "description": "Hold python-dateutil below 3: botocore 1.x depends on python-dateutil<3.0.0, so a 4.x pin made solutions/config-probe/requirements.txt unresolvable (ResolutionImpossible, checked 2026-12-10). Remove when botocore relaxes the cap",
+      "matchManagers": ["pip_requirements"],
+      "matchPackageNames": ["python-dateutil"],
+      "allowedVersions": "<3"
+    },
+    {
       "description": "Require manual approval via the dependency dashboard for major version bumps",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
