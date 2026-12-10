@@ -15,7 +15,8 @@ until the retention period expires — meeting compliance requirements for regul
 | **SnapLock Compliance** | 絶対不変（誰も削除不可） | 不可（volume destroy も不可） | 規制要件、法定保持 (FISC, PCI DSS, SEC 17a-4) |
 | **SnapLock Enterprise** | 管理者による早期解除が可能 | `snaplock privileged-delete` | 社内ポリシー、PoC 環境、証拠保全 |
 
-> **推奨**: PoC / dev 環境では **Enterprise** を使用（テスト後に削除可能）。
+> **推奨**: PoC / dev 環境では **Enterprise** を使用し、特権削除は `DISABLED` のままにする（`templates/storage.yaml` の既定）。
+> `templates/storage.yaml` は、パラメーター `EnableSnaplockVolume` を `true` にしたときだけこのボリュームを作る（既定は `false`）。
 > 本番規制環境では **Compliance** を使用。一度 Compliance で作成すると変更不可。
 
 ## 設定手順 (CloudFormation)
@@ -79,13 +80,19 @@ chmod 444 /mnt/compliance/evidence-2026-06-25.log
 | `DISABLED` | 現在無効だが、将来有効化可能 |
 | `ENABLED` | 特権管理者が保持期間内でも削除可能（Enterprise のみ） |
 
-> **本プロジェクトの方針**: `PERMANENTLY_DISABLED` を使用。
-> これにより Enterprise モードでも管理者による早期削除が不可能になる。
+> **本プロジェクトの既定**: `DISABLED`（パラメーター `SnaplockPrivilegedDelete`）。`PERMANENTLY_DISABLED` にすると、AWS の文書のとおり元に戻せない [E-070]。
+> `ENABLED` はテンプレートで選べない。特権削除を有効にする前に、同じ SVM に SnapLock 監査ログボリュームが要るためである [E-070]。
+> 選ぶと、保持期間中の WORM ファイルを管理者が早期に消す手段がなくなるので、規制の要件で必要なときだけ選ぶ。
+> The template default is `DISABLED` (parameter `SnaplockPrivilegedDelete`). Choosing `PERMANENTLY_DISABLED` is irreversible [E-070]; choose it only when a regulation requires it. `ENABLED` is not offered, because privileged delete needs a SnapLock audit log volume in the same SVM first [E-070].
+>
+> 撤去: 保持期間中の WORM データがある Enterprise ボリュームを FSx の API で削除するには `fsx:BypassSnapLockEnterpriseRetention` の権限が要る（[Deleting volumes](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/snaplock-delete-volume.html)）。
+> Teardown: deleting an Enterprise volume that still holds WORM data within retention through the FSx API needs `fsx:BypassSnapLockEnterpriseRetention`.
 
 ## 容量プランニング
 
 SnapLock ボリュームは以下の特性がある:
-- **Tiering 不可**: `TieringPolicy: NONE` が必須（データ整合性のため）
+- **階層化**: AWS の文書は、FSx for ONTAP がすべての SnapLock ボリュームで容量プールへの階層化をサポートすると書く（[Volume storage capacity](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/volume-storage-capacity.html)、2026-12-09 に確認）。このテンプレートの `TieringPolicy: NONE` は、WORM のデータを SSD に置く選択で、必須ではない
+  Tiering: the AWS documentation says FSx for ONTAP supports tiering to the capacity pool on all SnapLock volumes; `TieringPolicy: NONE` in the template is a choice, not a requirement.
 - **Snapshot ポリシー**: `none` 推奨（WORM データ自体が不変のため）
 - **容量見積もり**: 保持期間 × 日次データ増加量で算出
 

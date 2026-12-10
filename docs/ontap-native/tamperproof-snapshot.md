@@ -15,14 +15,14 @@ an attacker gains admin credentials.
 - ONTAP 9.12.1 以降（CLI で設定する場合、クラスタの全ノード）
   ONTAP 9.12.1 or later on all nodes in the cluster when you configure it with the CLI.
 
-- SnapLock ライセンス（ONTAP One に含まれる）がインストールされ、コンプライアンスクロックが初期化されていること（documented、[snapshot-lock-concept.html](https://docs.netapp.com/us-en/ontap/snaplock/snapshot-lock-concept.html)）。FSx for ONTAP でのライセンスの手続きと課金の扱いは確認できていない
-  The SnapLock license (included in ONTAP One) must be installed and the compliance clock initialized (documented, snapshot-lock-concept.html); how FSx for ONTAP handles the license and its billing is not established.
+- SnapLock ライセンス（ONTAP One に含まれる）がインストールされ、コンプライアンスクロックが初期化されていること（documented、[snapshot-lock-concept.html](https://docs.netapp.com/us-en/ontap/snaplock/snapshot-lock-concept.html)）。FSx for ONTAP では、AWS が 2025-03-05 に SnapLock のライセンス料を廃止した（[What's New](https://aws.amazon.com/about-aws/whats-new/2025/03/amazon-fsx-netapp-ontap-no-charges-snaplock-licensing/)）。告知の対象は SnapLock ボリュームのデータで、Tamperproof Snapshot は名指ししていない。2026-12-09 に東京リージョンの FSx for ONTAP（ONTAP 9.19.1P4）で確かめたところ、2 つのノードのコンプライアンスクロックは初期化済みで、ライセンスの手続きをせずにロック付き Snapshot を作れた（1 回）
+  The SnapLock license (included in ONTAP One) must be installed and the compliance clock initialized (documented, snapshot-lock-concept.html); on FSx for ONTAP, AWS removed SnapLock licensing fees on 2025-03-05 (What's New); the announcement covers data in SnapLock volumes and does not name Tamperproof Snapshot. On 2026-12-09, on FSx for ONTAP in the Tokyo Region (ONTAP 9.19.1P4), the compliance clocks of both nodes were already initialized, and a locked snapshot was created without any licence step (once).
 
 - ボリュームレベルで設定
   Configured per volume.
 
-- Tamperproof Snapshot と FabricPool は同じボリュームで併用できない [E-016]。FSx for ONTAP の容量プールへの階層化を使うボリュームにも同じ制約がかかるかは、文書に書かれておらず、測っていない
-  Tamperproof snapshots and FabricPool cannot be enabled on the same volume [E-016]; whether the same restriction applies to volumes that tier to the FSx for ONTAP capacity pool is not documented, and I did not test it.
+- Tamperproof Snapshot と FabricPool は同じボリュームで併用できない [E-016]。FSx for ONTAP の容量プールへの階層化について、文書に記載は見つけていない。2026-12-10 に、`TieringPolicy: AUTO` のボリュームで snapshot locking を有効にでき、ジョブは成功した（ONTAP 9.19.1P4、1 回）。そのボリュームでロック付き Snapshot を作ることと、ロックを有効にしたボリュームの階層化を後から変えることは、試していない
+  Tamperproof snapshots and FabricPool cannot be enabled on the same volume [E-016]; no documentation on FSx for ONTAP capacity pool tiering was found. On 2026-12-10, snapshot locking was enabled on a volume with `TieringPolicy: AUTO` and the job succeeded (ONTAP 9.19.1P4, once). Creating a locked snapshot on that volume, and changing the tiering of a volume that already has locking enabled, were not tried.
 
 - 手動で作成する Snapshot の保持期間（`-snaplock-expiry-time`）が適用されるのは、ボリュームで `snapshot-locking-enabled` が true のとき（documented、[volume-snapshot-create.html](https://docs.netapp.com/us-en/ontap-cli/volume-snapshot-create.html)）
   A retention period set on a manually created snapshot takes effect when `snapshot-locking-enabled` is true on the volume (documented, volume-snapshot-create.html).

@@ -244,7 +244,7 @@ What is needed before recovery is the minimum preservation: the snapshot, finali
    find /mnt/forensics -type f -exec sha256sum {} \; > /tmp/forensic-manifest-$(date +%Y%m%d).sha256
    
    # Store manifest in the SnapLock volume (/compliance, SnapLock Enterprise: WORM;
-   # the storage stack template of this repository sets privileged delete of vol_snaplock to PERMANENTLY_DISABLED, but Legal Hold is Compliance-only)
+   # the storage stack template of this repository creates vol_snaplock only with EnableSnaplockVolume=true and takes its privileged delete from SnaplockPrivilegedDelete (default DISABLED), but Legal Hold is Compliance-only)
    cp /tmp/forensic-manifest-*.sha256 /mnt/compliance/evidence/
    ```
 
