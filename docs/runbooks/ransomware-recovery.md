@@ -244,7 +244,7 @@ What is needed before recovery is the minimum preservation: the snapshot, finali
    find /mnt/forensics -type f -exec sha256sum {} \; > /tmp/forensic-manifest-$(date +%Y%m%d).sha256
    
    # Store manifest in the SnapLock volume (/compliance, SnapLock Enterprise: WORM;
-   # the storage stack template of this repository sets privileged delete of vol_snaplock to PERMANENTLY_DISABLED, but Legal Hold is Compliance-only)
+   # the storage stack template of this repository creates vol_snaplock only with EnableSnaplockVolume=true and takes its privileged delete from SnaplockPrivilegedDelete (default DISABLED), but Legal Hold is Compliance-only)
    cp /tmp/forensic-manifest-*.sha256 /mnt/compliance/evidence/
    ```
 
@@ -290,7 +290,7 @@ After any of Options A to D, continue to the common steps: rotate credentials an
 
 ### Option A: ARP Snapshot からの復旧
 
-> **ロックを使うボリュームの場合 / If the volume uses snapshot locking**: `volume snapshot restore` は、より新しい期限内の Snapshot（Phase 2 の証拠用 Snapshot を含む）が残る間、失敗する [E-065]。Option B の末尾にある FlexClone の手順を使う。詳しくは [Tamperproof Snapshot の復元の経路](../ontap-native/tamperproof-snapshot.md#復元の経路-ロック付きの-snapshot-から戻す--restoring-from-locked-snapshots)。ロックのない Snapshot でも、より新しいロック付き Snapshot が残るなら、同じ理由で失敗する見込みである（推論。測っていない）。
+> **ロックを使うボリュームの場合 / If the volume uses snapshot locking**: `volume snapshot restore` は、より新しい期限内の Snapshot（Phase 2 の証拠用 Snapshot を含む）が残る間、失敗する [E-065]。Option B の末尾にある FlexClone の手順を使う。詳しくは [Tamperproof Snapshot の復元の経路](../ontap-native/tamperproof-snapshot.md#復元の経路-ロック付きの-snapshot-からの復元--restoring-from-locked-snapshots)。ロックのない Snapshot でも、より新しいロック付き Snapshot が残るなら、同じ理由で失敗する見込みである（推論。測っていない）。
 > `volume snapshot restore` fails while newer unexpired snapshots exist (including the evidence snapshot of Phase 2) [E-065]. Use the FlexClone steps at the end of Option B. Details: [restore path for locked snapshots](../ontap-native/tamperproof-snapshot.md). For an unlocked snapshot it is expected to fail for the same reason when newer locked snapshots remain (inference; not measured).
 
 > **戻すと失うもの / What a restore costs**: `volume snapshot restore` は、現在のボリュームを Snapshot の内容で置き換える。その後に書かれたデータは失われる。受け入れるデータ損失の判断は、上の「復旧点の選択」の手順 5 で記録する。SnapMirror の関係があるボリュームでは、復元の後に関係の状態を確認する。

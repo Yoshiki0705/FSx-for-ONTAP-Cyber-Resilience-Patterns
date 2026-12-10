@@ -29,7 +29,7 @@ Neither the Google Cloud console nor ordinary `gcloud` volume commands can creat
 
 ---
 
-## 許可されるコマンドは制限されている / The Allowed Command Set Is Restricted
+## 許可されるコマンドの制限 / The Allowed Command Set Is Restricted
 
 CLI プロキシと REST API の両方で、システムが許可されない ONTAP アクションを遮断します [E-031]。許可されないパラメータやコマンドを送るとエラーになります。セキュリティ機能に関係する範囲では、次が重要です。
 

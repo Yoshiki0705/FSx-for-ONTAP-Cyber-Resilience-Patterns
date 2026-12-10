@@ -82,6 +82,39 @@ Parameters:
       file system, CloudFormation still needs a value, so pass a placeholder such as
       not-used-for-existing-fsx and never the real password; keep the real one in Secrets Manager.
 
+  FsxAdminPasswordSecretArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$'
+    Description: >
+      Optional. ARN of a Secrets Manager secret whose JSON has a "password" key. When set, a new
+      file system takes the fsxadmin password from it through a dynamic reference, and
+      FsxAdminPassword is ignored (pass a placeholder such as not-used). Tag the secret with
+      FileSystemId after the file system exists, so that the secret can be told apart from the
+      secrets of other file systems.
+  EnableSnaplockVolume:
+    Type: String
+    Default: 'false'
+    AllowedValues:
+      - 'true'
+      - 'false'
+    Description: >
+      Create the SnapLock Enterprise volume vol_snaplock_<env> in the audit SVM ('false' by default).
+      Files written to it become WORM after the autocommit period and cannot be deleted until
+      their retention ends. Leave 'false' for PoC and test deployments unless the WORM
+      behaviour itself is under test.
+  SnaplockPrivilegedDelete:
+    Type: String
+    Default: DISABLED
+    AllowedValues:
+      - DISABLED
+      - PERMANENTLY_DISABLED
+    Description: >
+      Privileged delete setting of the SnapLock volume. DISABLED (default) can be changed later.
+      PERMANENTLY_DISABLED is irreversible (AWS documentation, snaplock-enterprise.html), so a
+      deployment that chooses it cannot later remove WORM files before their retention ends.
+      ENABLED is not offered: AWS requires a SnapLock audit log volume in the same SVM first, and
+      that volume keeps the SVM and the file system from being deleted for its retention period.
   ActiveDirectoryId:
     Type: String
     Default: ''
@@ -197,9 +230,13 @@ Conditions:
     - !Not [!Equals [!Join ['', !Ref AdDnsIps], '']]
   HasAdOrganizationalUnit: !Not [!Equals [!Ref AdOrganizationalUnit, '']]
   CreateNewFileSystem: !Equals [!Ref UseExistingFileSystem, 'false']
+  HasFsxAdminPasswordSecret: !Not [!Equals [!Ref FsxAdminPasswordSecretArn, '']]
   CreateNewSvm: !Or
     - !Condition CreateNewFileSystem
     - !Equals [!Ref ExistingSvmId, '']
+  CreateSnaplockVolume: !And
+    - !Condition CreateNewSvm
+    - !Equals [!Ref EnableSnaplockVolume, 'true']
   IsMultiAz: !Or
     - !Equals [!Ref DeploymentType, 'MULTI_AZ_1']
     - !Equals [!Ref DeploymentType, 'MULTI_AZ_2']
@@ -290,7 +327,10 @@ Resources:
         DailyAutomaticBackupStartTime: '03:00'
         WeeklyMaintenanceStartTime: '7:04:00'
         ThroughputCapacity: !Ref ThroughputCapacity
-        FsxAdminPassword: !Ref FsxAdminPassword
+        FsxAdminPassword: !If
+          - HasFsxAdminPasswordSecret
+          - !Sub '{{resolve:secretsmanager:${FsxAdminPasswordSecretArn}:SecretString:password}}'
+          - !Ref FsxAdminPassword
         PreferredSubnetId: !ImportValue
           Fn::Sub: '${ProjectName}-${Environment}-SubnetFsx1Id'
         DiskIopsConfiguration:
@@ -442,6 +482,9 @@ Resources:
   # Volume - Audit logs for svm-prod (destination inside svm-prod's namespace)
   # Plain RW volume. Auditing itself is configured with the ONTAP CLI
   # (vserver audit create / enable); see docs/runbooks/data-exfiltration-response.md.
+  # ONTAP writes the audit log of an SVM to a volume of that same SVM, so the destination stays
+  # in svm-prod. It has its own junction path; restrict it with an export policy or share ACL
+  # that data users do not match, and copy the logs out (SIEM) for tamper resistance.
   # ---------------------------------------------------------------
   VolumeAuditProduction:
     Type: AWS::FSx::Volume
@@ -480,7 +523,7 @@ Resources:
   # ---------------------------------------------------------------
   VolumeSnaplock:
     Type: AWS::FSx::Volume
-    Condition: CreateNewSvm
+    Condition: CreateSnaplockVolume
     Properties:
       Name: !Sub 'vol_snaplock_${Environment}'
       VolumeType: ONTAP
@@ -499,7 +542,7 @@ Resources:
           AutocommitPeriod:
             Type: DAYS
             Value: 1
-          PrivilegedDelete: PERMANENTLY_DISABLED
+          PrivilegedDelete: !Ref SnaplockPrivilegedDelete
           RetentionPeriod:
             DefaultRetention:
               Type: DAYS
@@ -583,7 +626,7 @@ Outputs:
       Name: !Sub '${ProjectName}-${Environment}-VolumeAuditProductionId'
 
   VolumeSnaplockId:
-    Condition: CreateNewSvm
+    Condition: CreateSnaplockVolume
     Description: SnapLock compliance volume ID
     Value: !Ref VolumeSnaplock
     Export:

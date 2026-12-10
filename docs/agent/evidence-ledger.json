@@ -275,7 +275,7 @@
         "docs/ontap-native/tamperproof-snapshot.md",
         "docs/data-protection/aws-backup-logically-air-gapped-vault.md"
       ],
-      "note": "The NetApp statement is about FabricPool on ONTAP. FSx for ONTAP documentation was not found to state how snapshot locking interacts with capacity pool tiering, so that part is not established."
+      "note": "The NetApp statement is about FabricPool on ONTAP. FSx for ONTAP documentation was not found to state how snapshot locking interacts with capacity pool tiering, so that part is not established. 2026-12-10 (ap-northeast-1, ONTAP 9.19.1P4, n=1): enabling snapshot locking on an FSx for ONTAP volume with TieringPolicy AUTO succeeded (job code 0); no locked snapshot was created on it, and changing the tiering of a locking-enabled volume was not tried. This does not show that FabricPool and Tamperproof Snapshot can be combined."
     },
     {
       "id": "E-008",
@@ -2097,6 +2097,32 @@
         "docs/quickstart-deployment.md"
       ],
       "note": "Reverify on a later ONTAP version or when the FSx API documents DeleteSnapshot and DeleteVolume responses for locked snapshots."
+    },
+    {
+      "id": "E-070",
+      "claim": "On FSx for ONTAP, permanently turning off privileged delete on a SnapLock Enterprise volume is irreversible; turning privileged delete on requires a SnapLock audit log volume in the same SVM first; and deleting a SnapLock Enterprise volume that holds WORM files with active retention through the FSx console or API requires the IAM permission fsx:BypassSnapLockEnterpriseRetention.",
+      "subject": "SnapLock Enterprise privileged delete and volume deletion on FSx for ONTAP",
+      "tier": "documented",
+      "premise": true,
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/snaplock-enterprise.html",
+          "retrieved": "2026-12-10",
+          "read": "full",
+          "note": "Section 'Using privileged delete': to turn on privileged delete, first create a SnapLock audit log volume in the same SVM; 'You can opt to turn off privileged delete permanently, but this action is irreversible.' Section 'Bypassing SnapLock Enterprise mode': the fsx:BypassSnapLockEnterpriseRetention permission is needed to delete an Enterprise volume with WORM files under active retention through the console or API."
+        }
+      ],
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "The user guide states all three points."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "appears_in": [
+        "docs/ontap-native/snaplock-configuration.md"
+      ],
+      "note": "Not exercised in this repository: the template no longer creates the volume by default."
     }
   ]
 }
