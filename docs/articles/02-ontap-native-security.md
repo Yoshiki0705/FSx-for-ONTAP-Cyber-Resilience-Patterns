@@ -136,7 +136,7 @@ CloudFormation templates, the Custom Resource handler (not referenced by any tem
 - [FPolicy Configuration Guide](https://github.com/Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns/blob/main/docs/ontap-native/fpolicy-configuration.md)
 - [ARP Configuration Guide](https://github.com/Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns/blob/main/docs/ontap-native/arp-configuration.md)
 - [ARP Active-Mode Measurement Plan](https://github.com/Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns/blob/main/docs/ontap-native/arp-active-mode-measurement-plan.md)
-- [Security Config Custom Resource](https://github.com/Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns/blob/main/solutions/ontap-native/lambda/security_config_handler.py)
+- [Security Config Custom Resource](https://github.com/Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns/blob/71cfb8a381574fd1d80ab011dd7b1329df91a300/solutions/ontap-native/lambda/security_config_handler.py)
 
 ## 日本語サマリ
 
