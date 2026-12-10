@@ -30,7 +30,7 @@ deploy. A reader must make an explicit retention decision before enabling any su
 ## Architecture
 
 - [Architecture Overview](docs/architecture/overview.md): The security layers, how detection flows into event-driven response, and what each layer is responsible for.
-- [Companion Repository Integration Guide](docs/en/companion-repos-integration.md): How this repository's patterns relate to the adoption, observability, S3 Access Points and RAG repositories.
+- [Companion Repository Integration Guide](docs/en/companion-repos-integration.md): How this repository's patterns relate to the adoption, observability, S3 Access Points and RAG repositories, including the archive-verify-delete pattern that removes files from a volume only after a verified S3 Glacier copy and an approval.
 - [Cyber Resilience Framework Mapping](docs/en/cyber-resilience-framework-mapping.md): The only CSF 2.0 mapping in this repository, including exfiltration, management-plane compromise and the storage-layer boundary.
 - [Cyber Resilience Framework Mapping (JA)](docs/ja/cyber-resilience-framework-mapping.md): Japanese counterpart with the same sections.
 - [Supply-Chain Adoption Guide](docs/en/supply-chain-adoption-guide.md): How to adopt the software supply-chain controls (SBOM, vulnerability aggregation, cooldown). Thresholds and rules live in the machine-readable [Supply-Chain Policy File](docs/agent/supply-chain-policy.json).
