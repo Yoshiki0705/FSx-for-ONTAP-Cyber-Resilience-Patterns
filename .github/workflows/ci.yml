@@ -123,6 +123,13 @@ jobs:
           python3 tools/ai_style_rules.py --selftest
           python3 tools/ai_style_rules.py docs/ --exclude 'articles/*' --fail
 
+      # Japanese section headings are noun phrases. The selftest fails on purpose-made bad
+      # headings first, so a gate that has stopped matching cannot pass silently.
+      - name: Japanese heading gate
+        run: |
+          python3 scripts/check_ja_headings.py --selftest
+          python3 scripts/check_ja_headings.py docs README.md
+
       # A gate, not a report: a finding at or above the threshold fails the job. The threshold is
       # MEDIUM or HIGH severity at any confidence. Four LOW findings exist and do not fail it (B101,
       # `assert` in solutions/config-probe/config_probe/cli.py, solutions/supply-chain/supply_chain/run_record.py

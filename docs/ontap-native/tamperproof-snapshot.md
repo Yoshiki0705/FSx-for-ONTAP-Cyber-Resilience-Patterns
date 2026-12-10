@@ -179,7 +179,7 @@ The table below is an example. This repository has no input (time from compromis
 - ロックは期限まで戻せない。使い捨てのボリュームで、短い期限（数分から数時間）の動作を 1 回確かめてから、本番の期限を決める。
   A lock cannot be undone before its expiry. Check the behavior once on a throwaway volume with a short expiry (minutes to hours) before you set the production expiry.
 
-### 復元の経路: ロック付きの Snapshot から戻す / Restoring from locked snapshots
+### 復元の経路: ロック付きの Snapshot からの復元 / Restoring from locked snapshots
 
 NetApp の文書は、CLI の `volume snapshot restore` でロックした Snapshot を戻せるのは、それが最新の場合だけで、より新しい期限内の Snapshot が 1 つでもあれば失敗する、と書く（documented、snapshot-lock-concept.html）[E-065]。上の例のポリシーでは、Hourly の Snapshot が毎時作られ、72 時間は消えない。したがって、攻撃前のロック付き Snapshot へ `volume snapshot restore` で戻す操作は、より新しい期限内の Snapshot が残る間、失敗する。ロックのない Snapshot へ戻す場合も、より新しいロック付き Snapshot が残るなら、同じ理由で失敗する見込みである（推論。この条件は文書に明記されておらず、測っていない）。
 The documentation says that with the CLI, `volume snapshot restore` restores a locked snapshot only if it is the most recent one, and fails when any later unexpired snapshot exists (documented, snapshot-lock-concept.html) [E-065]. With the example policy an Hourly snapshot is created every hour and kept for 72 hours, so restoring a pre-attack locked snapshot with `volume snapshot restore` fails while later unexpired snapshots exist. Restoring to an unlocked snapshot is expected to fail for the same reason when later locked snapshots remain (inference; the documentation does not state this condition and it was not measured).
