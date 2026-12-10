@@ -70,7 +70,7 @@
 tier が動いたら ledger を直す。**新しい監査インベントリは作らない。** 公開物コミット直前の
 レビューは persona review board の担当で、監査役とは分ける。
 
-## ばらつきを測ってから効果を主張する / Measure variance before claiming an effect
+## 効果を主張する前のばらつきの測定 / Measure variance before claiming an effect
 
 性能・スループット・レイテンシ・コストの数値で変更の効果を主張する前に、変更していない
 構成のランごとのばらつきを先に測る。変更の差がそのばらつきの範囲内なら、効果ではなく

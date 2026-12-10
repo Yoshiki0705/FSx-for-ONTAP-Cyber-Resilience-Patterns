@@ -49,7 +49,7 @@ A penetration test also plays an attacker that touches data: it writes, reads in
 
 ---
 
-## 決定木 1: 侵入テストにどのデータを触らせるか / Tree 1: Which Data a Penetration Test May Touch
+## 決定木 1: 侵入テストに触らせるデータの選択 / Tree 1: Which Data a Penetration Test May Touch
 
 ```mermaid
 flowchart TD
@@ -80,7 +80,7 @@ flowchart TD
 
 ---
 
-## 決定木 2: 侵入テスト中にどの検知が反応するか / Tree 2: Which Detections React During a Test
+## 決定木 2: 侵入テスト中に反応する検知の見極め / Tree 2: Which Detections React During a Test
 
 侵入テストは検知の予行演習にもなります。ただし、層ごとに見える経路が違います。
 

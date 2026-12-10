@@ -4,7 +4,7 @@
 
 Prompts for having an AI coding agent implement or adopt the Lambda in `solutions/ontap-catalog-snapshot/` for your own environment. Replace the <...> placeholders and paste.
 
-## どちらを使うか / Which One to Use
+## 2 つのプロンプトの使い分け / Which One to Use
 
 | 状況 / Situation | 使うプロンプト / Prompt |
 |---|---|

@@ -4,7 +4,7 @@ VENV   := .venv/bin
 PYTHON := $(VENV)/python3
 PYTEST := $(VENV)/pytest
 
-.PHONY: help lint guard test security validate deploy clean setup check-evidence ai-style check-sensitive check-supply-chain check-pinned-sha-exist check-recovery-results check-forensics-results check-deploy-existing-inputs
+.PHONY: help lint guard test security validate deploy clean setup check-evidence ai-style check-ja-headings check-sensitive check-supply-chain check-pinned-sha-exist check-recovery-results check-forensics-results check-deploy-existing-inputs
 
 # Default target
 help: ## Show this help
@@ -53,7 +53,7 @@ validate: ## Validate templates with AWS CloudFormation API (requires credential
 # -------------------------------------------------------------------
 # Testing
 # -------------------------------------------------------------------
-test: check-evidence ai-style check-sensitive check-supply-chain check-recovery-results check-forensics-results ## Run all tests (cfn-lint + pytest + evidence + writing-quality + leak + supply-chain + recovery-numbers gates)
+test: check-evidence ai-style check-ja-headings check-sensitive check-supply-chain check-recovery-results check-forensics-results ## Run all tests (cfn-lint + pytest + evidence + writing-quality + leak + supply-chain + recovery-numbers gates)
 	$(VENV)/cfn-lint templates/*.yaml solutions/*/template.yaml shared/templates/*.yaml || test $$(($$? & 3)) -eq 0
 	$(PYTEST) tests/ shared/tests/ -v --tb=short
 
@@ -74,6 +74,10 @@ check-evidence: ## Check evidence for claims that a vendor cannot do something
 # blog and is excluded by design.
 ai-style: ## Fail on fail-tier writing-quality findings (D1/D2/D5/D14); warnings print only
 	$(PYTHON) tools/ai_style_rules.py docs/ --exclude 'articles/*' --fail
+
+check-ja-headings: ## Fail when a Japanese section heading ends in a verb or question form (selftest first)
+	$(PYTHON) scripts/check_ja_headings.py --selftest
+	$(PYTHON) scripts/check_ja_headings.py docs README.md
 
 # Generic leak detection over every tracked file. Environment-specific values are read
 # from .sensitive-patterns.local (gitignored) when present; nothing real is tracked here.
