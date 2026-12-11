@@ -21,8 +21,8 @@ an attacker gains admin credentials.
 - ボリュームレベルで設定
   Configured per volume.
 
-- Tamperproof Snapshot と FabricPool は同じボリュームで併用できない [E-016]。FSx for ONTAP の容量プールへの階層化について、文書に記載は見つけていない。2026-12-10 に、`TieringPolicy: AUTO` のボリュームで snapshot locking を有効にでき、ジョブは成功した（ONTAP 9.19.1P4、1 回）。そのボリュームでロック付き Snapshot を作ることと、ロックを有効にしたボリュームの階層化を後から変えることは、試していない
-  Tamperproof snapshots and FabricPool cannot be enabled on the same volume [E-016]; no documentation on FSx for ONTAP capacity pool tiering was found. On 2026-12-10, snapshot locking was enabled on a volume with `TieringPolicy: AUTO` and the job succeeded (ONTAP 9.19.1P4, once). Creating a locked snapshot on that volume, and changing the tiering of a volume that already has locking enabled, were not tried.
+- Tamperproof Snapshot と FabricPool は同じボリュームで併用できない [E-016]。FSx for ONTAP の容量プールへの階層化について、文書に記載は見つけていない。2026-12-10 に、`TieringPolicy: AUTO` のボリュームで snapshot locking を有効にでき、ジョブは成功した（ONTAP 9.19.1P4、1 回）。2026-12-11 に、別の `AUTO` のボリュームで、ワークフローがロック付き Snapshot を作れた（期限 1 時間）。ロック付き Snapshot がある間に、FSx の `UpdateVolume` で階層化ポリシーを `NONE` に変え、`AUTO` に戻せた。どちらも FSx と ONTAP の両方で変更後の値を読み、ロックの有効化と Snapshot の期限は変わらなかった（1 回）。ロック付き Snapshot のブロックが実際に容量プールへ移るかは確かめていない（データを書かず、冷却期間も待っていない）。`ALL` と `SNAPSHOT_ONLY` は試していない
+  Tamperproof snapshots and FabricPool cannot be enabled on the same volume [E-016]; no documentation on FSx for ONTAP capacity pool tiering was found. On 2026-12-10, snapshot locking was enabled on a volume with `TieringPolicy: AUTO` and the job succeeded (ONTAP 9.19.1P4, once). On 2026-12-11, the workflow created a locked snapshot (1-hour expiry) on another `AUTO` volume. While that locked snapshot existed, FSx `UpdateVolume` changed the tiering policy to `NONE` and back to `AUTO`; both FSx and ONTAP read back the new value each time, and the locking flag and the snapshot expiry did not change (once). Whether the blocks of a locked snapshot actually move to the capacity pool was not checked (no data was written and the cooling period was not waited out). `ALL` and `SNAPSHOT_ONLY` were not tried.
 
 - 手動で作成する Snapshot の保持期間（`-snaplock-expiry-time`）が適用されるのは、ボリュームで `snapshot-locking-enabled` が true のとき（documented、[volume-snapshot-create.html](https://docs.netapp.com/us-en/ontap-cli/volume-snapshot-create.html)）
   A retention period set on a manually created snapshot takes effect when `snapshot-locking-enabled` is true on the volume (documented, volume-snapshot-create.html).
@@ -206,6 +206,8 @@ The same documentation says volume clones can be created from a locked snapshot 
 
 - ロック済み Snapshot の削除: 保持期間の満了まで、行えない（documented）。
   Deleting a locked snapshot: not possible until the retention period expires (documented).
+  - 満了の直後の削除: 2026-12-11 に、期限（壁時計の時刻）の 49 秒後に FSx の `DeleteSnapshot` を呼ぶと、Snapshot は `DELETING` から理由なしに `AVAILABLE` へ戻った。約 1 時間後の再実行では削除できた。そのとき 2 ノードのコンプライアンスクロックは、実時間より 54〜57 秒遅れていた（1 回）。満了の判定がコンプライアンスクロックで行われるなら、この遅れで説明できるが、確かめていない。削除の自動化は、期限から数分待つか、ONTAP の `expired` が `true` になったことを読んでから削除する。
+    Deleting right after expiry: on 2026-12-11, FSx `DeleteSnapshot` called 49 seconds after the expiry (wall-clock time) returned the snapshot from `DELETING` to `AVAILABLE` with no reason; a retry about an hour later deleted it. At that time the compliance clocks of both nodes were 54 to 57 seconds behind real time (once). This would be explained if expiry is judged by the compliance clock, which was not confirmed. Automation that deletes after expiry should wait a few minutes past the expiry, or read ONTAP's `expired` as `true` before deleting.
 
 - ロック済み Snapshot の保持期間の変更: 変更のコマンドは `volume snapshot modify-snaplock-expiry-time` である（documented、snapshot-lock-concept.html）。期限を延長できるか、短縮が拒否されるかは、出典を読んでおらず、測っていない。
   Changing the retention period of a locked snapshot: the command is `volume snapshot modify-snaplock-expiry-time` (documented). Whether extending is allowed and whether shortening is refused is not sourced, and I did not measure it.

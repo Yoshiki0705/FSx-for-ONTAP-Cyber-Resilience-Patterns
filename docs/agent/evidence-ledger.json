@@ -275,7 +275,7 @@
         "docs/ontap-native/tamperproof-snapshot.md",
         "docs/data-protection/aws-backup-logically-air-gapped-vault.md"
       ],
-      "note": "The NetApp statement is about FabricPool on ONTAP. FSx for ONTAP documentation was not found to state how snapshot locking interacts with capacity pool tiering, so that part is not established. 2026-12-10 (ap-northeast-1, ONTAP 9.19.1P4, n=1): enabling snapshot locking on an FSx for ONTAP volume with TieringPolicy AUTO succeeded (job code 0); no locked snapshot was created on it, and changing the tiering of a locking-enabled volume was not tried. This does not show that FabricPool and Tamperproof Snapshot can be combined."
+      "note": "The NetApp statement is about FabricPool on ONTAP. FSx for ONTAP documentation was not found to state how snapshot locking interacts with capacity pool tiering. Observed on FSx for ONTAP (ap-northeast-1, ONTAP 9.19.1P4, n=1 each): 2026-12-10, enabling snapshot locking on a TieringPolicy AUTO volume succeeded (job code 0); 2026-12-11, the quarantine workflow locked a snapshot (1-hour expiry) on another AUTO volume, and while it was locked FSx UpdateVolume changed the tiering policy to NONE and back to AUTO, read back on both FSx and ONTAP, with the flag and the expiry unchanged. Not checked: whether a locked snapshot's blocks move to the capacity pool, and the ALL and SNAPSHOT_ONLY policies. This does not show that FabricPool and Tamperproof Snapshot can be combined on ONTAP."
     },
     {
       "id": "E-008",
