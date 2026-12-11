@@ -1,5 +1,7 @@
 # FSx for ONTAP Cyber Resilience — Architecture Overview
 
+Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）を守るセキュリティレイヤー、検知から対応までのデータフロー、各レイヤーが受け持つ範囲をまとめる。 / The security layers that protect Amazon FSx for NetApp ONTAP, the data flow from detection to response, and what each layer is responsible for.
+
 ## アーキテクチャ概要 / Architecture Overview
 
 Amazon FSx for NetApp ONTAP を中心とした多層防御（Defense in Depth）アーキテクチャ。
@@ -88,6 +90,8 @@ graph TB
 
 ## セキュリティレイヤー詳細 / Security Layer Details
 
+レイヤーごとに、構成要素、機能、防御のフェーズを表にする。 / For each layer, a table of its components, functions and defence phase.
+
 ### Layer 1: Storage-Native Security（ストレージネイティブセキュリティ）
 
 FSx for ONTAP に組み込まれたセキュリティ機能。追加コンポーネント不要で即座に有効化可能。
@@ -148,6 +152,8 @@ CloudWatch Metrics → Alarms → SNS
 ---
 
 ## データフロー / Data Flow
+
+通常時、脅威を検知したとき、ARP がランサムウェアを検知したときの順に、処理の流れを示す。 / The processing flow in normal operation, when a threat is detected, and when ARP detects ransomware.
 
 ### 通常時（Normal Operation）
 
@@ -333,7 +339,10 @@ The per-function CSF 2.0 assessment, the encryption-and-destruction and exfiltra
 
 ## 次のステップ / Next Steps
 
-Phase 1 Complete (現在):
+完了した範囲と、次に予定している作業。 / What is complete and what is planned next.
+
+### Phase 1（完了） / Phase 1 (Complete)
+
 
 | 状態 | コンポーネント |
 |:---:|---|
@@ -346,14 +355,18 @@ Phase 1 Complete (現在):
 | ✅ | セキュリティ強化 (IMDSv2, VPC Flow Logs, Lambda concurrency) |
 | ✅ | CI/CD (cfn-lint, cfn-guard, pytest, coverage) |
 
-**Phase 2 (Production Readiness):**
+
+### Phase 2 (Production Readiness)
+
 1. Multi-AZ Scanner HA (Auto Scaling Group)
 2. DR / SnapMirror Cross-Region レプリケーション
 3. Multi-Admin Verification (MAV) 統合（`fsxadmin` では有効化が拒否された（9.18.1P6、1 回の観測）ため、別の経路が使えるかの確認後 [E-025]）
 4. コスト最適化 (dev 環境のスキャナー時間帯停止)
 5. 運用ランブック拡充
 
-**Phase 3 (Enterprise Extensions):**
+
+### Phase 3 (Enterprise Extensions)
+
 1. AWS Security Hub 統合
 2. Third-party SIEM 連携 (Splunk / QRadar)
 3. コンプライアンス証跡自動収集 (SOC2 / ISO27001 マッピング)

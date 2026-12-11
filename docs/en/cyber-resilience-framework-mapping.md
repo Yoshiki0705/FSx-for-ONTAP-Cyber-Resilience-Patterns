@@ -34,7 +34,7 @@ This section reflects the picture as of 2026-10 and is reviewed quarterly (Janua
 | **Respond (RS)** | RS.MA, RS.AN, RS.MI, RS.CO | ✅ | Step Functions orchestration (quarantine, approval workflows) | Lambda direct blocking (the Lambda execution took 1.8 seconds, measured in the companion's verification environment; the run count and date are in the companion's records; +10-15 seconds including a cold start): name-mapping deny + export-policy deny + NACL deny + session disconnect + protective Snapshot, forensic dashboards (4 SIEMs) | Can be triggered from any detection source through SNS. Note: SMB name-mapping deny is ineffective on NTFS security-style volumes |
 | **Recover (RC)** | RC.RP, RC.CO | ⚠️ | DR replication patterns, AWS Backup / logically air-gapped vault (FSx for ONTAP is covered by restore testing, documented) | Verified-clean recovery point (FlexClone + extension scan + verdict), TTL auto-unblock, SnapMirror lag monitoring (Terraform module; setup in the [deployment guide](deployment-guide.md#snapmirror-lag-monitoring)) | Full restore rehearsal recommended via AWS Backup restore testing; RC.CO (stakeholder communication) is minimal |
 
-The symbols in this table mean the following. ✅ means the listed components contribute to part of the function's subcategories, and some of them were confirmed by measurement or documentation. ⚠ means they contribute, but the confirmed range is limited. No function is claimed to be satisfied. "Main categories" lists only the main ones; the other tables (threat types, PDCA) use further categories. Within the Respond ✅, the block within 2 minutes of ARP detection rests on the measurement of the companion repository's Lambda direct block (ONTAP 9.17.1P7D1). This repository's approval-based quarantine with Step Functions has not been run end to end on a real file system.
+The symbols in this table mean the following. ✅ means the listed components contribute to part of the function's subcategories, and some of them were confirmed by measurement or documentation. ⚠ means they contribute, but the confirmed range is limited. No function is claimed to be satisfied. "Main categories" lists only the main ones; the other tables (threat types, PDCA) use further categories. Within the Respond ✅, the block within 2 minutes of ARP detection rests on the measurement of the companion repository's Lambda direct block (ONTAP 9.17.1P7D1). This repository's approval-based quarantine with Step Functions was run on FSx for ONTAP on 2026-12-08 (ONTAP 9.19.1P4, one test volume; see the [ransomware recovery runbook](../runbooks/ransomware-recovery.md)).
 
 ### Mapping PDCA and accountability to CSF 2.0
 
@@ -151,7 +151,7 @@ The project maps to SP 800-61's incident handling phases as follows:
 | **Maintain immutable backups** | SnapLock WORM volumes, Tamperproof Snapshots (deletion refused until retention expires, including for administrators), logically air-gapped vault (documentation only; [vault guide](../data-protection/aws-backup-logically-air-gapped-vault.md)) |
 | **Verify backup integrity before restore** | FlexClone + isolated S3 AP scan for ransomware-associated extensions. Malware Protection for AWS Backup does not scan FSx for ONTAP recovery points [E-008] |
 | **Rapid recovery** | FlexClone for isolated verification of a candidate Snapshot (space-efficient, copy-on-write); actual restore via `volume snapshot restore` or FlexClone promotion is a separate operation |
-| **Evidence preservation** | Protective Snapshot at incident time + CloudWatch Logs audit trail (note: pre-action state not yet captured — chain-of-custody gap) |
+| **Evidence preservation** | Protective Snapshot at incident time + CloudWatch Logs audit trail (note: the state before the action is not captured, which is a chain-of-custody gap) |
 
 ## MITRE ATT&CK Mapping
 
@@ -159,9 +159,9 @@ The project maps to SP 800-61's incident handling phases as follows:
 |------------------|----|--------------------|
 | Data Encrypted for Impact | T1486 | ARP/AI detection → automated blocking (name-mapping deny + export-policy deny + NACL deny) |
 | Inhibit System Recovery | T1490 | SnapLock (undeletable) + Tamperproof Snapshot (locked until expiry, including for administrators) + logically air-gapped vault (recovery points outside the management boundary, documentation only) |
-| Data Destruction | T1485 | FPolicy real-time file operation detection → EventBridge → Step Functions quarantine. **Coverage is NFS / SMB only — writes arriving through an S3 access point do not reach FPolicy** (measured 2026-08-26, ONTAP 9.18.1P3D1). ARP covers that path |
-| Account Manipulation | T1098 | Multi-Admin Verification (MAV) — critical admin operations require multi-admin approval where MAV can be enabled; enabling it with `fsxadmin` was refused (one observation) [E-025] |
-| Valid Accounts | T1078 | Audit log pipeline (full access traceability) + CloudWatch Log Alarm — detection/visibility control, not prevention |
+| Data Destruction | T1485 | FPolicy real-time file operation detection → EventBridge → Step Functions quarantine. **Coverage is NFS / SMB only: writes arriving through an S3 access point do not reach FPolicy** (measured 2026-08-26, ONTAP 9.18.1P3D1). ARP covers that path |
+| Account Manipulation | T1098 | Multi-Admin Verification (MAV). Critical admin operations require multi-admin approval where MAV can be enabled; enabling it with `fsxadmin` was refused (one observation) [E-025] |
+| Valid Accounts | T1078 | Audit log pipeline (full access traceability) + CloudWatch Log Alarm. A detection and visibility control, not prevention |
 | Data from Cloud Storage | T1530 | Reads through S3 Access Points. Narrow them with the access point policy and IAM. The ONTAP audit log records the operation with `Source=HTTP` / `Source=S3` (requester not recorded [E-018]) |
 | Exfiltration Over Web Service | T1567 | Detection is not a storage-layer role; SIEM and network-side monitoring (exfiltration scenario) |
 | Exploit Public-Facing Application | T1190 | Outside the storage layer (Storage-Layer Scope and Boundary) |
@@ -242,11 +242,11 @@ When positioning this project's capabilities to a risk committee, compliance off
 
 The following is an example wording, not an assurance or a statement of conformance. The content and the audience of a report are decided by the person who owns risk management in your organisation.
 
-> "The approval-based quarantine in the Respond phase (Step Functions) is built but has not been run end to end on a real file system. The Recover phase is partial: isolated verification of a candidate Snapshot is in the companion repository's setup, and a restore rehearsal has not been done. The companion observability repository's Lambda direct block took under 2 minutes from ARP detection to the storage-layer block (measured in the companion's verification environment on ONTAP 9.17.1P7D1; the number of runs is in the companion repository's records). Govern-phase maturity and the behavioral ML side of Detect are tracked separately"
+> "The approval-based quarantine in the Respond phase (Step Functions) was run end to end on one test volume of a real file system (2026-12-08); it has not been measured at production scale or load. The Recover phase is partial: isolated verification of a candidate Snapshot is in the companion repository's setup, and a restore rehearsal has not been done. The companion observability repository's Lambda direct block took under 2 minutes from ARP detection to the storage-layer block (measured in the companion's verification environment on ONTAP 9.17.1P7D1; the number of runs is in the companion repository's records). Govern-phase maturity and the behavioral ML side of Detect are tracked separately"
 
 ### Inappropriate framing
 
-> "Ransomware protection is complete" — this covers Respond deeply and contributes to four other functions; Govern remains an organizational responsibility
+> "Ransomware protection is complete." This project mainly covers Respond and contributes to parts of the other four functions; Govern remains an organizational responsibility
 
 > "Isolated backups mean we are also prepared for a leak." Isolated backups (the logically air-gapped vault, SnapLock, tamperproof snapshots) address the availability and integrity of recovery points; the confidentiality of data already read out is handled by other controls (access control, encryption, auditing). Decisions such as whether to notify belong to legal owners, and this guidance is not legal judgement
 
@@ -286,7 +286,7 @@ Key caveats:
 
 - **RTO/RPO**: This project does not define fixed RTO/RPO numbers. Those are environment-specific and must be established by each deployment based on business requirements. The measured E2E timing of the companion repository's response module (Lambda) (under 2 min detect-to-block, under 3 min worst-case) is one input for estimating how much more data can be encrypted after detection. It is not a guaranteed SLA. The duration of this repository's Step Functions quarantine has not been measured.
 - **False-positive handling**: Automated blocking carries inherent false-positive risk. The TTL auto-unblock companion stack limits lockout duration. Always test with non-production users first, and tune the upstream detection rules before you connect them to the response pipeline.
-- **Blast radius**: Both SMB name-mapping deny and NFS export-policy deny are **SVM-wide** — they affect all volumes and shares within the target SVM. Factor this into multi-tenant SVM designs.
+- **Blast radius**: Both SMB name-mapping deny and NFS export-policy deny are **SVM-wide**: they affect all volumes and shares within the target SVM. Factor this into multi-tenant SVM designs.
 - **Same-subnet NACL limitation**: NACL deny rules only apply to traffic crossing subnet boundaries. If attacker client and FSx for ONTAP ENIs are in the same subnet, only the export-policy deny is effective.
 - **Data exfiltration gap**: ARP/AI's documented detection conditions are write-side, such as file encryption (entropy + extension change), and no documented condition fires on reads alone [E-012]. A read-only NFS workload (3,000 files, 45,000 reads at the server, about 186 MB) raised no ARP detection in 46 minutes of observation, while a control volume whose files were encrypted at the same time was detected in about 10 minutes (ONTAP 9.19.1P4, ARP/AI, 2026-12-10, once). Reads through S3 Access Points were not tested. FPolicy covers NFS / SMB only [E-015]. Reads through S3 Access Points appear in the ONTAP native audit log with `Source=HTTP` / `Source=S3`, but the requester is not recorded [E-018]. Use audit logs and SIEM behavioural analytics; the procedure is the [exfiltration runbook](../runbooks/data-exfiltration-response.md).
 - **Domain Admin bypass**: Users in `FileSystemAdministratorsGroup` (normally Domain Admins) bypass name-mapping deny rules entirely. Always test with non-admin users.
@@ -322,9 +322,9 @@ Key caveats:
 
 ## Related Documents
 
-- [companion-repos-integration.md](companion-repos-integration.md) — Layer mapping with the observability repo
-- [related-articles.md](related-articles.md) — Related articles index
+- [companion-repos-integration.md](companion-repos-integration.md): Layer mapping with the observability repo
+- [related-articles.md](related-articles.md): Related articles index
 - [AWS Backup Logically Air-Gapped Vault](../data-protection/aws-backup-logically-air-gapped-vault.md): how to choose an isolation option
 - [Data Exfiltration Response Runbook](../runbooks/data-exfiltration-response.md): steps when exfiltration is suspected
 - [Operational Considerations](operational-considerations.md)
-- [Cyber Resilience Capability Map (companion repo)](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations/blob/main/docs/en/cyber-resilience-capability-map.md) — Full 6-function mapping with alternative implementation paths and vendor-neutral comparison
+- [Cyber Resilience Capability Map (companion repo)](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations/blob/main/docs/en/cyber-resilience-capability-map.md): Full 6-function mapping with alternative implementation paths and vendor-neutral comparison
