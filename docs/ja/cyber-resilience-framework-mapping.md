@@ -149,7 +149,7 @@ AWS は 2026-12 に AWS Continuum for threats を限定プレビューとして�
 | **イミュータブルバックアップの維持** | SnapLock WORM ボリューム、Tamperproof Snapshot（保持期間が切れるまで、管理者を含めて削除の要求を拒否する）、論理エアギャップボールト（文書のみ。[ボールト文書](../data-protection/aws-backup-logically-air-gapped-vault.md)） |
 | **リストア前のバックアップ整合性検証** | FlexClone + 隔離 S3 AP スキャン（ランサムウェア関連拡張子の検出）。Malware Protection for AWS Backup は FSx for ONTAP の復旧ポイントを対象にしない [E-008] |
 | **迅速な復旧** | FlexClone による候補 Snapshot の隔離検証（スペース効率的、copy-on-write）；実際のリストアは `volume snapshot restore` または FlexClone 昇格で別途実行 |
-| **証拠保全** | インシデント時の保護 Snapshot + CloudWatch Logs 監査証跡（注: アクション実行前の状態は未取得 — chain of custody のギャップ） |
+| **証拠保全** | インシデント時の保護 Snapshot + CloudWatch Logs 監査証跡（注: アクション実行前の状態は取得しておらず、chain of custody のギャップになる） |
 
 ## MITRE ATT&CK マッピング
 
@@ -158,8 +158,8 @@ AWS は 2026-12 に AWS Continuum for threats を限定プレビューとして�
 | Data Encrypted for Impact | T1486 | ARP/AI 検知 → 自動ブロック（name-mapping deny + export-policy deny + NACL deny） |
 | Inhibit System Recovery | T1490 | SnapLock（削除不可）+ Tamperproof Snapshot（ロックの期限まで、管理者を含めて削除の要求を拒否する）+ 論理エアギャップボールト（管理境界の外の復旧点、文書のみ） |
 | Data Destruction | T1485 | FPolicy によるファイル操作リアルタイム検知 → EventBridge → Step Functions 隔離。**検知範囲は NFS / SMB のみ。S3 Access Point 経由の書き込みは FPolicy に届かない**（実測 2026-08-26 / ONTAP 9.18.1P3D1）。AP 経由の経路は ARP が検知する |
-| Account Manipulation | T1098 | Multi-Admin Verification（MAV）— MAV を有効化できる環境では、重要な管理操作に複数管理者の承認を要求。`fsxadmin` での有効化は拒否された（1 回の観測）[E-025] |
-| Valid Accounts | T1078 | 監査ログパイプライン（全アクセスのトレーサビリティ）+ CloudWatch Log Alarm — 検知/可視性コントロール（防止ではない） |
+| Account Manipulation | T1098 | Multi-Admin Verification（MAV）。MAV を有効化できる環境では、重要な管理操作に複数管理者の承認を要求。`fsxadmin` での有効化は拒否された（1 回の観測）[E-025] |
+| Valid Accounts | T1078 | 監査ログパイプライン（全アクセスのトレーサビリティ）+ CloudWatch Log Alarm。検知と可視性のための制御で、防止はしない |
 | Data from Cloud Storage | T1530 | S3 Access Points 経由の読み取り。アクセスポイントポリシーと IAM で絞る。ONTAP 監査ログに `Source=HTTP` / `Source=S3` で操作が残る（要求者の識別情報は記録されない [E-018]） |
 | Exfiltration Over Web Service | T1567 | ストレージ層は検知を担わない。SIEM とネットワーク側の監視（持ち出し型の節） |
 | Exploit Public-Facing Application | T1190 | ストレージ層の範囲外（ストレージ層の対象範囲と境界の節） |
@@ -244,7 +244,7 @@ CIS の実施グループ（IG1〜IG3）は、読者が自分の組織の規模�
 
 ### 不適切なフレーミング
 
-> 「ランサムウェア対策は完了している」— これは Respond 機能を深くカバーし、他の 4 機能にも貢献するが、Govern は組織的責任として残る
+> 「ランサムウェア対策は完了している」。このプロジェクトは Respond を主に扱い、他の 4 機能の一部にも関わるが、Govern は組織の責任として残る
 
 > 「隔離バックアップがあるので漏洩にも備えている」。隔離バックアップ（論理エアギャップボールト、SnapLock、Tamperproof Snapshot）は復旧点の可用性と完全性の対策で、持ち出されたデータの機密性は別の制御（アクセス制御、暗号化、監査）で扱う。通知の要否などの判断は法務の担当が行い、本ガイダンスは法的判断ではない
 
@@ -284,8 +284,8 @@ ONTAP 内部の設定に依存するコントロールは AWS Config のリソ�
 
 - **RTO/RPO**: 本プロジェクトは固定の RTO/RPO 値を定義しない。これらは環境固有であり、各デプロイのビジネス要件に基づいて決める。コンパニオンリポジトリのレスポンスモジュール（Lambda）の実測 E2E タイミング（検知からブロックまで 2 分以内、worst-case 3 分以内）は検知後に追加で暗号化されうるデータ量を見積もる材料の 1 つであり、保証された SLA ではない。本リポジトリの Step Functions による隔離の所要時間は測っていない。
 - **誤検知ハンドリング**: 自動ブロックには誤検知のリスクが内在する。TTL 自動ブロック解除コンパニオンスタックがロックアウト期間を制限する。必ず非本番ユーザーで事前テストし、レスポンスパイプラインに接続する前に上流の検知ルールをチューニングすること。
-- **影響範囲**: SMB name-mapping deny と NFS export-policy deny はいずれも **SVM 全体** に影響する — ターゲット SVM 内の全ボリュームと共有が対象。マルチテナント SVM 設計ではこれを考慮すること。
-- **同一サブネット NACL 制限**: NACL deny ルールはサブネット境界を越えるトラフィックにのみ適用される。攻撃者のクライアントと FSx for ONTAP ENI が同一サブネットにある場合、NACL は無効 — export-policy deny（ONTAP レイヤー）のみが有効なブロックメカニズムとなる。
+- **影響範囲**: SMB name-mapping deny と NFS export-policy deny はいずれも **SVM 全体** に影響する。対象の SVM にあるすべてのボリュームと共有に及ぶ。マルチテナント SVM 設計ではこれを考慮すること。
+- **同一サブネット NACL 制限**: NACL deny ルールはサブネット境界を越えるトラフィックにのみ適用される。攻撃者のクライアントと FSx for ONTAP ENI が同一サブネットにある場合、NACL は効果がなく、export-policy deny（ONTAP レイヤー）だけが遮断の手段になる。
 - **データ窃取のギャップ**: ARP/AI の検知条件として文書にあるのはファイル暗号化（エントロピー + 拡張子変更）など書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。NFS で 3,000 ファイルを読み取るだけの負荷（サーバーへの読み取り 45,000 回、約 186 MB）では、46 分の観測の間 ARP は反応しなかった。同時にファイルを暗号化した対照のボリュームは、約 10 分で検知された（ONTAP 9.19.1P4、ARP/AI、2026-12-10、1 回）。S3 Access Points 経由の読み取りは試していない。FPolicy による補完は NFS / SMB 経路に限られる [E-015]。S3 Access Points 経由の読み取りは ONTAP ネイティブ監査ログに `Source=HTTP` / `Source=S3` で残るが、要求者の識別情報は記録されない [E-018]。監査ログと SIEM の行動分析で見る。手順は[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md)。
 - **Domain Admin バイパス**: `FileSystemAdministratorsGroup` のメンバー（通常 Domain Admins）は name-mapping deny ルールを完全にバイパスする。必ず非管理者ユーザーでテストすること。
 - **レスポンスログ内の個人データ**: 自動レスポンスログ（CloudWatch Logs、SNS メッセージ）にはユーザー名、ドメイン、クライアント IP などの個人データが含まれる。データ保護要件に応じたアクセス制御と保持ポリシーを適用すること。
@@ -320,9 +320,9 @@ ONTAP 内部の設定に依存するコントロールは AWS Config のリソ�
 
 ## 関連ドキュメント
 
-- [companion-repos-integration.md](companion-repos-integration.md) — Observability リポジトリとのレイヤーマッピング
-- [related-articles.md](related-articles.md) — 関連記事インデックス
+- [companion-repos-integration.md](companion-repos-integration.md)：Observability リポジトリとのレイヤーマッピング
+- [related-articles.md](related-articles.md)：関連記事インデックス
 - [AWS Backup 論理エアギャップボールト](../data-protection/aws-backup-logically-air-gapped-vault.md): 隔離方式の選び方
 - [持ち出し対応の runbook](../runbooks/data-exfiltration-response.md): 持ち出しを疑ったときの手順
 - [運用上の注意事項](operational-considerations.md)
-- [Cyber Resilience Capability Map (EN, companion repo)](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations/blob/main/docs/en/cyber-resilience-capability-map.md) — 6 機能の完全な機能マッピング（代替実装パス含む）
+- [Cyber Resilience Capability Map (EN, companion repo)](https://github.com/Yoshiki0705/FSx-for-ONTAP-Observability-integrations/blob/main/docs/en/cyber-resilience-capability-map.md)：6 機能の完全な機能マッピング（代替実装パス含む）
