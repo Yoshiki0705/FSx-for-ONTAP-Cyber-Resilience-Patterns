@@ -1,6 +1,6 @@
 # サイバーレジリエンス フレームワークマッピング
 
-> **概要**: 本プロジェクトは NIST CSF 2.0 の Protect（WORM、Snapshot のロック、インラインスキャン）と Respond（承認つきの隔離）を主に扱い、Detect と Identify の一部を担う。Govern は組織の責任とする。主な制約は 3 つある。行動 ML は SIEM に委ねる。NTFS ボリュームでは SMB の name-mapping による遮断が適用されない [E-002]。ARP の検知条件として文書にあるのは書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。読み取りだけのワークロードで ARP が発火するかは確かめていない（持ち出し型の節と[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md)）。
+> **概要**: 本プロジェクトは NIST CSF 2.0 の Protect（WORM、Snapshot のロック、インラインスキャン）と Respond（承認つきの隔離）を主に扱い、Detect と Identify の一部を担う。Govern は組織の責任とする。主な制約は 3 つある。行動 ML は SIEM に委ねる。NTFS ボリュームでは SMB の name-mapping による遮断が適用されない [E-002]。ARP の検知条件として文書にあるのは書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。NFS の読み取りだけの負荷（45,000 回）では 46 分間反応せず、暗号化した対照は約 10 分で検知された（ONTAP 9.19.1P4、1 回）。S3 Access Points 経由は試していない（持ち出し型の節と[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md)）。
 
 本リポジトリは [NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework) を主要な設計の参照枠とし、[NIST SP 800-61r3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)（インシデントハンドリング）と [NIST IR 8374r1](https://csrc.nist.gov/pubs/ir/8374/r1/final)（ランサムウェアリスクマネジメント）の記述に、このプロジェクトの構成要素が同じ話題を扱う箇所を対応づける。対応は解釈であり、NIST による認定でも適合の判断でもない（[この対応の位置づけ](#この対応の位置づけ)）。
 
@@ -30,7 +30,7 @@
 | **Govern（統制）** | GV.RM、GV.RR、GV.OC | ⚠️ | CloudFormation-as-code 監査証跡、cfn-guard コンプライアンスルール。移行前のデータ保護計画とコストの見積り（[ボールト文書](../data-protection/aws-backup-logically-air-gapped-vault.md)）。破壊的操作の承認（AWS Backup の MPA。ONTAP の MAV は有効化できる環境で。`fsxadmin` での有効化は拒否された（1 回の観測）[E-025]） | CloudWatch Logs + SNS 通知証跡 | リスク戦略、役割、取締役会レベルの監督は組織が決める。提供するのは証跡の成果物だけである |
 | **Identify（識別）** | ID.AM、ID.RA | ⚠️ | CloudFormation のタグ（`Project` / `Layer` / `Component`、ボリュームの `DataClassification` = internal / confidential、`templates/storage.yaml`） | コンテンツレベル PII スキャナー（Amazon Comprehend）、スキーマレベルフィールド分類 | テキスト/構造化データはカバー済み；Office/PDF 抽出は対象外（コンパニオンリポジトリの現状） |
 | **Protect（保護）** | PR.AA、PR.DS、PR.PS、PR.IR | ✅ | SnapLock（WORM）、MAV（マルチ管理者検証。ONTAP では documented。`fsxadmin` での有効化は拒否された（1 回の観測）[E-025]）、TrendAI インラインスキャン、Deep Instinct AI 防御、export-policy/name-mapping 強化、KMS 暗号化、論理エアギャップボールト（文書のみ。本リポジトリでは未検証） | ONTAP Snapshot、export-policy、Tamperproof Snapshot | 保護するのは復旧点とファイルの可用性・完全性。認可された読み取りによる持ち出しは止めない（持ち出し型の節） |
-| **Detect（検知）** | DE.CM、DE.AE | ✅ | ARP/AI 設定（`docs/ontap-native/` の手順。**S3 Access Point 経由の書き込みも検知する**。実測 2026-08-26）、FPolicy イベントキャプチャ（**NFS / SMB のみ**）、CloudWatch アラーム（`templates/observability.yaml`） | EMS Webhook パイプライン（~30秒）、CloudWatch Log Alarm（~90秒）、FPolicy 外部サーバー | 行動 ML ベースラインは SIEM（Datadog/Elastic/Splunk ML）に委任。ARP の検知条件として文書にあるのは書き込み系で、読み取りだけで発火する条件は文書にない [E-012]。読み取りだけのワークロードで ARP が発火するかは確かめていない。読み取りだけの持ち出しは監査ログと SIEM で見る |
+| **Detect（検知）** | DE.CM、DE.AE | ✅ | ARP/AI 設定（`docs/ontap-native/` の手順。**S3 Access Point 経由の書き込みも検知する**。実測 2026-08-26）、FPolicy イベントキャプチャ（**NFS / SMB のみ**）、CloudWatch アラーム（`templates/observability.yaml`） | EMS Webhook パイプライン（~30秒）、CloudWatch Log Alarm（~90秒）、FPolicy 外部サーバー | 行動 ML ベースラインは SIEM（Datadog/Elastic/Splunk ML）に委任。ARP の検知条件として文書にあるのは書き込み系で、読み取りだけで発火する条件は文書にない [E-012]。NFS の読み取りだけの負荷（45,000 回）では 46 分間反応せず、暗号化した対照は約 10 分で検知された（ONTAP 9.19.1P4、1 回）。S3 Access Points 経由は試していない。読み取りだけの持ち出しは監査ログと SIEM で見る |
 | **Respond（対応）** | RS.MA、RS.AN、RS.MI、RS.CO | ✅ | Step Functions オーケストレーション（隔離、承認ワークフロー） | Lambda 直接ブロック（Lambda の実行が 1.8 秒。コンパニオンの検証用環境での実測で、実行回数と日付はコンパニオンの記録にある。コールドスタートを含めると +10〜15 秒）：name-mapping deny + export-policy deny + NACL deny + セッション切断 + 保護 Snapshot、フォレンジックのダッシュボード（4 SIEM） | 検知元を問わず SNS から起動できる。注: SMB name-mapping deny は NTFS セキュリティスタイルのボリュームでは無効 |
 | **Recover（復旧）** | RC.RP、RC.CO | ⚠️ | DR レプリケーションパターン、AWS Backup / 論理エアギャップボールト（restore testing の対象に FSx for ONTAP が入る、documented） | 検証済みクリーン復旧ポイント（FlexClone + 拡張子スキャン + 判定）、TTL 自動ブロック解除、SnapMirror ラグ監視（Terraform モジュール。設定は[デプロイガイド](deployment-guide.md)の「SnapMirror ラグ監視」） | 完全なリストアリハーサルは AWS Backup restore testing を推奨；RC.CO（ステークホルダーコミュニケーション）は最小限 |
 
@@ -71,7 +71,7 @@ RS と RC の実行（第 3 の柱の調査、第 2 の柱の復旧）は PDCA �
 
 ### 持ち出し型（二重恐喝を含む）
 
-SnapLock、Tamperproof Snapshot、論理エアギャップボールトは復旧点の可用性と完全性を守るもので、持ち出されたデータの機密性は守る対象に含まれない。ARP の検知条件として文書にあるのは書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。読み取りだけのワークロードで ARP が発火するかは確かめていない。
+SnapLock、Tamperproof Snapshot、論理エアギャップボールトは復旧点の可用性と完全性を守るもので、持ち出されたデータの機密性は守る対象に含まれない。ARP の検知条件として文書にあるのは書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。NFS で 3,000 ファイルを読み取るだけの負荷（サーバーへの読み取り 45,000 回、約 186 MB）では、46 分の観測の間 ARP は反応しなかった。同時にファイルを暗号化した対照のボリュームは、約 10 分で検知された（ONTAP 9.19.1P4、ARP/AI、2026-12-10、1 回）。S3 Access Points 経由の読み取りは試していない。
 
 | 機能 | 持ち出し型の主な制御 | 限界 |
 |---|---|---|
@@ -286,7 +286,7 @@ ONTAP 内部の設定に依存するコントロールは AWS Config のリソ�
 - **誤検知ハンドリング**: 自動ブロックには誤検知のリスクが内在する。TTL 自動ブロック解除コンパニオンスタックがロックアウト期間を制限する。必ず非本番ユーザーで事前テストし、レスポンスパイプラインに接続する前に上流の検知ルールをチューニングすること。
 - **影響範囲**: SMB name-mapping deny と NFS export-policy deny はいずれも **SVM 全体** に影響する — ターゲット SVM 内の全ボリュームと共有が対象。マルチテナント SVM 設計ではこれを考慮すること。
 - **同一サブネット NACL 制限**: NACL deny ルールはサブネット境界を越えるトラフィックにのみ適用される。攻撃者のクライアントと FSx for ONTAP ENI が同一サブネットにある場合、NACL は無効 — export-policy deny（ONTAP レイヤー）のみが有効なブロックメカニズムとなる。
-- **データ窃取のギャップ**: ARP/AI の検知条件として文書にあるのはファイル暗号化（エントロピー + 拡張子変更）など書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。読み取りだけのワークロードで ARP が発火するかは確かめていない。FPolicy による補完は NFS / SMB 経路に限られる [E-015]。S3 Access Points 経由の読み取りは ONTAP ネイティブ監査ログに `Source=HTTP` / `Source=S3` で残るが、要求者の識別情報は記録されない [E-018]。監査ログと SIEM の行動分析で見る。手順は[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md)。
+- **データ窃取のギャップ**: ARP/AI の検知条件として文書にあるのはファイル暗号化（エントロピー + 拡張子変更）など書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。NFS で 3,000 ファイルを読み取るだけの負荷（サーバーへの読み取り 45,000 回、約 186 MB）では、46 分の観測の間 ARP は反応しなかった。同時にファイルを暗号化した対照のボリュームは、約 10 分で検知された（ONTAP 9.19.1P4、ARP/AI、2026-12-10、1 回）。S3 Access Points 経由の読み取りは試していない。FPolicy による補完は NFS / SMB 経路に限られる [E-015]。S3 Access Points 経由の読み取りは ONTAP ネイティブ監査ログに `Source=HTTP` / `Source=S3` で残るが、要求者の識別情報は記録されない [E-018]。監査ログと SIEM の行動分析で見る。手順は[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md)。
 - **Domain Admin バイパス**: `FileSystemAdministratorsGroup` のメンバー（通常 Domain Admins）は name-mapping deny ルールを完全にバイパスする。必ず非管理者ユーザーでテストすること。
 - **レスポンスログ内の個人データ**: 自動レスポンスログ（CloudWatch Logs、SNS メッセージ）にはユーザー名、ドメイン、クライアント IP などの個人データが含まれる。データ保護要件に応じたアクセス制御と保持ポリシーを適用すること。
 - **証跡の保持と削除権限**: CloudWatch Logs の保持期間を設定し、ロググループの削除権限を IAM で絞る。改ざんに耐えるかどうかは保存先の仕組みで決まる（[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md) の監査ログの保存先の項）。

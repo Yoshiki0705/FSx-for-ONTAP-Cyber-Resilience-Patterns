@@ -23,7 +23,7 @@ NFS クライアントキャッシュ: export-policy deny は ONTAP サーバー
 
 ## 検知のギャップ
 
-データ持ち出しのギャップ: ARP/AI の検知条件として文書にあるのはファイル暗号化（エントロピー + 拡張子変更）など書き込み系の挙動で、読み取りだけで発火する条件は文書にない。暗号化を伴わない読み取りだけの持ち出しで検知が起きることは見込めない（推論）[E-012]。FPolicy に届くのは NFS / SMB の操作だけ [E-015]。S3 Access Points 経由の読み取りは ONTAP 監査ログに `Source=S3` / `Source=HTTP` で残るが、要求者の識別情報は記録されない [E-018]（実測 2026-08-26、ONTAP 9.18.1P3D1）。監査ログと SIEM の行動分析で見る。手順は[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md)。
+データ持ち出しのギャップ: ARP/AI の検知条件として文書にあるのはファイル暗号化（エントロピー + 拡張子変更）など書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。NFS で 3,000 ファイルを読み取るだけの負荷（サーバーへの読み取り 45,000 回、約 186 MB）では、46 分の観測の間 ARP は反応しなかった。同時にファイルを暗号化した対照のボリュームは、約 10 分で検知された（ONTAP 9.19.1P4、ARP/AI、2026-12-10、1 回）。S3 Access Points 経由の読み取りは試していない。FPolicy に届くのは NFS / SMB の操作だけ [E-015]。S3 Access Points 経由の読み取りは ONTAP 監査ログに `Source=S3` / `Source=HTTP` で残るが、要求者の識別情報は記録されない [E-018]（実測 2026-08-26、ONTAP 9.18.1P3D1）。監査ログと SIEM の行動分析で見る。手順は[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md)。
 
 Domain Admin バイパス: `FileSystemAdministratorsGroup` のメンバー（通常 Domain Admins）は name-mapping deny ルールを完全にバイパスする。ブロックのテストは必ず非管理者ユーザーで行うこと。
 

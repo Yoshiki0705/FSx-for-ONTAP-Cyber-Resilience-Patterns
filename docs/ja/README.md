@@ -121,7 +121,7 @@ flowchart TB
 | Domain Admins は遮断を回避できる | `FileSystemAdministratorsGroup` のメンバーは遮断の影響を受けない | 非管理者ユーザーでテスト |
 | クライアントと FSx for ONTAP が同じサブネットにあると、NACL による遮断が適用されない | export-policy の拒否だけが有効 | クライアントと FSx for ONTAP の ENI を別サブネットに配置 |
 | NFS クライアントが、アクセス判定を最大 60 秒キャッシュする（`actimeo` の設定による） | マウント済みのクライアントが短時間 I/O を続けうる | サブネットをまたぐ即時遮断には NACL を使う |
-| 読み取りだけの持ち出しを ARP の検知に頼らない | ARP の入力として文書にあるのは書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。読み取りだけのワークロードで ARP が発火するかは確かめていない | ファイルアクセス監査と SIEM で見る。[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md) |
+| 読み取りだけの持ち出しを ARP の検知に頼らない | ARP の入力として文書にあるのは書き込み系の挙動で、読み取りだけで発火する条件は文書にない [E-012]。NFS の読み取りだけの負荷（45,000 回）では 46 分間反応せず、暗号化した対照は約 10 分で検知された（ONTAP 9.19.1P4、1 回）。S3 Access Points 経由は試していない | ファイルアクセス監査と SIEM で見る。[持ち出し対応の runbook](../runbooks/data-exfiltration-response.md) |
 
 詳細: [運用上の注意事項](operational-considerations.md) | [フレームワークマッピング](cyber-resilience-framework-mapping.md)
 
