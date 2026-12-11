@@ -206,6 +206,8 @@ The same documentation says volume clones can be created from a locked snapshot 
 
 - ロック済み Snapshot の削除: 保持期間の満了まで、行えない（documented）。
   Deleting a locked snapshot: not possible until the retention period expires (documented).
+  - 満了の直後の削除: 2026-12-11 に、期限（壁時計の時刻）の 49 秒後に FSx の `DeleteSnapshot` を呼ぶと、Snapshot は `DELETING` から理由なしに `AVAILABLE` へ戻った。約 1 時間後の再実行では削除できた。そのとき 2 ノードのコンプライアンスクロックは、実時間より 54〜57 秒遅れていた（1 回）。満了の判定がコンプライアンスクロックで行われるなら、この遅れで説明できるが、確かめていない。削除の自動化は、期限から数分待つか、ONTAP の `expired` が `true` になったことを読んでから削除する。
+    Deleting right after expiry: on 2026-12-11, FSx `DeleteSnapshot` called 49 seconds after the expiry (wall-clock time) returned the snapshot from `DELETING` to `AVAILABLE` with no reason; a retry about an hour later deleted it. At that time the compliance clocks of both nodes were 54 to 57 seconds behind real time (once). This would be explained if expiry is judged by the compliance clock, which was not confirmed. Automation that deletes after expiry should wait a few minutes past the expiry, or read ONTAP's `expired` as `true` before deleting.
 
 - ロック済み Snapshot の保持期間の変更: 変更のコマンドは `volume snapshot modify-snaplock-expiry-time` である（documented、snapshot-lock-concept.html）。期限を延長できるか、短縮が拒否されるかは、出典を読んでおらず、測っていない。
   Changing the retention period of a locked snapshot: the command is `volume snapshot modify-snaplock-expiry-time` (documented). Whether extending is allowed and whether shortening is refused is not sourced, and I did not measure it.
