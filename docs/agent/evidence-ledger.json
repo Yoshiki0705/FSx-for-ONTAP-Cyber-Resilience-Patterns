@@ -520,7 +520,7 @@
       "id": "E-012",
       "claim": "ARP is not relied on to detect read-only exfiltration. Its documented detection inputs are data entropy, file extension types and surges in file create, rename and delete rates; no documented detection condition fires on the volume of reads alone.",
       "subject": "ONTAP Autonomous Ransomware Protection, all generations, read-only access",
-      "tier": "hypothesis",
+      "tier": "verified",
       "premise": false,
       "sources": [
         {
@@ -536,7 +536,7 @@
           "note": "The toggleable inputs are create, rename and delete rate surges and never-seen-before extensions; the always-enabled paths are per-file high entropy and combined extension-and-entropy. None is a read-volume condition. Same reading as E-005."
         }
       ],
-      "observation": null,
+      "observation": "2026-12-10, ap-northeast-1, FSx for ONTAP, ONTAP 9.19.1P4, ARP/AI enabled without learning on two 4 GiB UNIX volumes with the same 3,000 low-entropy 4 KiB files. Read-only volume: 15 passes over NFS 4.1, each after umount, drop_caches and mount, plus a full copy to local disk; the volume counted 45,000 reads (186,075,435 bytes) and no writes after creation. Through 46 minutes after the reads it showed attack_probability none, no suspect files, no attack snapshot and no EMS event. Control volume: the same files encrypted with openssl and the originals deleted; 1,719 suspect files within about 10 minutes, an Anti_ransomware_attack_backup snapshot and EMS callhome.arw.activity.seen. One run. Reads through S3 Access Points were not tested. An earlier read phase served from the client page cache (0 reads at the volume) is not counted.",
       "support_inquiry": {
         "status": "not-needed",
         "topic": "Whether ARP raises an alert on bulk reads without encryption. The design already assumes it does not and routes exfiltration to audit logs and a SIEM, so an answer either way would not change the design."

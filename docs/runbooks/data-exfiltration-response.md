@@ -111,9 +111,9 @@ flowchart TD
 
 ## Phase 1: 疑いの入口 (Entry Signals)
 
-入口は 3 つある。SIEM 側の行動分析のアラート（行動分析は SIEM が行う。SIEM への転送は Observability のリポジトリ（FSx-for-ONTAP-Observability-integrations）の範囲）、監査ログで見える読み取りの急増、外部からの連絡（取引先・利用者・第三者）。ARP の検知条件として文書にあるのは書き込み系の挙動で、読み取りだけで発火する条件は読んだ文書にない [E-012]。読み取りだけの負荷で ARP が動くかは測っていないので、ARP のアラートを待たない。
+入口は 3 つある。SIEM 側の行動分析のアラート（行動分析は SIEM が行う。SIEM への転送は Observability のリポジトリ（FSx-for-ONTAP-Observability-integrations）の範囲）、監査ログで見える読み取りの急増、外部からの連絡（取引先・利用者・第三者）。ARP の検知条件として文書にあるのは書き込み系の挙動で、読み取りだけで発火する条件は読んだ文書にない [E-012]。NFS で 3,000 ファイルを読み取るだけの負荷（サーバーへの読み取り 45,000 回、約 186 MB）では、46 分の観測の間 ARP は反応しなかった。同時にファイルを暗号化した対照のボリュームは、約 10 分で検知された（ONTAP 9.19.1P4、ARP/AI、2026-12-10、1 回）。S3 Access Points 経由の読み取りは試していない。ARP のアラートを待たない。
 
-There are three entry signals: a behavioural alert from the SIEM (the SIEM does the behavioural analysis; forwarding to a SIEM is in the Observability repository, FSx-for-ONTAP-Observability-integrations), a surge of reads visible in the audit log, and an external report from a partner, user or third party. The documented detection conditions of ARP are write-side, and no documented condition fires on reads alone [E-012]. Whether a read-only workload triggers ARP was not tested, so do not wait for an ARP alert.
+There are three entry signals: a behavioural alert from the SIEM (the SIEM does the behavioural analysis; forwarding to a SIEM is in the Observability repository, FSx-for-ONTAP-Observability-integrations), a surge of reads visible in the audit log, and an external report from a partner, user or third party. The documented detection conditions of ARP are write-side, and no documented condition fires on reads alone [E-012]. A read-only NFS workload (3,000 files, 45,000 reads at the server, about 186 MB) raised no ARP detection in 46 minutes of observation, while a control volume whose files were encrypted at the same time was detected in about 10 minutes (ONTAP 9.19.1P4, ARP/AI, 2026-12-10, once). Reads through S3 Access Points were not tested. Do not wait for an ARP alert.
 
 ## Phase 2: 証拠保全 (Evidence Preservation)
 
