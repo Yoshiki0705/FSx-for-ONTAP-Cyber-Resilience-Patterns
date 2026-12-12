@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="c2" value="&lt;b&gt;Where each access path's record lands, and the time gaps between sources&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=24;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+        <mxCell id="c2" value="&lt;b&gt;Where each access path's records land, and the time gaps between logs&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=24;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
           <mxGeometry x="20" y="14" width="900" height="34" as="geometry" />
         </mxCell>
         <mxCell id="c3" value="Amazon FSx for NetApp ONTAP. One test file system in Tokyo, ONTAP 9.19.1P4" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=18;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
@@ -79,13 +79,13 @@
         <mxCell id="c26" value="Management events. A tag change was recorded in 4 of 4" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=16;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
           <mxGeometry x="385" y="470" width="215" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="c27" value="CreateSnapshot, recorded under the FSx service user" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=16;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+        <mxCell id="c27" value="CreateSnapshot, recorded under the Amazon FSx service user" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=16;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
           <mxGeometry x="610" y="470" width="195" height="96" as="geometry" />
         </mxCell>
         <mxCell id="c28" value="&lt;b&gt;2.69&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
           <mxGeometry x="815" y="470" width="105" height="96" as="geometry" />
         </mxCell>
-        <mxCell id="c29" value="Correlation window = the largest difference between two sources that recorded the same operation + the sum of their resolutions. Pairs: NFS = file-access audit and file modification time; S3 Access Points = CloudTrail and file-access audit; management plane = midpoint of the call and the management audit log; FSx API = call time and CloudTrail.&lt;br&gt;Until a CloudTrail log file reaches S3: 136.0 to 294.0 s after eventTime (a different quantity from the window). Forwarding the management audit log to Amazon CloudWatch Logs: arrival in 3.0 s minimum, 3.4 s median, 8.1 s maximum (20 records, no server verification, one run).&lt;br&gt;—: no measured value for this pair. SMB is a quotation of earlier records and is not in the figure. Reproduction is unconfirmed." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+        <mxCell id="c29" value="Correlation window = the largest difference between two logs (file modification time included) that recorded the same operation + the sum of their resolutions. Pairs: NFS = file-access audit and file modification time; S3 Access Points = CloudTrail and file-access audit; management plane = midpoint of the call and the management audit log; Amazon FSx API = call time and CloudTrail.&lt;br&gt;Until a CloudTrail log file reaches S3: 136.0 to 294.0 s after eventTime (a different quantity from the window). Forwarding the management audit log to Amazon CloudWatch Logs: arrival in 3.0 s minimum, 3.4 s median, 8.1 s maximum (20 records, no server verification, one run).&lt;br&gt;—: no measured value for this pair. SMB is a quotation of earlier records and is not in the figure. Reproduction is unconfirmed." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
           <mxGeometry x="20" y="578" width="900" height="160" as="geometry" />
         </mxCell>
       </root>

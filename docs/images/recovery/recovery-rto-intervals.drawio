@@ -103,10 +103,10 @@
         <mxCell id="c34" value="SnapMirror の break" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=18;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
           <mxGeometry x="20" y="602" width="400" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="c35" value="&lt;b&gt;break 8.9 秒&lt;/b&gt;&lt;br&gt;その後、FSx API が RW と返すまで 1017.65 秒" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=18;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+        <mxCell id="c35" value="&lt;b&gt;break 8.9 秒&lt;/b&gt;&lt;br&gt;その後、Amazon FSx API が RW と返すまで 1017.65 秒" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=18;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
           <mxGeometry x="430" y="602" width="490" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="c36" value="東京リージョン（ap-northeast-1）、検証用の 1 台（第 1 世代、SINGLE_AZ_1、スループット容量 128 MBps）。値は各群 4 回の中央値（SnapMirror は break が 3 回、FSx API が RW と返すまでが 2 回、2 つの SVM、1 GiB、1 回目）。&lt;br&gt;ONTAP は、Snapshot の復元が 9.18.1P6、ほかは 9.19.1P4。AWS Backup は、予定時刻から復元ジョブが作られるまでの待ち（中央値 808.9 から 1984.65 秒）が別にある。&lt;br&gt;本番の見積りではなく、他の構成の値でもない。" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#232F3E;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+        <mxCell id="c36" value="東京リージョン（ap-northeast-1）、検証用の 1 台（第 1 世代、SINGLE_AZ_1、スループット容量 128 MBps）。値は各群 4 回の中央値（SnapMirror は break が 3 回、Amazon FSx API が RW と返すまでが 2 回、2 つの SVM、1 GiB、1 回目）。&lt;br&gt;ONTAP は、Snapshot の復元が 9.18.1P6、ほかは 9.19.1P4。AWS Backup は、予定時刻から復元ジョブが作られるまでの待ち（中央値 808.9 から 1984.65 秒）が別にある。&lt;br&gt;本番の見積りではなく、他の構成の値でもない。" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#232F3E;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
           <mxGeometry x="20" y="680" width="900" height="128" as="geometry" />
         </mxCell>
       </root>
