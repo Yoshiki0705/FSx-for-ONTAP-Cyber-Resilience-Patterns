@@ -23,6 +23,24 @@ The main observations follow. Environment and counts are in the tables of the la
 - Rebuilding compute from pinned versions, reattaching the same volume and reading the data took a median of 198.1<!-- p5:m4-reattach-1gib-large-file-cloudformation:median --> s to 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> s at 1 GiB, 10 GiB and 50 GiB alike.
 - For SnapMirror initialization within one cluster, no difference between a same-SVM relationship and a two-SVM relationship was claimed in the range measured (the ranges overlapped). In the 24-hour lag, one window each for a same-SVM relationship and a relationship between file systems, the maximum was 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> s and 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> s (the maximum of the time collected is inside the 300-second update interval; the same-SVM window has no values for about 3.9 hours). In the second run, the median initialization of 100 GiB on a same-SVM relationship was 654.15<!-- p5:m5-same-svm-100gib-large-file-rest-patch-run2:median --> s and the maximum 24-hour lag on a same-SVM relationship was 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> s (aggregated under IDs separate from the first run).
 
+The figure below puts the RTO intervals and the measured value of each path on one page. Its content is in the table directly below and in the [definition of the RTO time points and intervals](recovery-objectives-guide.md#definition-of-the-rto-time-points-and-intervals). Only the S_restore box is an interval measured here. S_decide, S_prepare and S_accept carry no measured value.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../images/recovery/recovery-rto-intervals-en-dark%402x.png">
+  <img src="../images/recovery/recovery-rto-intervals-en%402x.png" alt="The four RTO intervals (S_decide, S_prepare, S_restore, S_accept) and a table of the medians of six recovery paths. The values are the same as in the table below." width="920">
+</picture>
+
+| Path | Interval | 1 GiB (s) | 10 GiB (s) | 50 GiB (s) |
+|---|---|---|---|---|
+| ONTAP Snapshot restore (volume) | S_restore | 2.0<!-- p5:m1-volume-snapshot-restore-1gib-large-file-rest-patch:median --> | 2.5<!-- p5:m1-volume-snapshot-restore-10gib-large-file-rest-patch:median --> | 7.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:median --> |
+| FSx for ONTAP backup restore | S_restore | 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> | 368.35<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:median --> | 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> |
+| AWS Backup restore testing (restore job) | S_restore | 496.1<!-- p5:m3-restore-testing-1gib-large-file-aws-backup:median --> | 496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> | 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> |
+| Restore from a logically air-gapped vault | S_restore | 1279.65<!-- p5:gate-lag-restore-s01:median --> | 1281.75<!-- p5:gate-lag-restore-s10:median --> | 1881.85<!-- p5:gate-lag-restore-s50:median --> |
+| Compute rebuild | S_rebuild | 198.1<!-- p5:m4-reattach-1gib-large-file-cloudformation:median --> | 198.3<!-- p5:m4-reattach-10gib-large-file-cloudformation:median --> | 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> |
+| SnapMirror break (two SVMs, 1 GiB, first run) | break | 8.9<!-- p5:m5-two-svm-1gib-large-file-rest-patch@break_seconds:median --> | after the break, 1017.65<!-- p5:m5-two-svm-1gib-large-file-rest-patch@fsx_volume_type_sync_seconds:median --> until the Amazon FSx API reports RW | |
+
+Values are medians of each group (large files, 4 runs per group; SnapMirror break 3 runs, and 2 runs until the Amazon FSx API reports RW). ONTAP is 9.18.1P6 for the Snapshot restore and 9.19.1P4 for the rest. The whole environment is in the table in [Environment](#environment).
+
 What was not measured is listed with reasons in [What was not measured](#what-was-not-measured). It includes SSD capacity expansion, Multi-Admin Verification, SnapLock and Snapshot locking, Multi-AZ, the second generation, cross-Region, and SMB auditing on an SVM joined to Active Directory. Whether the ONTAP version (9.18.1P6 or 9.19.1P4) changed the durations was not decided by the range measured.
 
 ## Measurement conditions
