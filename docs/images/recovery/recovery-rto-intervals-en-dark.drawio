@@ -1,0 +1,115 @@
+<mxfile host="drawio" modified="2026-12-12T00:00:00.000Z" agent="build_figures.py">
+  <diagram id="d" name="page">
+    <mxGraphModel dx="0" dy="0" grid="0" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="824" math="0" shadow="0" background="#161B22">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" value="&lt;b&gt;RTO intervals and the measured values of six recovery paths&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=24;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="14" width="900" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="File data on Amazon FSx for NetApp ONTAP. One test file system, Tokyo Region" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=18;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="50" width="900" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;S_decide　T2→T3&lt;/b&gt;&lt;br&gt;Decide the recovery point" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#9CA3AF;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="88" width="219" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;S_prepare　T3→T4&lt;/b&gt;&lt;br&gt;Prepare the restore" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#9CA3AF;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="247" y="88" width="219" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;S_restore　T4→T5&lt;/b&gt;&lt;br&gt;Bring the data back" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=3;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="474" y="88" width="219" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;b&gt;S_accept　T5→T6&lt;/b&gt;&lt;br&gt;Acceptance checks" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#9CA3AF;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="701" y="88" width="219" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="RTO (T2→T6) is the sum of the four intervals. RTO (T3→T6) leaves out S_decide.&lt;br&gt;Solid: measured here. Dashed: no measured value." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="156" width="900" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="&lt;b&gt;Recovery path&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="220" width="400" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="&lt;b&gt;Median (seconds), by data size of large files&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="220" width="490" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="&lt;b&gt;1 GiB&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="282" width="150" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="&lt;b&gt;10 GiB&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="282" width="150" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="&lt;b&gt;50 GiB&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="282" width="150" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="ONTAP Snapshot restore (volume)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="322" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="&lt;b&gt;2.0&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="322" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="&lt;b&gt;2.5&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="322" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="&lt;b&gt;7.0&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="322" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="FSx for ONTAP backup restore" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="378" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="&lt;b&gt;352.75&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="378" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="&lt;b&gt;368.35&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="378" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="&lt;b&gt;551.7&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="378" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="AWS Backup restore testing (restore job)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="434" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="&lt;b&gt;496.1&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="434" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="&lt;b&gt;496.1&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="434" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="&lt;b&gt;977.25&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="434" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="Restore from a logically air-gapped vault" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="490" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="&lt;b&gt;1279.65&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="490" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" value="&lt;b&gt;1281.75&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="490" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" value="&lt;b&gt;1881.85&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="490" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" value="Compute rebuild (S_rebuild)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="546" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" value="&lt;b&gt;198.1&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="546" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" value="&lt;b&gt;198.3&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="546" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" value="&lt;b&gt;199.35&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="546" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" value="SnapMirror break" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="602" width="400" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" value="&lt;b&gt;break 8.9 s&lt;/b&gt;&lt;br&gt;then 1017.65 s until the Amazon FSx API reports RW" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="602" width="490" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" value="Tokyo Region (ap-northeast-1), one test file system (generation 1, SINGLE_AZ_1, 128 MBps throughput capacity). Medians of 4 runs per group (SnapMirror: 3 runs for break and 2 for the Amazon FSx API to report RW, two SVMs, 1 GiB, first run).&lt;br&gt;ONTAP 9.18.1P6 for the Snapshot restore, 9.19.1P4 for the rest. AWS Backup also has a wait from the scheduled time to the creation of the restore job (medians of 808.9 to 1984.65 s).&lt;br&gt;Not a production estimate, and not a value for other configurations." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="680" width="900" height="128" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -23,6 +23,24 @@
 - 固定した版から計算資源を作り直し、同じボリュームを再接続して読めるまでの時間は、データ量 1 GiB、10 GiB、50 GiB のどれでも中央値 198.1<!-- p5:m4-reattach-1gib-large-file-cloudformation:median --> から 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> 秒だった。
 - 同じクラスタ内の SnapMirror の初期化は、同一 SVM と 2 つの SVM のあいだで、測った範囲では差を主張しなかった（範囲が重なった）。24 時間の lag は、同一 SVM と別のファイルシステムの 2 本とも 1 回ずつで、最大が 293.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒と 294.0<!-- p5:m5-lag-24h-cross-fs-1gib-large-file-rest-patch@lag_max_seconds:max --> 秒だった（取得できた時間の最大は更新間隔の 300 秒の内側。同一 SVM の窓は約 3.9 時間の値が欠けている）。2 回目の実行では、同一 SVM の 100 GiB の初期化の中央値が 654.15<!-- p5:m5-same-svm-100gib-large-file-rest-patch-run2:median --> 秒、同一 SVM の 24 時間の lag の最大が 247.0<!-- p5:m5-lag-24h-1gib-large-file-rest-patch-run2@lag_max_seconds:max --> 秒だった（1 回目とは別の ID で集計）。
 
+次の図は、RTO の区間と、経路ごとの測定値を 1 枚にしたものである。図の内容は、直下の表と、[RTO の時点と区間の定義](recovery-objectives-guide.md#rto-の時点と区間の定義)にある。S_restore の枠だけが測定した区間で、S_decide、S_prepare、S_accept は測定値を載せていない。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../images/recovery/recovery-rto-intervals-dark%402x.png">
+  <img src="../images/recovery/recovery-rto-intervals%402x.png" alt="RTO の 4 つの区間（S_decide、S_prepare、S_restore、S_accept）と、6 つの復旧経路の中央値の表。値は直下の表と同じ。" width="920">
+</picture>
+
+| 経路 | 区間 | 1 GiB（秒） | 10 GiB（秒） | 50 GiB（秒） |
+|---|---|---|---|---|
+| ONTAP の Snapshot の復元（ボリューム） | S_restore | 2.0<!-- p5:m1-volume-snapshot-restore-1gib-large-file-rest-patch:median --> | 2.5<!-- p5:m1-volume-snapshot-restore-10gib-large-file-rest-patch:median --> | 7.0<!-- p5:m1-volume-snapshot-restore-50gib-large-file-rest-patch:median --> |
+| FSx for ONTAP のバックアップの復元 | S_restore | 352.75<!-- p5:m2-backup-restore-1gib-large-file-fsx-api:median --> | 368.35<!-- p5:m2-backup-restore-10gib-large-file-fsx-api:median --> | 551.7<!-- p5:m2-backup-restore-50gib-large-file-fsx-api:median --> |
+| AWS Backup のリストア試験（復元ジョブ） | S_restore | 496.1<!-- p5:m3-restore-testing-1gib-large-file-aws-backup:median --> | 496.1<!-- p5:m3-restore-testing-10gib-large-file-aws-backup:median --> | 977.25<!-- p5:m3-restore-testing-50gib-large-file-aws-backup:median --> |
+| 論理エアギャップボールトからの復元 | S_restore | 1279.65<!-- p5:gate-lag-restore-s01:median --> | 1281.75<!-- p5:gate-lag-restore-s10:median --> | 1881.85<!-- p5:gate-lag-restore-s50:median --> |
+| コンピュートの作り直し | S_rebuild | 198.1<!-- p5:m4-reattach-1gib-large-file-cloudformation:median --> | 198.3<!-- p5:m4-reattach-10gib-large-file-cloudformation:median --> | 199.35<!-- p5:m4-reattach-50gib-large-file-cloudformation:median --> |
+| SnapMirror の break（2 つの SVM、1 GiB、1 回目） | break | 8.9<!-- p5:m5-two-svm-1gib-large-file-rest-patch@break_seconds:median --> | break の後、FSx API が宛先を RW と返すまで 1017.65<!-- p5:m5-two-svm-1gib-large-file-rest-patch@fsx_volume_type_sync_seconds:median --> | |
+
+値は各群の中央値（大きなファイル、各群 4 回。SnapMirror の break は 3 回、FSx API が RW と返すまでは 2 回）。ONTAP は、Snapshot の復元が 9.18.1P6、ほかは 9.19.1P4。環境の全体は[環境](#環境)の表にある。
+
 測っていないことは、[測っていないこと](#測っていないこと)の節に理由つきで列挙した。SSD 容量の拡張、Multi-Admin Verification、SnapLock と Snapshot のロック、Multi-AZ、第 2 世代、クロスリージョン、AD 参加 SVM の SMB 監査が含まれる。ONTAP の版の違い（9.18.1P6 と 9.19.1P4）が所要時間を変えたかどうかは、測った範囲では言えなかった。
 
 ## 測定の条件

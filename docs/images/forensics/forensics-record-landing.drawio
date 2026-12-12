@@ -1,0 +1,94 @@
+<mxfile host="drawio" modified="2026-12-12T00:00:00.000Z" agent="build_figures.py">
+  <diagram id="d" name="page">
+    <mxGraphModel dx="0" dy="0" grid="0" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="754" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" value="&lt;b&gt;経路ごとの記録の残り先と、源どうしの時刻の差&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=24;fontColor=#232F3E;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="14" width="900" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="Amazon FSx for NetApp ONTAP。東京リージョンの検証用 1 台、ONTAP 9.19.1P4" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=18;fontColor=#232F3E;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="50" width="900" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;経路&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="88" width="130" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;ONTAP のファイルアクセス監査&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="160" y="88" width="215" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;AWS CloudTrail&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="385" y="88" width="215" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;b&gt;ONTAP の管理面の監査ログ&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="610" y="88" width="195" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="&lt;b&gt;突き合わせの時間幅（秒）&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="815" y="88" width="105" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="&lt;b&gt;NFS&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="158" width="130" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="作成、書き込み、読み取り、名前変更、削除。UID と接続元 IP つき" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="160" y="158" width="215" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="—" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;fontSize=20;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="385" y="158" width="215" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="—" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;fontSize=20;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="610" y="158" width="195" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="&lt;b&gt;0.0107&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=20;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="815" y="158" width="105" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="&lt;b&gt;S3 Access Points&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="262" width="130" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="書き込み、読み取り、一覧、削除だけ。IAM ロールの識別は入らない" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="160" y="262" width="215" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="データイベントに 10 種類すべて。IAM ロールは userIdentity に入る" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="385" y="262" width="215" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="—" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;fontSize=20;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="610" y="262" width="195" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="&lt;b&gt;2.66&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=20;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="815" y="262" width="105" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="&lt;b&gt;ONTAP の管理面&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="366" width="130" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="—" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;fontSize=20;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="160" y="366" width="215" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="REST で作った Snapshot は、約 23 分後まで現れなかった" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="385" y="366" width="215" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="REST の変更と CLI の show。REST の GET は記録なし" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="610" y="366" width="195" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="&lt;b&gt;3.026&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=20;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="815" y="366" width="105" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="&lt;b&gt;AWS の制御面（Amazon FSx API）&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="470" width="130" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="—" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;strokeWidth=1;fontSize=20;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="160" y="470" width="215" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="管理イベント。タグの変更は 4 回とも記録" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="385" y="470" width="215" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="CreateSnapshot は FSx のサービスのユーザーで記録" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#E8EDF3;strokeColor=#232F3E;strokeWidth=1;fontSize=16;fontColor=#232F3E;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="610" y="470" width="195" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" value="&lt;b&gt;2.69&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=1;fontSize=20;fontColor=#232F3E;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="815" y="470" width="105" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" value="時間幅 = 同じ操作を記録した 2 つの源の時刻の差の最大 + 2 つの分解能の和。組は、NFS がファイルアクセス監査とファイルの更新時刻、S3 Access Points が CloudTrail とファイルアクセス監査、管理面が呼び出しの区間の中央と管理面の監査ログ、FSx API が呼び出しの時刻と CloudTrail。&lt;br&gt;CloudTrail のログファイルが S3 に作られるまで: eventTime から 136.0 から 294.0 秒（時間幅とは別の量）。管理面の監査ログを Amazon CloudWatch Logs へ転送したときの到着: 最小 3.0、中央値 3.4、最大 8.1 秒（20 件、サーバー検証なしの構成、1 回）。&lt;br&gt;—: この組の測定値を載せていない。SMB は先行記録の引用で、図に含めていない。再現は未確認。" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#232F3E;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="578" width="900" height="160" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

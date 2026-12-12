@@ -1,0 +1,115 @@
+<mxfile host="drawio" modified="2026-12-12T00:00:00.000Z" agent="build_figures.py">
+  <diagram id="d" name="page">
+    <mxGraphModel dx="0" dy="0" grid="0" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="824" math="0" shadow="0" background="#161B22">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" value="&lt;b&gt;RTO の区間と、6 つの復旧経路の測定値&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=24;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="14" width="900" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="Amazon FSx for NetApp ONTAP のファイルデータ。東京リージョンの検証用 1 台" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=18;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="50" width="900" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;S_decide　T2→T3&lt;/b&gt;&lt;br&gt;復旧点を決める" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#9CA3AF;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="88" width="219" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;S_prepare　T3→T4&lt;/b&gt;&lt;br&gt;復元の準備" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#9CA3AF;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="247" y="88" width="219" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;S_restore　T4→T5&lt;/b&gt;&lt;br&gt;データを戻す" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=3;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="474" y="88" width="219" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;b&gt;S_accept　T5→T6&lt;/b&gt;&lt;br&gt;受け入れ確認" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#9CA3AF;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;dashed=1;dashPattern=6 4;" parent="1" vertex="1">
+          <mxGeometry x="701" y="88" width="219" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="RTO（T2→T6）は 4 つの区間の和。RTO（T3→T6）は S_decide を除く。&lt;br&gt;実線: この測定で測った区間。破線: 測定値を載せていない区間。" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="156" width="900" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="&lt;b&gt;復旧の経路&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="220" width="400" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="&lt;b&gt;中央値（秒）。大きなファイルのデータ量ごと&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="220" width="490" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="&lt;b&gt;1 GiB&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="282" width="150" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="&lt;b&gt;10 GiB&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="282" width="150" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="&lt;b&gt;50 GiB&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#2D3744;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="282" width="150" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="ONTAP の Snapshot の復元（ボリューム）" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="322" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="&lt;b&gt;2.0&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="322" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="&lt;b&gt;2.5&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="322" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="&lt;b&gt;7.0&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="322" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="FSx for ONTAP のバックアップの復元" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="378" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="&lt;b&gt;352.75&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="378" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="&lt;b&gt;368.35&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="378" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="&lt;b&gt;551.7&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="378" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="AWS Backup のリストア試験（復元ジョブ）" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="434" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="&lt;b&gt;496.1&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="434" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="&lt;b&gt;496.1&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="434" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="&lt;b&gt;977.25&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="434" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="論理エアギャップボールトからの復元" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="490" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="&lt;b&gt;1279.65&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="490" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" value="&lt;b&gt;1281.75&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="490" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" value="&lt;b&gt;1881.85&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="490" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" value="コンピュートの作り直し（S_rebuild）" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="546" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" value="&lt;b&gt;198.1&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="546" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" value="&lt;b&gt;198.3&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="600" y="546" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" value="&lt;b&gt;199.35&lt;/b&gt;" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=20;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="770" y="546" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" value="SnapMirror の break" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="20" y="602" width="400" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" value="&lt;b&gt;break 8.9 秒&lt;/b&gt;&lt;br&gt;その後、FSx API が RW と返すまで 1017.65 秒" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#21262D;strokeColor=#E6EDF3;strokeWidth=1;fontSize=18;fontColor=#E6EDF3;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;spacingTop=2;spacingBottom=2;" parent="1" vertex="1">
+          <mxGeometry x="430" y="602" width="490" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" value="東京リージョン（ap-northeast-1）、検証用の 1 台（第 1 世代、SINGLE_AZ_1、スループット容量 128 MBps）。値は各群 4 回の中央値（SnapMirror は break が 3 回、FSx API が RW と返すまでが 2 回、2 つの SVM、1 GiB、1 回目）。&lt;br&gt;ONTAP は、Snapshot の復元が 9.18.1P6、ほかは 9.19.1P4。AWS Backup は、予定時刻から復元ジョブが作られるまでの待ち（中央値 808.9 から 1984.65 秒）が別にある。&lt;br&gt;本番の見積りではなく、他の構成の値でもない。" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontSize=16;fontColor=#E6EDF3;spacingLeft=4;spacingRight=4;" parent="1" vertex="1">
+          <mxGeometry x="20" y="680" width="900" height="128" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

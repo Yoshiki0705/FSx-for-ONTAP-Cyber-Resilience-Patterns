@@ -61,6 +61,14 @@
 
 経路ごとに、証跡源が何を記録し、何を記録しないかを 1 つの表にまとめる。日付と環境は、特に書かない限り 2026-11-25 から 11-30（UTC）、ONTAP 9.19.1P4、第 1 世代 SINGLE_AZ_1 の 1 台である。根拠の書き方は、測定結果の[根拠の表記](forensics-measurement-results.md#根拠の表記)と同じである。「先行記録」は、Hub と Observability が公開している測定の記録を指す。NFS と SMB の記録の所在を引く索引は、Hub の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/11c405bc88386ab89353722187e5b6a9fc9f0fbf/docs/ja/reference/verification-evidence-locator.md)（日本語のみ）にある。
 
+次の図は、経路ごとの記録の残り先と、源の組ごとの突き合わせの時間幅を 1 枚にしたものである。内容は、次の「経路ごとの証跡の表」と、[突き合わせの時間幅](#突き合わせの時間幅)の表にある。「—」は、その組の測定値を載せていないことを示す。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../images/forensics/forensics-record-landing-dark%402x.png">
+  <img src="../images/forensics/forensics-record-landing%402x.png" alt="4 つの経路（NFS、S3 Access Points、ONTAP の管理面、AWS の制御面）が、ONTAP のファイルアクセス監査、AWS CloudTrail、ONTAP の管理面の監査ログのどこに記録されるかと、源の組ごとの突き合わせの時間幅。内容は直下の表と、時間幅の表にある。" width="920">
+</picture>
+
+
 ### 経路ごとの証跡の表
 
 | 経路 | 証跡源 | 記録されるもの | 記録がないもの | 時刻の表記と分解能 | 根拠 |

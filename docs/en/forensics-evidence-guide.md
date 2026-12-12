@@ -61,6 +61,14 @@ The first pillar only displays the KEV `forensicTriage` value in an Issue, and t
 
 One table sets out, for each path, what each evidence source records and what it leaves out. Unless stated otherwise, dates and environment are 2026-11-25 to 11-30 (UTC), ONTAP 9.19.1P4, one first-generation SINGLE_AZ_1 file system. The basis column is worded as in [how the basis column is worded](forensics-measurement-results.md#how-the-basis-column-is-worded) in the measurement results. "Prior records" means measurement records published by the Hub and Observability repositories. An index that points to where NFS and SMB records live is the Hub's [locator of confirmed results](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/11c405bc88386ab89353722187e5b6a9fc9f0fbf/docs/ja/reference/verification-evidence-locator.md) (Japanese only).
 
+The figure below puts where each path's record lands and the correlation window for each pair of sources on one page. Its content is in the next table, "Table of evidence by path", and in the table in [correlation window](#correlation-window). A dash means no measured value is given for that pair.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../images/forensics/forensics-record-landing-en-dark%402x.png">
+  <img src="../images/forensics/forensics-record-landing-en%402x.png" alt="Where four paths (NFS, S3 Access Points, the ONTAP management plane and the AWS control plane) are recorded among the ONTAP file-access audit, AWS CloudTrail and the ONTAP management audit log, and the correlation window for each pair of sources. The content is in the table below and in the correlation-window table." width="920">
+</picture>
+
+
 ### Evidence by path
 
 | Path | Evidence source | What is recorded | What has no record | Time notation and resolution | Basis |
