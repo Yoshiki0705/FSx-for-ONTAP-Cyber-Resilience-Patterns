@@ -77,4 +77,17 @@
 | [Seeing and restoring a RAM-shared logically air-gapped vault from another account and Region — measured](https://dev.to/aws-builders/seeing-and-restoring-a-ram-shared-logically-air-gapped-vault-from-another-account-and-region--2jbe) | EN | dev.to (AWS Builders) | 2026-10 |
 | [RAM 共有した AWS Backup 論理エアギャップボールトを別アカウント・別リージョンから見て復元する（FSx for ONTAP 実機検証）](https://hakobiya.hatenablog.com/entry/FSx-for-ONTAP-shared-backup-vault-visibility) | JA | hatena blog | 2026-10 |
 
+## ファイルのアーカイブと取り込み（削除後に残るコピー、監査ログ）
+
+以下の記事は、S3AccessPoints-Serverless-Patterns の [archive-verify-delete](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns/tree/main/solutions/data-lifecycle/archive-verify-delete) の設計と実測を報告しています。このリポジトリとは、取り除いたファイルが Snapshot と SnapMirror の宛先に残ること（[削除の依頼と、削除後も残るコピー](../data-protection/deletion-requests-and-retained-copies.md)）と、S3 Access Points 経由の操作が ONTAP の監査ログと CloudTrail のどちらに残るか（[フォレンジック証跡のガイド](forensics-evidence-guide.md)）で重なります。出典として挙げるだけで、数値は複製しません。
+
+| 記事 | 言語 | プラットフォーム | 公開時期 |
+|------|------|----------------|---------|
+| [Archiveless: Archive and Ingest Between FSx for ONTAP and S3 With Checks and Approval, as Reusable Serverless Code](https://dev.to/aws-builders/archiveless-archive-and-ingest-between-fsx-for-ontap-and-s3-with-checks-and-approval-as-reusable-3n2i) | EN | dev.to (AWS Builders) | 2026-12 |
+| [アーカイブレス：FSx for ONTAP と S3 の間で、アーカイブと取り込みを確認と承認つきで自動にする、再利用できるサーバーレスのコード](https://hakobiya.hatenablog.com/entry/fsxn-s3ap-archive-verify-delete) | JA | hatena blog | 2026-12 |
+| [Free Up FSx for ONTAP Capacity Without Tracking Archived Files: Reusable Code to Archive to S3 Glacier With Approval](https://dev.to/aws-builders/free-up-fsx-for-ontap-capacity-without-tracking-archived-files-reusable-code-to-archive-to-s3-3j2m) | EN | dev.to (AWS Builders) | 2026-12 |
+| [FSx for ONTAP のボリュームの容量を、アーカイブ先を追わずに空ける：整合性チェックと承認つきで S3 Glacier へコピーして元を取り除く、再利用できるコード](https://hakobiya.hatenablog.com/entry/fsxn-s3ap-archive-verify-delete-measured) | JA | hatena blog | 2026-12 |
+| [Use S3 Data as Files Under Access Permissions and Audit Logs on FSx for ONTAP: Reusable Serverless Ingest Code](https://dev.to/aws-builders/use-s3-data-as-files-under-access-permissions-and-audit-logs-on-fsx-for-ontap-reusable-serverless-5aoo) | EN | dev.to (AWS Builders) | 2026-12 |
+| [S3 のデータを FSx for ONTAP のファイルとして取り込み、アクセス権限と監査ログの下で使う：再利用できるサーバーレスのコード](https://hakobiya.hatenablog.com/entry/fsxn-s3ap-ingest-file-governance) | JA | hatena blog | 2026-12 |
+
 完全なデプロイ順序とレイヤーマッピングは [companion-repos-integration.md](companion-repos-integration.md) を参照してください。

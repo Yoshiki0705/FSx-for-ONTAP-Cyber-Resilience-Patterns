@@ -669,7 +669,7 @@
         "docs/agent-prompts/adversarial-review.md",
         "docs/data-protection/deletion-requests-and-retained-copies.md"
       ],
-      "note": "The audit records require a SACL on the objects; enabling auditing alone records nothing."
+      "note": "The audit records require a SACL on the objects; enabling auditing alone records nothing. Corroborated in S3AccessPoints-Serverless-Patterns (ingest measurements, 2026-12-07 to 12-10, ONTAP 9.19.1P4D1 and D3, NTFS and UNIX volumes): the audit record carries the access point's file system user (a SID, or a uid and gid) and the path, not the caller; callers using IAM, OIDC or SAML identities appeared only in CloudTrail data events (36 of 36 events for the IAM case). With one shared access point every caller has the same SID in the audit log. Creation through S3 was recorded as 4656 and reads as 4663 under a SACL or an NFSv4 audit ACE; parents without one recorded nothing."
     },
     {
       "id": "E-019",
