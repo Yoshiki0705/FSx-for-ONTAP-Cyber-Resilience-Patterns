@@ -962,7 +962,7 @@
       "appears_in": [
         "docs/architecture/continuum-security-agent-and-storage.md"
       ],
-      "note": "Supersedes this document's earlier statement that Continuum for code vulnerabilities was in limited preview, which was accurate only as of the 2026-06-17 announcement. Corrected 2026-11-04. The specific regions for code vulnerabilities (US East N. Virginia, US West Oregon) were reported by a third party (dev.to) and a sibling repository's independent check, not read verbatim in the AWS post itself; treat the region list as needing a check against the AWS Region table before relying on it."
+      "note": "Supersedes this document's earlier statement that Continuum for code vulnerabilities was in limited preview, which was accurate only as of the 2026-06-17 announcement. Corrected 2026-11-04. The specific regions for code vulnerabilities (US East N. Virginia, US West Oregon) were reported by a third party (dev.to) and a sibling repository's independent check, not read verbatim in the AWS post itself; treat the region list as needing a check against the AWS Region table before relying on it. 2026-12-01 What's New (https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-continuous-pentest-ga/, read 2026-12-14): AWS Security Agent is now called AWS Continuum for penetration testing; continuous penetration testing and threat modeling reached general availability in the 15 Regions where it is offered. The status of code scanning and design review was not checked."
     },
     {
       "id": "E-028",
