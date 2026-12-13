@@ -55,6 +55,9 @@ In addition to the AWS Management Console, AWS CLI, and AWS API/SDKs, FSx for ON
 
 Each cell shows whether the operation is reachable on that plane. ◯ = procedure confirmed in vendor documentation; — = out of scope for that plane; ? = unverified, to be settled by live verification (see "Today's UI, Verified"). This is reachability, not ranking.
 
+> **2026-11 の更新 / Update of 2026-11**: Snapshot、FlexClone、SnapMirror 複製は、Amazon FSx コンソール、FSx API、AWS CloudFormation からも管理できるようになった（[A1](ja/aws-resilience-updates-and-fit.md)）。下の表にはこの経路の列がない。CloudFormation の利用例は [native-replication.yaml](../templates/native-replication.yaml) と[手順書](runbooks/native-replication-drill.md)。
+> Snapshots, FlexClone and SnapMirror replication can now also be managed from the Amazon FSx console, the FSx API and AWS CloudFormation ([A1](en/aws-resilience-updates-and-fit.md)). The table below has no column for this path. For CloudFormation, see [native-replication.yaml](../templates/native-replication.yaml) and the [runbook](runbooks/native-replication-drill.md).
+
 | Operation | CLI | REST API | System Manager | NetApp Console | Workload Factory |
 |---|---|---|---|---|---|
 | **ARP 有効化・無効化** / Enable/disable ARP | ◯ | ◯ | ? | ? | ◯ [V1] |

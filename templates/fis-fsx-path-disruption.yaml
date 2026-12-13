@@ -1,0 +1,130 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  FSx for ONTAP Cyber Resilience Patterns - AWS Fault Injection Service experiment template
+  that cuts the network path between tagged client subnets in one Availability Zone and
+  the other Availability Zones. The FIS actions reference has no FSx action [E-071], so
+  this tests the clients' tolerance of losing the path to the file system; it does not make
+  the file system fail over. Deploying the stack creates the template and its role only.
+  Nothing runs until someone starts an experiment. Run once on a verification environment
+  (results in docs/en/resilience-ideas-with-fsx-for-ontap.md).
+# -------------------------------------------------------------------
+# Parameters
+# -------------------------------------------------------------------
+Parameters:
+  ProjectName:
+    Type: String
+    Default: fsxn-cyber-resilience
+    Description: Project name used for tagging.
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - production
+    Description: Deployment environment.
+  TargetTagValue:
+    Type: String
+    Default: 'true'
+    Description: Value of the tag fis-fsx-path-test that marks the client subnets the experiment may cut. Untagged subnets are never touched.
+  TargetAvailabilityZone:
+    Type: AWS::EC2::AvailabilityZone::Name
+    Description: Only tagged subnets in this Availability Zone are cut.
+  Duration:
+    Type: String
+    Default: PT5M
+    AllowedPattern: '^PT[0-9]{1,2}[MH]$'
+    Description: How long the path stays cut, as an ISO 8601 duration (PT1M to PT12H).
+  StopConditionAlarmArn:
+    Type: String
+    Default: none
+    Description: >
+      ARN of a CloudWatch alarm that stops the experiment when it goes to ALARM (for example a
+      client error rate). "none" creates the template without a stop condition, which is not
+      recommended outside a dev environment.
+# -------------------------------------------------------------------
+# Conditions
+# -------------------------------------------------------------------
+Conditions:
+  HasStopAlarm: !Not [!Equals [!Ref StopConditionAlarmArn, none]]
+# -------------------------------------------------------------------
+# Resources
+# -------------------------------------------------------------------
+Resources:
+  FisRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Role that AWS FIS assumes to cut the path of tagged client subnets.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: fis.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref 'AWS::AccountId'
+              ArnLike:
+                aws:SourceArn: !Sub 'arn:${AWS::Partition}:fis:${AWS::Region}:${AWS::AccountId}:experiment/*'
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AWSFaultInjectionSimulatorNetworkAccess'
+      Policies: !If
+        - HasStopAlarm
+        - - PolicyName: read-stop-condition-alarm
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: cloudwatch:DescribeAlarms
+                  Resource: !Ref StopConditionAlarmArn
+        - !Ref 'AWS::NoValue'
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: data-protection
+        - Key: Component
+          Value: fis-fsx-path-role
+  ExperimentTemplate:
+    Type: AWS::FIS::ExperimentTemplate
+    Properties:
+      Description: Cut the path from tagged client subnets in one AZ to the other AZs, to test clients of FSx for ONTAP.
+      RoleArn: !GetAtt FisRole.Arn
+      StopConditions:
+        - Source: !If [HasStopAlarm, 'aws:cloudwatch:alarm', none]
+          Value: !If [HasStopAlarm, !Ref StopConditionAlarmArn, !Ref 'AWS::NoValue']
+      Targets:
+        ClientSubnets:
+          ResourceType: aws:ec2:subnet
+          SelectionMode: ALL
+          ResourceTags:
+            fis-fsx-path-test: !Ref TargetTagValue
+          Filters:
+            - Path: AvailabilityZone
+              Values:
+                - !Ref TargetAvailabilityZone
+      Actions:
+        CutPathToOtherAzs:
+          ActionId: aws:network:disrupt-connectivity
+          Description: Deny intra-VPC traffic between the target subnets and subnets in other Availability Zones.
+          Parameters:
+            scope: availability-zone
+            duration: !Ref Duration
+          Targets:
+            Subnets: ClientSubnets
+      Tags:
+        Name: !Sub '${ProjectName}-fis-fsx-path-${Environment}'
+        Project: !Ref ProjectName
+        Environment: !Ref Environment
+        Layer: data-protection
+        Component: fis-fsx-path-template
+# -------------------------------------------------------------------
+# Outputs
+# -------------------------------------------------------------------
+Outputs:
+  ExperimentTemplateId:
+    Description: ID to pass to aws fis start-experiment.
+    Value: !GetAtt ExperimentTemplate.Id

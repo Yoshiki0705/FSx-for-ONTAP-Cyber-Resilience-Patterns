@@ -71,6 +71,9 @@ deploy. A reader must make an explicit retention decision before enabling any su
 
 - [Deletion Requests and the Copies That Remain](docs/data-protection/deletion-requests-and-retained-copies.md): Which copies (Snapshot, tamperproof Snapshot, SnapLock, FSx backups, AWS Backup vaults, SnapMirror destinations, FlexClone) still hold a deleted file and until when, and the measured read path of deleted files through S3 Access Points at `.snapshot/<name>/<path>` with three ways to close it [E-061].
 - [AWS Backup Logically Air-Gapped Vault for Amazon FSx for NetApp ONTAP](docs/data-protection/aws-backup-logically-air-gapped-vault.md): Prerequisites, restore, and how to choose among SnapLock, tamperproof snapshots, cross-account SnapMirror/SnapVault and the vault. Documentation only, not tried in a real environment.
+- [AWS resilience updates and how they combine with FSx for ONTAP](docs/en/aws-resilience-updates-and-fit.md): Updates from 2026-05 to 2026-11, which apply to FSx for ONTAP and which do not, with how to choose among snapshots, SnapMirror, backup copies and vaults. JA: docs/ja/aws-resilience-updates-and-fit.md.
+- [Seven ideas for adding FSx for ONTAP to AWS resilience updates](docs/en/resilience-ideas-with-fsx-for-ontap.md): Starts from gaps left by S3, EBS, EFS, EKS, AWS Backup, FIS and ARC updates and proposes what FSx for ONTAP adds as files or blocks; includes templates/fis-fsx-path-disruption.yaml. All ideas are hypothesis. JA: docs/ja/resilience-ideas-with-fsx-for-ontap.md.
+- [Native replication and recovery drill runbook](docs/runbooks/native-replication-drill.md): Deploy templates/native-replication.yaml and templates/recovery-drill-clone.yaml, read state, break and clean up. The templates were not deployed on AWS when written.
 
 ## Operate and recover
 

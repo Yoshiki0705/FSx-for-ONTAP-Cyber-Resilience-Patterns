@@ -1,0 +1,314 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  FSx for ONTAP Cyber Resilience Patterns - SnapMirror replication with native CloudFormation
+  resources (AWS::FSx::ClusterPeer, StorageVirtualMachinePeer, SnapmirrorPolicy, Volume of
+  type DP, SnapmirrorRelationship). Deploy on the DESTINATION file system. The relationship
+  is owned by the destination file system. Run once on a verification environment
+  (results in docs/runbooks/native-replication-drill.md).
+# -------------------------------------------------------------------
+# Parameters
+# -------------------------------------------------------------------
+Parameters:
+  ProjectName:
+    Type: String
+    Default: fsxn-cyber-resilience
+    Description: Project name used for tagging.
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - production
+    Description: Deployment environment.
+  DestinationFileSystemId:
+    Type: String
+    AllowedPattern: '^fs-[0-9a-f]{8,}$'
+    Description: Destination file system (the one that will hold the read-only DP volume).
+  DestinationSvmId:
+    Type: String
+    AllowedPattern: '^svm-[0-9a-f]{17,}$'
+    Description: SVM on the destination file system that will own the DP volume.
+  DestinationVolumeName:
+    Type: String
+    AllowedPattern: '^[A-Za-z][A-Za-z0-9_]{0,202}$'
+    Description: Name of the DP volume to create (letters, digits, underscore).
+  DestinationVolumeSizeMiB:
+    Type: Number
+    MinValue: 20
+    Description: Size of the DP volume in MiB. It must be at least the used size of the source volume.
+  DestinationTieringPolicy:
+    Type: String
+    Default: NONE
+    AllowedValues:
+      - NONE
+      - SNAPSHOT_ONLY
+      - AUTO
+      - ALL
+    Description: Capacity pool tiering policy of the DP volume.
+  SourceSvmName:
+    Type: String
+    Description: Name of the SVM on the source file system (not its ID).
+  SourceVolumeName:
+    Type: String
+    Description: Name of the source volume (not its ID).
+  TransferSchedule:
+    Type: String
+    Default: hourly
+    AllowedValues:
+      - 5min
+      - hourly
+      - daily
+      - weekly
+    Description: >
+      Name of an ONTAP job schedule that triggers the transfer. The relationship fails with
+      "Schedule not found" when the name does not exist on the file system; 5min, hourly, daily and
+      weekly were checked on a first-generation file system. Every 5 minutes is the shortest
+      interval the FSx documentation names; choose it from the RPO, not by default.
+  ThrottleInKbps:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    Description: Bandwidth cap in KBps for the relationship. 0 means unlimited.
+  SnapmirrorPolicyMode:
+    Type: String
+    Default: UseExisting
+    AllowedValues:
+      - UseExisting
+      - CreateCustom
+    Description: >
+      UseExisting uses the policy named in ExistingSnapmirrorPolicyId, or the file system default
+      when that is empty. CreateCustom creates one policy with the retention rule below.
+  ExistingSnapmirrorPolicyId:
+    Type: String
+    Default: none
+    Description: ID (snapmirrorpol-...) of an existing policy, or "none" to use the default.
+  CustomPolicySnapshotCopyMode:
+    Type: String
+    Default: COPY_ALL_SOURCE_SNAPSHOTS
+    AllowedValues:
+      - COPY_ALL_SOURCE_SNAPSHOTS
+      - COPY_LATEST_SOURCE_SNAPSHOT
+      - NO_CREATE_SNAPSHOT_ON_SOURCE
+    Description: Which source snapshots a CreateCustom policy transfers.
+  CustomPolicyRetentionLabel:
+    Type: String
+    Default: daily
+    MaxLength: 31
+    Description: SnapMirror label of the snapshots a CreateCustom policy retains on the destination.
+  CustomPolicyRetentionCount:
+    Type: Number
+    Default: 7
+    MinValue: 1
+    MaxValue: 1019
+    Description: Number of snapshots with that label that a CreateCustom policy retains.
+  PeeringMode:
+    Type: String
+    Default: Existing
+    AllowedValues:
+      - Existing
+      - ClusterPeerOnly
+      - CreateDestinationSide
+    Description: >
+      Existing assumes the cluster peer and the SVM peer are already in place. ClusterPeerOnly creates
+      only the destination file system's cluster peer, so that you can wait until its Status is
+      available. CreateDestinationSide, applied as a stack update after that, adds the SVM peer, the DP
+      volume and the relationship. Creating the SVM peer before the cluster peer is available failed in
+      testing ("Job failed: no access"). The source file system needs its own matching cluster peer,
+      created with the console, the CLI or an AWS::FSx::ClusterPeer resource in a stack in the source
+      Region or account.
+  PeerClusterName:
+    Type: String
+    Default: source-cluster
+    MaxLength: 44
+    Description: Name the destination file system uses for the source cluster. Used when PeeringMode is CreateDestinationSide.
+  SourceInterclusterAddresses:
+    Type: CommaDelimitedList
+    Default: 'none'
+    Description: Intercluster LIF addresses of the source file system. Used when PeeringMode is CreateDestinationSide.
+  PassphraseSecretArn:
+    Type: String
+    Default: none
+    Description: >
+      Secrets Manager secret holding the cluster peer passphrase. It must be encrypted with a
+      customer managed key whose policy lets Amazon FSx call kms:Decrypt, and its resource policy
+      must let fsx.amazonaws.com call GetSecretValue. Used when PeeringMode is CreateDestinationSide.
+  PeerSvmAlias:
+    Type: String
+    Default: none
+    MaxLength: 41
+    Description: Local alias for the source SVM, required when the source and destination SVM names are equal. "none" for no alias.
+# -------------------------------------------------------------------
+# Conditions
+# -------------------------------------------------------------------
+Conditions:
+  CreateClusterPeer: !Or
+    - !Equals [!Ref PeeringMode, ClusterPeerOnly]
+    - !Equals [!Ref PeeringMode, CreateDestinationSide]
+  CreateSvmPeer: !Equals [!Ref PeeringMode, CreateDestinationSide]
+  CreateReplication: !Not [!Equals [!Ref PeeringMode, ClusterPeerOnly]]
+  CreateCustomPolicy: !And
+    - !Condition CreateReplication
+    - !Equals [!Ref SnapmirrorPolicyMode, CreateCustom]
+  UseExistingPolicy: !And
+    - !Condition CreateReplication
+    - !Equals [!Ref SnapmirrorPolicyMode, UseExisting]
+    - !Not [!Equals [!Ref ExistingSnapmirrorPolicyId, none]]
+  HasPeerSvmAlias: !Not [!Equals [!Ref PeerSvmAlias, none]]
+# -------------------------------------------------------------------
+# Resources
+# -------------------------------------------------------------------
+Resources:
+  # Destination-side cluster peer. AllowedSvmMode ALL pre-authorizes every SVM of this
+  # file system for SVM peering with the source cluster.
+  ClusterPeer:
+    Type: AWS::FSx::ClusterPeer
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006  # the pinned cfn-lint has no schema for this FSx resource type yet; properties are checked in tests/test_native_replication_templates.py
+    Condition: CreateClusterPeer
+    Properties:
+      FileSystemId: !Ref DestinationFileSystemId
+      PeerAddresses: !Ref SourceInterclusterAddresses
+      PeerClusterName: !Ref PeerClusterName
+      PassphraseSecretArn: !Ref PassphraseSecretArn
+      AllowedSvmMode: ALL
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: data-protection
+        - Key: Component
+          Value: fsxn-cluster-peer
+  # SVM peer created from the destination SVM (the FSx documentation creates it from this side).
+  SvmPeer:
+    Type: AWS::FSx::StorageVirtualMachinePeer
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006  # the pinned cfn-lint has no schema for this FSx resource type yet; properties are checked in tests/test_native_replication_templates.py
+    Condition: CreateSvmPeer
+    DependsOn: ClusterPeer
+    Properties:
+      StorageVirtualMachineId: !Ref DestinationSvmId
+      PeerSvmName: !Ref SourceSvmName
+      PeerSvmAlias: !If [HasPeerSvmAlias, !Ref PeerSvmAlias, !Ref 'AWS::NoValue']
+      PeerClusterName: !Ref PeerClusterName
+      Applications:
+        - SNAPMIRROR
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: data-protection
+        - Key: Component
+          Value: fsxn-svm-peer
+  CustomSnapmirrorPolicy:
+    Type: AWS::FSx::SnapmirrorPolicy
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006  # the pinned cfn-lint has no schema for this FSx resource type yet; properties are checked in tests/test_native_replication_templates.py
+    Condition: CreateCustomPolicy
+    Properties:
+      Name: !Sub '${ProjectName}-${Environment}-mirror'
+      FileSystemId: !Ref DestinationFileSystemId
+      SnapshotCopyMode: !Ref CustomPolicySnapshotCopyMode
+      NetworkCompressionEnabled: true
+      RetentionRules:
+        - Label: !Ref CustomPolicyRetentionLabel
+          Count: !Ref CustomPolicyRetentionCount
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: data-protection
+        - Key: Component
+          Value: fsxn-snapmirror-policy
+  # The DP volume is read-only while the relationship is active. It is retained when the
+  # stack is deleted: deleting a DR copy because a stack was removed is the failure to avoid.
+  DestinationVolume:
+    Type: AWS::FSx::Volume
+    Condition: CreateReplication
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: !Ref DestinationVolumeName
+      VolumeType: ONTAP
+      OntapConfiguration:
+        OntapVolumeType: DP
+        StorageVirtualMachineId: !Ref DestinationSvmId
+        SizeInMegabytes: !Ref DestinationVolumeSizeMiB
+        TieringPolicy:
+          Name: !Ref DestinationTieringPolicy
+      Tags:
+        - Key: Name
+          Value: !Ref DestinationVolumeName
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: data-protection
+        - Key: Component
+          Value: fsxn-dp-volume
+  Relationship:
+    Type: AWS::FSx::SnapmirrorRelationship
+    Condition: CreateReplication
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006  # the pinned cfn-lint has no schema for this FSx resource type yet; properties are checked in tests/test_native_replication_templates.py
+    Properties:
+      Source:
+        Path: !Sub '${SourceSvmName}:${SourceVolumeName}'
+      Destination:
+        VolumeId: !Ref DestinationVolume
+      TransferSchedule: !Ref TransferSchedule
+      ThrottleInKbps: !Ref ThrottleInKbps
+      PolicyId: !If
+        - CreateCustomPolicy
+        - !GetAtt CustomSnapmirrorPolicy.SnapmirrorPolicyId
+        - !If [UseExistingPolicy, !Ref ExistingSnapmirrorPolicyId, !Ref 'AWS::NoValue']
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: data-protection
+        - Key: Component
+          Value: fsxn-snapmirror-relationship
+        # Orders the relationship after the SVM peer without a DependsOn on a conditional resource
+        - Key: SvmPeer
+          Value: !If [CreateSvmPeer, !GetAtt SvmPeer.StorageVirtualMachinePeerId, existing]
+# -------------------------------------------------------------------
+# Outputs
+# -------------------------------------------------------------------
+Outputs:
+  DestinationVolumeId:
+    Condition: CreateReplication
+    Description: ID of the DP volume. It stays after the stack is deleted (DeletionPolicy Retain).
+    Value: !Ref DestinationVolume
+  SnapmirrorRelationshipId:
+    Condition: CreateReplication
+    Description: ID of the SnapMirror relationship.
+    Value: !GetAtt Relationship.SnapmirrorRelationshipId
+  RelationshipState:
+    Condition: CreateReplication
+    Description: >
+      ONTAP state at the end of stack creation (UNINITIALIZED, TRANSFERRING, SNAPMIRRORED, PAUSED,
+      BROKEN_OFF). Healthy is a boolean attribute and cannot be an output (stack rollback
+      "Every Value member must be a string"); read it with describe-snapmirror-relationships.
+    Value: !GetAtt Relationship.State

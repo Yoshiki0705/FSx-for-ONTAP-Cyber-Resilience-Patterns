@@ -1,0 +1,112 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  FSx for ONTAP Cyber Resilience Patterns - recovery drill with native CloudFormation
+  resources. Takes a snapshot of a volume (AWS::FSx::Snapshot) and creates a clone from it
+  (AWS::FSx::Volume with CloneConfiguration). Deleting the stack removes the clone and keeps the
+  snapshot this stack created (DeletionPolicy Retain); delete the snapshot afterwards. The snapshot
+  name is derived from the stack name, so two drill stacks on one volume do not collide.
+# -------------------------------------------------------------------
+# Parameters
+# -------------------------------------------------------------------
+Parameters:
+  ProjectName:
+    Type: String
+    Default: fsxn-cyber-resilience
+    Description: Project name used for tagging.
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - production
+    Description: Deployment environment.
+  ParentVolumeId:
+    Type: String
+    AllowedPattern: '^fsvol-[0-9a-f]{17,}$'
+    Description: Volume to clone. Use a copy (a SnapMirror destination after break) for a drill on replicated data.
+  StorageVirtualMachineId:
+    Type: String
+    AllowedPattern: '^svm-[0-9a-f]{17,}$'
+    Description: SVM that will own the clone. It must be the SVM of the parent volume.
+  CloneVolumeName:
+    Type: String
+    AllowedPattern: '^[A-Za-z][A-Za-z0-9_]{0,202}$'
+    Description: Name of the clone volume.
+  CloneJunctionPath:
+    Type: String
+    Default: /drill_clone
+    Description: Where the clone is mounted in the SVM namespace.
+  ExistingSnapshotId:
+    Type: String
+    Default: none
+    Description: >
+      Snapshot to clone from (volsnap-... or fsvolsnap-...). "none" creates a new snapshot in this
+      stack and clones from it.
+# -------------------------------------------------------------------
+# Conditions
+# -------------------------------------------------------------------
+Conditions:
+  CreateSnapshot: !Equals [!Ref ExistingSnapshotId, none]
+# -------------------------------------------------------------------
+# Resources
+# -------------------------------------------------------------------
+Resources:
+  # Retained on stack deletion. In three test deletions the stack deleted the clone and then failed
+  # on this snapshot ("snapshotLifeCycle should be DELETING, but get: AVAILABLE"), leaving the stack in
+  # DELETE_FAILED. Retaining it lets the stack delete cleanly; remove the snapshot afterwards with
+  # aws fsx delete-snapshot (see docs/runbooks/native-replication-drill.md, step D).
+  DrillSnapshot:
+    Type: AWS::FSx::Snapshot
+    Condition: CreateSnapshot
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: !Sub '${AWS::StackName}-drill'
+      VolumeId: !Ref ParentVolumeId
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: data-protection
+        - Key: Component
+          Value: fsxn-drill-snapshot
+  CloneVolume:
+    Type: AWS::FSx::Volume
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3002  # the pinned cfn-lint schema of AWS::FSx::Volume has no CloneConfiguration yet; checked in tests/test_native_replication_templates.py
+    Properties:
+      Name: !Ref CloneVolumeName
+      VolumeType: ONTAP
+      OntapConfiguration:
+        StorageVirtualMachineId: !Ref StorageVirtualMachineId
+        JunctionPath: !Ref CloneJunctionPath
+        CloneConfiguration:
+          ParentVolumeId: !Ref ParentVolumeId
+          SnapshotId: !If [CreateSnapshot, !Ref DrillSnapshot, !Ref ExistingSnapshotId]
+      Tags:
+        - Key: Name
+          Value: !Ref CloneVolumeName
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Layer
+          Value: data-protection
+        - Key: Component
+          Value: fsxn-drill-clone
+# -------------------------------------------------------------------
+# Outputs
+# -------------------------------------------------------------------
+Outputs:
+  CloneVolumeId:
+    Description: ID of the clone volume.
+    Value: !Ref CloneVolume
+  CloneJunctionPathOut:
+    Description: Junction path to mount for the drill.
+    Value: !Ref CloneJunctionPath

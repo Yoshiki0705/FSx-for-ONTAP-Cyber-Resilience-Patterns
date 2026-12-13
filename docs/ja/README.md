@@ -34,6 +34,8 @@ Amazon FSx for NetApp ONTAP 向けの多層サイバーレジリエンスパタ�
 | セルフマネージドの ONTAP をセキュリティアドバイザリに合わせてバージョンアップする | [ONTAP のバージョンアップ手順](../ontap-native/ontap-upgrade-for-security-advisories.md) | 未測定 |
 | 情報漏洩（持ち出し）を疑ったときに対応する | [Data Exfiltration Response Runbook](../runbooks/data-exfiltration-response.md) | 10 min |
 | 管理面の侵害に備えて隔離バックアップを設計する | [Logically Air-Gapped Vault Guide](../data-protection/aws-backup-logically-air-gapped-vault.md) | 15 min |
+| S3、EBS、EFS、EKS などのレジリエンス更新に FSx for ONTAP を重ねる案を見る | [7 つの案](resilience-ideas-with-fsx-for-ontap.md)（FIS 用テンプレート付き） | 未測定 |
+| 直近の AWS レジリエンス更新を FSx for ONTAP で使う（SnapMirror とクローンを CloudFormation で作る） | [AWS レジリエンス更新と活用](aws-resilience-updates-and-fit.md)、[手順書](../runbooks/native-replication-drill.md) | 未測定 |
 
 各時間は、1 回読む、または 1 回実行する時間の作者の見積りで、時計で測っていない。「未測定」は、手順を通しで時計を見て測っていない、という意味である。
 
