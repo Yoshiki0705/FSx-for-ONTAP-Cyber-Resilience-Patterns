@@ -35,6 +35,8 @@ Why FSx for ONTAP appears in a whole-system security pattern, and how the three 
 | Upgrade self-managed ONTAP against security advisories | [ONTAP Upgrade Procedure](docs/ontap-native/ontap-upgrade-for-security-advisories.md) | not timed |
 | Respond to suspected data exfiltration | [Data Exfiltration Response Runbook](docs/runbooks/data-exfiltration-response.md) | 10 min |
 | Design isolated backups against management-plane compromise | [Logically Air-Gapped Vault Guide](docs/data-protection/aws-backup-logically-air-gapped-vault.md) | 15 min |
+| Use recent AWS resilience updates with FSx for ONTAP (SnapMirror and clones from CloudFormation) | [AWS resilience updates and fit](docs/en/aws-resilience-updates-and-fit.md), [Runbook](docs/runbooks/native-replication-drill.md) | not timed |
+| See ideas that add FSx for ONTAP to resilience updates for S3, EBS, EFS and EKS | [Seven ideas](docs/en/resilience-ideas-with-fsx-for-ontap.md) (with an FIS template) | not timed |
 
 Each time is the author's estimate of one reading or one run; nobody timed them with a clock. "Not timed" means nobody ran the procedure end to end with a clock.
 

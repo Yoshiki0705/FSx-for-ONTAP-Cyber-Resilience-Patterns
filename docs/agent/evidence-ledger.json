@@ -2123,6 +2123,213 @@
         "docs/ontap-native/snaplock-configuration.md"
       ],
       "note": "Not exercised in this repository: the template no longer creates the volume by default."
+    },
+    {
+      "id": "E-071",
+      "claim": "The AWS Fault Injection Service actions reference lists actions for CloudWatch, DynamoDB, Aurora DSQL, EBS, EC2, ECS, EKS, ElastiCache, Kinesis Data Streams, Lambda, MemoryDB, networking, RDS, S3, Systems Manager and Direct Connect, and has no section for Amazon FSx. A fault-injection experiment on an FSx for ONTAP file system therefore has no FSx-specific action to use; failures can be tried through the compute and network resources that FIS does target.",
+      "subject": "AWS Fault Injection Service actions reference",
+      "tier": "documented",
+      "premise": false,
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/fis/latest/userguide/fis-actions-reference.html",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "The page's section list (19 sections) was read from the fetched text. A case-insensitive search of the whole page for 'fsx' found no match."
+        }
+      ],
+      "observation": "Not tested by creating an experiment template that names an FSx target.",
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Capability described by the AWS documentation page."
+      },
+      "feature_request": {
+        "status": "filed",
+        "filed": "2026-11-29 (UTC)",
+        "topic": "Feature request filed with AWS Support (FIS queue) for an FSx for ONTAP action."
+      },
+      "appears_in": [
+        "docs/ja/aws-resilience-updates-and-fit.md",
+        "docs/en/aws-resilience-updates-and-fit.md",
+        "docs/ja/resilience-ideas-with-fsx-for-ontap.md",
+        "docs/en/resilience-ideas-with-fsx-for-ontap.md"
+      ],
+      "note": "The actions list changes over time. Re-read the page before reusing this claim."
+    },
+    {
+      "id": "E-072",
+      "claim": "Amazon GuardDuty Malware Protection for AWS Backup is announced as malware detection for Amazon EC2, Amazon EBS and Amazon S3 backups. The announcement does not list FSx for ONTAP backups as a target.",
+      "subject": "Amazon GuardDuty Malware Protection for AWS Backup, supported resource types",
+      "tier": "documented",
+      "premise": false,
+      "sources": [
+        {
+          "url": "https://aws.amazon.com/about-aws/whats-new/2025/11/amazon-guardduty-malware-protection-backup/",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "The whole announcement (3 paragraphs) names EC2, EBS and S3 backups."
+        },
+        {
+          "url": "https://aws.amazon.com/about-aws/whats-new/2026/05/amazon-guardduty-aws-backup-s3-continuous/",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "The May 2026 update adds S3 continuous backups and names no other new resource type."
+        },
+        {
+          "url": "https://aws.amazon.com/blogs/architecture/cyber-resilience-on-aws-a-reference-approach-for-recovery-from-ransomware-and-destructive-events/",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "October 2026 update of the post. It says Malware Protection for Backup covers EBS, EC2 and S3 recovery point types, that other resource types are not scanned, and that Malware Protection for EC2 scans restored EBS volumes."
+        }
+      ],
+      "observation": "The AWS Backup and GuardDuty user guides were not read; a later page may list more resource types.",
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Capability described by AWS announcements."
+      },
+      "feature_request": {
+        "status": "filed",
+        "filed": "2026-11-29 (UTC)",
+        "topic": "Feature request filed with AWS Support (GuardDuty queue) to cover FSx for ONTAP recovery points."
+      },
+      "appears_in": [
+        "docs/ja/aws-resilience-updates-and-fit.md",
+        "docs/en/aws-resilience-updates-and-fit.md"
+      ],
+      "note": "Read the user guide's list of supported resource types before using this as a design premise."
+    },
+    {
+      "id": "E-073",
+      "claim": "AWS Backup's Amazon EKS backups protect the cluster state and persistent volumes on Amazon EBS, Amazon EFS and Amazon S3. The limitations list states that Amazon FSx through a CSI driver is not supported. A Kubernetes persistent volume on FSx for ONTAP (for example through the NetApp Trident CSI driver) is therefore outside an EKS backup, and its data needs its own protection layer.",
+      "subject": "AWS Backup Amazon EKS backups, persistent storage types",
+      "tier": "documented",
+      "premise": false,
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/eks-backups.html",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "Limitations section: 'Amazon FSx via CSI driver is not supported via EKS Backups'. The persistent storage component lists EBS, S3 and EFS."
+        }
+      ],
+      "observation": "No EKS backup was run against a cluster with an FSx for ONTAP volume. That the Trident driver counts as 'FSx via CSI driver' is the reading of this project.",
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Capability described by the AWS Backup documentation page."
+      },
+      "feature_request": {
+        "status": "filed",
+        "filed": "2026-11-29 (UTC)",
+        "topic": "Feature request filed with AWS Support (AWS Backup queue) to cover FSx for ONTAP persistent volumes in EKS backups."
+      },
+      "appears_in": [
+        "docs/ja/resilience-ideas-with-fsx-for-ontap.md",
+        "docs/en/resilience-ideas-with-fsx-for-ontap.md"
+      ],
+      "note": "The limitations list changes with releases. Re-read the page before reusing this claim."
+    },
+    {
+      "id": "E-074",
+      "claim": "AWS Backup does not back up some Amazon S3 data: SSE-C encrypted objects, objects in the Glacier Flexible Retrieval and Deep Archive storage classes, and directory buckets. For that data the AWS Architecture Blog recommends S3 Object Lock in Compliance mode with S3 Versioning, and says it does not give the account isolation of a logically air-gapped vault because the data stays in the bucket of the same account.",
+      "subject": "AWS Backup coverage of Amazon S3 data",
+      "tier": "documented",
+      "premise": false,
+      "sources": [
+        {
+          "url": "https://aws.amazon.com/blogs/architecture/cyber-resilience-on-aws-a-reference-approach-for-recovery-from-ransomware-and-destructive-events/",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "October 2026 update. The paragraph on the logically air-gapped vault lists the S3 data AWS Backup cannot back up and the Object Lock alternative."
+        }
+      ],
+      "observation": "Not tested. The AWS Backup S3 backup documentation was not read; it may list more or fewer exclusions.",
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Capability described by an AWS blog post."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "appears_in": [
+        "docs/ja/resilience-ideas-with-fsx-for-ontap.md",
+        "docs/en/resilience-ideas-with-fsx-for-ontap.md"
+      ],
+      "note": "Read the AWS Backup S3 documentation before using this as a design premise."
+    },
+    {
+      "id": "E-075",
+      "claim": "In CloudFormation, AWS::FSx::Snapshot accepts only Name, Tags and VolumeId, so an ONTAP snapshot's SnapMirror label, expiry time and SnapLock expiry time, which the FSx CreateSnapshot and UpdateSnapshot APIs accept in OntapConfiguration, cannot be set. AWS::FSx::SnapmirrorRelationship has no property for the relationship State, which the FSx UpdateSnapmirrorRelationship API accepts (SNAPMIRRORED, PAUSED, BROKEN_OFF), so a break or resync cannot be declared in a template.",
+      "subject": "CloudFormation coverage of FSx for ONTAP snapshot and SnapMirror settings",
+      "tier": "documented",
+      "premise": false,
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapshot.md",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "Properties: Name, Tags, VolumeId."
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-fsx-snapmirrorrelationship.md",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "Properties: Destination, PolicyId, Source, Tags, ThrottleInKbps, TransferSchedule. State is a return value only."
+        },
+        {
+          "url": "https://docs.aws.amazon.com/fsx/latest/APIReference/API_UpdateSnapshot.html",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "OntapConfiguration accepts ExpiryTime, SnaplockExpiryTime and SnapmirrorLabel."
+        },
+        {
+          "url": "https://docs.aws.amazon.com/fsx/latest/APIReference/API_UpdateSnapmirrorRelationship.html",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "State accepts SNAPMIRRORED, PAUSED and BROKEN_OFF."
+        }
+      ],
+      "observation": "The CloudFormation registry schemas of both resource types (aws cloudformation describe-type, us-east-1, 2026-11-29) have the same property lists as the reference pages. No stack was deployed.",
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Capability described by the AWS documentation pages."
+      },
+      "feature_request": {
+        "status": "filed",
+        "filed": "2026-11-29 (UTC)",
+        "topic": "Feature request filed with AWS Support (FSx queue) for the missing CloudFormation properties."
+      },
+      "appears_in": [
+        "docs/ja/resilience-ideas-with-fsx-for-ontap.md",
+        "docs/en/resilience-ideas-with-fsx-for-ontap.md"
+      ],
+      "note": "Re-read the reference pages before reusing this claim; resource properties are added over time."
+    },
+    {
+      "id": "E-076",
+      "claim": "Creating an FSx for ONTAP volume of type DP with StorageEfficiencyEnabled set is refused by the FSx API with HTTP 400: 'JunctionPath, StorageEfficiency, SnapshotPolicy and SecurityStyle cannot be specified for a DP Volume.' A DP volume has no junction path until the SnapMirror relationship is broken and one is set.",
+      "subject": "FSx for ONTAP CreateVolume for DP (SnapMirror destination) volumes",
+      "tier": "verified",
+      "premise": false,
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-fsx-volume-ontapconfiguration.md",
+          "retrieved": "2026-11-29",
+          "read": "full",
+          "note": "OntapVolumeType DP is described as read-only and usable as a SnapMirror destination; the page does not list which properties a DP volume rejects."
+        }
+      ],
+      "observation": "2026-12-01, ap-northeast-1, first-generation Single-AZ file system: AWS::FSx::Volume with OntapVolumeType DP and StorageEfficiencyEnabled 'true' failed in CloudFormation with the quoted FSx 400. Without that property the same resource was created (twice). After a break through UpdateSnapmirrorRelationship, UpdateVolume with a JunctionPath took effect and the volume could be mounted over NFS.",
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Observed directly with the FSx API error text."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "appears_in": [
+        "docs/runbooks/native-replication-drill.md"
+      ],
+      "note": "A documentation note on the CloudFormation property page would prevent the trial-and-error; not filed."
     }
   ]
 }
