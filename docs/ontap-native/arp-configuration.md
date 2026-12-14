@@ -152,6 +152,10 @@ curl -X GET "https://<management-ip>/api/security/anti-ransomware/volumes?fields
 1. ARP がファイル操作パターンの異常を検知（エントロピー、初見の拡張子、操作のバースト）
 2. 自動で ARP Snapshot を作成（`anti_ransomware_backup.*`）
 3. EMS (Event Management System) イベント発行（`callhome.arw.activity.seen`）
+   この EMS をメール・Syslog・Webhook で管理者へ送る経路は、ファイルシステムの優先サブネットに限られる。
+   別のサブネットやインターネット上の受信先へは、同じサブネットにリレーかプロキシを置く（Adoption Playbook の実測:
+   [検知のイベント](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/notes/arp-detection-is-notified-by-callhome-arw-activity-seen.md)、
+   [通知の到達範囲と構成図](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/observability/notes/ems-notifications-stay-in-the-preferred-subnet.md)。どちらも日本語）
 4. 管理者がアラートを確認し、true positive / false positive を判定して `clear-suspect` する
 
 > **応答の語彙に書き込みの拒否は含まれない。** ベンダー文書の応答手順は警告の発行、
@@ -184,6 +188,8 @@ curl -X GET "https://<management-ip>/api/security/anti-ransomware/volumes?fields
 ## 参照 / References
 
 - [ARP アクティブモードの挙動 — 測定計画](arp-active-mode-measurement-plan.md) — 遮断・クライアントが受け取るもの・S3 Access Point 経路の測り方と、測っていないことの記録
+- [ARP/AI の検知を通知する EMS イベント（Adoption Playbook、日本語）](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/notes/arp-detection-is-notified-by-callhome-arw-activity-seen.md) — 検知のイベント、既定で無効な補助 EMS、検証環境で検知を起こす方法 / Which EMS event signals a detection, and how to trigger one on test data
+- [EMS 通知の到達範囲（Adoption Playbook、日本語）](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/observability/notes/ems-notifications-stay-in-the-preferred-subnet.md) — メール・Syslog・Webhook が到達する範囲、リレーとプロキシの構成図 / Where mail, syslog and webhook notifications reach, with relay and proxy diagrams
 - [NetApp ONTAP — Autonomous Ransomware Protection](https://docs.netapp.com/us-en/ontap/anti-ransomware/)
 - [Respond to abnormal activity detected by ONTAP ARP/AI](https://docs.netapp.com/us-en/ontap/anti-ransomware/respond-arpai.html)
 - [FSx for ONTAP — ARP Documentation](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/arp.html)
