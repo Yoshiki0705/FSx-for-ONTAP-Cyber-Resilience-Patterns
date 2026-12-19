@@ -993,7 +993,7 @@
     },
     {
       "id": "E-029",
-      "claim": "GCNV ONTAP-mode does not allow a direct connection to the ONTAP management LIF, so SSH and System Manager cannot be used; management is only through the gcloud CLI proxy or the Google proxy API for ONTAP REST.",
+      "claim": "Google Cloud NetApp Volumes ONTAP-mode does not allow a direct connection to the ONTAP management LIF, so SSH and System Manager cannot be used; management is only through the gcloud CLI proxy or the Google proxy API for ONTAP REST.",
       "subject": "Google Cloud NetApp Volumes ONTAP-mode management path",
       "tier": "documented",
       "premise": false,
@@ -1015,11 +1015,11 @@
       "appears_in": [
         "docs/ontap-native/gcnv-ontap-mode-security-features.md"
       ],
-      "note": "Access-path constraint, not a design premise here; recorded so the GCNV note's claim is attributed."
+      "note": "Access-path constraint, not a design premise here; recorded so the Google Cloud NetApp Volumes note's claim is attributed."
     },
     {
       "id": "E-030",
-      "claim": "GCNV ONTAP-mode volumes cannot be created, viewed, updated, or deleted through the Google Cloud console or the ordinary gcloud CLI volume commands.",
+      "claim": "Google Cloud NetApp Volumes ONTAP-mode volumes cannot be created, viewed, updated, or deleted through the Google Cloud console or the ordinary gcloud CLI volume commands.",
       "subject": "Google Cloud NetApp Volumes ONTAP-mode volume operations",
       "tier": "documented",
       "premise": false,
@@ -1044,7 +1044,7 @@
     },
     {
       "id": "E-031",
-      "claim": "On GCNV ONTAP-mode, both the CLI proxy and the REST API filter out disallowed ONTAP actions; sending a disallowed command or parameter returns an error.",
+      "claim": "On Google Cloud NetApp Volumes ONTAP-mode, both the CLI proxy and the REST API filter out disallowed ONTAP actions; sending a disallowed command or parameter returns an error.",
       "subject": "Google Cloud NetApp Volumes ONTAP-mode allowed actions",
       "tier": "documented",
       "premise": false,
@@ -1069,7 +1069,7 @@
     },
     {
       "id": "E-032",
-      "claim": "The GCNV CLI proxy does not support the interactive cluster peer create command; it must be run through the ONTAP REST API instead.",
+      "claim": "The Google Cloud NetApp Volumes CLI proxy does not support the interactive cluster peer create command; it must be run through the ONTAP REST API instead.",
       "subject": "Google Cloud NetApp Volumes ONTAP-mode cluster peering",
       "tier": "documented",
       "premise": false,
@@ -1094,7 +1094,7 @@
     },
     {
       "id": "E-033",
-      "claim": "On GCNV ONTAP-mode, SnapLock event-retention and legal-hold can be managed only through the ONTAP REST API, not the CLI proxy; snaplock compliance-clock, snaplock log, and volume snaplock modify are available through the CLI proxy.",
+      "claim": "On Google Cloud NetApp Volumes ONTAP-mode, SnapLock event-retention and legal-hold can be managed only through the ONTAP REST API, not the CLI proxy; snaplock compliance-clock, snaplock log, and volume snaplock modify are available through the CLI proxy.",
       "subject": "Google Cloud NetApp Volumes ONTAP-mode SnapLock commands",
       "tier": "documented",
       "premise": false,
@@ -1119,7 +1119,7 @@
     },
     {
       "id": "E-034",
-      "claim": "On GCNV ONTAP-mode, the security anti-ransomware volume command has full access through the CLI proxy, and anti-ransomware parameters can also be set when creating a volume.",
+      "claim": "On Google Cloud NetApp Volumes ONTAP-mode, the security anti-ransomware volume command has full access through the CLI proxy, and anti-ransomware parameters can also be set when creating a volume.",
       "subject": "Google Cloud NetApp Volumes ONTAP-mode anti-ransomware",
       "tier": "documented",
       "premise": false,
@@ -1144,7 +1144,7 @@
     },
     {
       "id": "E-035",
-      "claim": "On GCNV ONTAP-mode, QoS commands are read-only through the CLI proxy, so a throughput ceiling or burst cannot be set there.",
+      "claim": "On Google Cloud NetApp Volumes ONTAP-mode, QoS commands are read-only through the CLI proxy, so a throughput ceiling or burst cannot be set there.",
       "subject": "Google Cloud NetApp Volumes ONTAP-mode QoS",
       "tier": "documented",
       "premise": false,
@@ -1193,7 +1193,7 @@
         "docs/articles/01-architecture-overview.md",
         "docs/data-protection/deletion-requests-and-retained-copies.md"
       ],
-      "note": "General ONTAP SnapLock property; applies on both GCNV ONTAP-mode and FSx for ONTAP."
+      "note": "General ONTAP SnapLock property; applies on both Google Cloud NetApp Volumes ONTAP-mode and FSx for ONTAP."
     },
     {
       "id": "E-037",
@@ -1219,7 +1219,7 @@
       "appears_in": [
         "docs/ontap-native/gcnv-ontap-mode-security-features.md"
       ],
-      "note": "General ONTAP SnapLock property; applies on both GCNV ONTAP-mode and FSx for ONTAP."
+      "note": "General ONTAP SnapLock property; applies on both Google Cloud NetApp Volumes ONTAP-mode and FSx for ONTAP."
     },
     {
       "id": "E-038",
