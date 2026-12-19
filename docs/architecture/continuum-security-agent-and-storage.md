@@ -140,7 +140,7 @@ The reasoning of trees 1 and 3 carries over to on-premises ONTAP and ONTAP-based
 | 複数管理者承認（MAV）/ Multi-admin verification | `fsxadmin` では拒否（9.18.1P6、1 回の観測）[E-025] / refused to fsxadmin (9.18.1P6, one observation) | 文書化あり（9.11.1 以降、TR-4569）/ Documented from 9.11.1 | サポート対象外（9.15.1 のリリースノート）[E-024] / Not supported (9.15.1 release notes) | 未確認 / not checked | 未確認 / not checked |
 | 実機での確認 / Run on real environment | 東京リージョンで ARP 等を実測済み。クローン隔離は未実施 / ARP etc. measured in Tokyo; clone isolation not run | なし / none | なし / none | なし。文書の読み取りのみ / none; documentation only | なし。文書の読み取りのみ / none; documentation only |
 
-「未確認」は、その機能がないという意味ではなく、この文書では文書を読んでいないという意味です。GCNV と ANF については、実機の記録が存在しないため、文書化の水準を超える記述をしません。
+「未確認」は、その機能がないという意味ではなく、この文書では文書を読んでいないという意味です。Google Cloud NetApp Volumes と ANF については、実機の記録が存在しないため、文書化の水準を超える記述をしません。 <!-- allow:unverified: 実機の記録がこのリポジトリにないという記述で、ベンダーの機能の不在の主張ではない -->
 
 "Not checked" means this document did not read the relevant page, not that the feature is missing. For Google Cloud NetApp Volumes and Azure NetApp Files, no run exists, so nothing here goes beyond what the documentation says.
 
