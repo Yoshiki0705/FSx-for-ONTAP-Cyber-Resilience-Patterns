@@ -6,7 +6,7 @@
       "actor_type": "Integration",
       "actor_id": 1000001,
       "bypass_mode": "always",
-      "status": "pending"
+      "status": "accepted"
     },
     {
       "repository": "example-owner/example-repo",
@@ -15,6 +15,14 @@
       "actor_id": 1000002,
       "bypass_mode": "always",
       "status": "accepted"
+    },
+    {
+      "repository": "example-owner/example-repo",
+      "ruleset_name": "example-undecided-exception",
+      "actor_type": "User",
+      "actor_id": 1000003,
+      "bypass_mode": "pull_request",
+      "status": "pending"
     }
   ]
 }

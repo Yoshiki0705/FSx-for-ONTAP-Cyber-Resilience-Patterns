@@ -11,6 +11,12 @@ tuple (repository, ruleset name, actor_type, actor_id, bypass_mode) and has a st
 * ``pending``: the exception is not decided yet. It does not fail the check and is not hidden: the
   report counts it and lists it under ``pending``.
 
+The one exception that Requirement 11.36 allows is the Aggregator's GitHub App on the ruleset that
+guards only the ``update`` of the Hub's ``supply-chain-runs`` branch. Record it as an ``accepted``
+entry (repository, ruleset name, ``Integration``, the App's ID, ``always``). This module compares
+only those five fields. It does not read the ruleset's ref scope or rules, and it does not read the
+separate ruleset that forbids deletion and force pushes. Requirement 11.36 (a), (b) and (d) are
+therefore read by the maintainer from the ruleset GET until a check is added.
 Any bypass actor that matches no entry fails the check. A repository without rulesets is reported as
 ``not_applicable``. A repository that cannot be read (403, network, an unexpected response) is
 ``error`` and fails the check; it is never read as healthy.
