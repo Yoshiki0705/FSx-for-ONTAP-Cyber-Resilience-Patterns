@@ -10,14 +10,6 @@
     },
     {
       "repository": "example-owner/example-repo",
-      "ruleset_name": "example-maintainer-bypass",
-      "actor_type": "User",
-      "actor_id": 1000002,
-      "bypass_mode": "always",
-      "status": "accepted"
-    },
-    {
-      "repository": "example-owner/example-repo",
       "ruleset_name": "example-undecided-exception",
       "actor_type": "User",
       "actor_id": 1000003,
