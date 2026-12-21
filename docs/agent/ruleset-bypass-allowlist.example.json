@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "repository": "example-owner/example-hub",
+      "ruleset_name": "example-app-only-update",
+      "actor_type": "Integration",
+      "actor_id": 1000001,
+      "bypass_mode": "always",
+      "status": "pending"
+    },
+    {
+      "repository": "example-owner/example-repo",
+      "ruleset_name": "example-maintainer-bypass",
+      "actor_type": "User",
+      "actor_id": 1000002,
+      "bypass_mode": "always",
+      "status": "accepted"
+    }
+  ]
+}
