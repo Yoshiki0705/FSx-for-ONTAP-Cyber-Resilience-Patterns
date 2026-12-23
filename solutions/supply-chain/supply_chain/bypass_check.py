@@ -25,6 +25,9 @@ The allowlist holds actor IDs, so the real one is kept outside the repository (`
 repository carries only an example with placeholder IDs.
 
 Exit code: 0 when ``healthy`` (no ``failed`` and no ``error``; ``pending`` still exits 0), 1 otherwise.
+
+``--overdue-check <report>`` reads a saved report only (no GitHub call) and exits 1 when the monthly
+check is late or its last result was bad; see ``report_problems``.
 """
 
 from __future__ import annotations
@@ -46,6 +49,7 @@ from supply_chain import watchdog_cli
 LOGGER = logging.getLogger("supply_chain.bypass_check")
 
 NEXT_CHECK_DAYS = 32  # a monthly check plus slack
+MAX_REPORT_AGE_DAYS = 40  # second guard: a report older than this is late even if next_check_due is wrong
 ALLOWED_STATUSES = ("accepted", "pending")
 
 # Per-repository result states.
@@ -211,6 +215,75 @@ def _stamp(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _parse_stamp(value: object) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+    except ValueError:
+        return None
+
+
+def report_problems(report: object, now: datetime) -> list[str]:
+    """Lists why a saved monthly report needs attention (empty list: nothing to report).
+
+    A report is a problem when it is not a JSON object, ``next_check_due`` or ``checked_at`` is
+    missing or not a UTC ``...Z`` time, ``now`` is after ``next_check_due`` (equal is on time),
+    ``now`` is more than ``MAX_REPORT_AGE_DAYS`` after ``checked_at`` (checked even when
+    ``next_check_due`` is broken; a ``checked_at`` in the future is not flagged, so clock skew does
+    not raise an alarm), ``state`` is ``failed`` or ``error``, or ``healthy`` is not ``True``.
+
+    Args:
+        report: The parsed JSON of ``bypass-report.json``.
+        now: Current time, timezone-aware.
+
+    Returns:
+        Human-readable reasons.
+
+    Raises:
+        ValueError: If ``now`` is not timezone-aware.
+    """
+    if now.tzinfo is None:
+        raise ValueError("now must be timezone-aware")
+    if not isinstance(report, dict):
+        return ["report is not a JSON object"]
+    problems: list[str] = []
+    due = _parse_stamp(report.get("next_check_due"))
+    checked = _parse_stamp(report.get("checked_at"))
+    if due is None:
+        problems.append("next_check_due is missing or not a UTC time")
+    elif now > due:
+        problems.append("next_check_due has passed")
+    if checked is None:
+        problems.append("checked_at is missing or not a UTC time")
+    elif now - checked > timedelta(days=MAX_REPORT_AGE_DAYS):
+        problems.append(f"checked_at is older than {MAX_REPORT_AGE_DAYS} days")
+    if report.get("state") in ("failed", "error"):
+        problems.append(f"the last check state is {report.get('state')}")
+    if report.get("healthy") is not True:
+        problems.append("the last check is not healthy")
+    return problems
+
+
+def overdue_check(path: Path, now: datetime) -> int:
+    """Exit code of ``--overdue-check``: 0 when the report is on time and healthy, 1 otherwise."""
+    try:
+        report: object = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        LOGGER.error("no usable monthly bypass report at %s: %s", path, exc)
+        return 1
+    except ValueError as exc:  # JSONDecodeError and UnicodeDecodeError
+        LOGGER.error("monthly bypass report is not readable at %s: %s", path, exc)
+        return 1
+    problems = report_problems(report, now)
+    for problem in problems:
+        LOGGER.error("monthly bypass check: %s (%s)", problem, path)
+    if problems:
+        return 1
+    LOGGER.info("the monthly bypass check is on time and healthy")
+    return 0
+
+
 def run_check(
     repositories: Sequence[str], allowlist: Sequence[AllowEntry], runner: Runner, clock: datetime
 ) -> dict[str, object]:
@@ -258,11 +331,18 @@ def main(argv: Sequence[str] | None = None, now: datetime | None = None, runner:
     """
     parser = argparse.ArgumentParser(prog="bypass_check")
     parser.add_argument("--policy-file", type=Path, help="Policy_File; target_repositories is read from it.")
-    parser.add_argument("--allowlist", type=Path, required=True, help="Expected bypass exceptions (JSON).")
+    parser.add_argument("--allowlist", type=Path, help="Expected bypass exceptions (JSON). Required for a check.")
     parser.add_argument("--report-file", type=Path, help="Write the JSON report here.")
+    parser.add_argument(
+        "--overdue-check", type=Path, metavar="REPORT", help="Read a saved report only; exit 1 if late or bad."
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
     clock = now or datetime.now(UTC)
+    if args.overdue_check is not None:
+        return overdue_check(args.overdue_check, clock)
+    if args.allowlist is None:
+        parser.error("--allowlist is required unless --overdue-check is given")
     try:
         policy = policy_module.parse_policy(
             watchdog_cli.resolve_policy_file(args.policy_file).read_text(encoding="utf-8")
