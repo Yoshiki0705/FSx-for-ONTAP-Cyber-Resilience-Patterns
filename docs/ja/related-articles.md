@@ -13,14 +13,14 @@
 
 ### カバーするトピック
 
-- E2E フロー: ARP/AI 検知 → EMS イベント → Observability モニター → SNS → Lambda → ONTAP REST API ブロック（2 分以内）
+- E2E フロー: ARP/AI 検知 → EMS イベント → Observability モニター → SNS → Lambda → ONTAP REST API ブロック。通しの時間は、公開時の観察（2 分以内）で、記録は残っていません。記録があるのは応答 Lambda の 1.8 秒（1 回）です
 - SMB ユーザーブロック: name-mapping deny + セッション切断
 - NFS IP ブロック: export-policy deny + NACL deny（ネットワーク層での即時遮断）
 - Snapshot ストーム防止（クールダウンベースの重複排除）
 - 検証済みクリーン復旧ポイントワークフロー（FlexClone + 隔離 S3 AP スキャン）
 - NIST CSF 2.0 における位置づけ（Respond 機能 — RS.MI + RS.AN）
 - NetApp Data Infrastructure Insights（DII）Storage Workload Security との比較（同じ ONTAP メカニズム、異なる検知ソース）。ここでの DII は NetApp の製品で、Deep Instinct ではない
-- 52 ユニットテスト、CLI ヘルパー、マルチ SVM ファンアウト
+- ユニットテスト（内訳は Observability リポジトリの自動応答ガイド「ユニットテストの内訳」）、CLI ヘルパー、マルチ SVM ファンアウト
 
 ### 本リポジトリのレイヤーとのマッピング
 
@@ -42,6 +42,12 @@
 | Part 3 | Part 2 | ARP + FPolicy イベント駆動型検知 | `docs/ontap-native/` — ARP 設定パターン |
 | Part 17 | Part 5 | CloudWatch Log Alarm（Metric Filter 不要） | `templates/observability.yaml` — アラームパターン |
 | Part 18 | Part 6 | 自動アクセス遮断 | `solutions/event-driven-response/` — 応答オーケストレーション |
+
+同じシリーズの日本語版の他の回は、本リポジトリのパターンとの直接の対応が薄いため上の表に入れていません。EN の通し番号は確認していません。
+
+- 第 1 回: [FSx for ONTAP 監査ログをサーバーレスで配信 — Lambda + S3 Access Points アーキテクチャ解説](https://hakobiya.hatenablog.com/entry/fsxn-serverless-observability-architecture)
+- 第 3 回: [9つのObservabilityベンダー比較 — OTel CollectorでFSx for ONTAPログのベンダーロックインを回避](https://hakobiya.hatenablog.com/entry/fsxn-9vendors-otel-lockin)
+- 第 4 回: [FSx for ONTAP GUI管理 — System Managerの実力とセルフホスト管理コンソール構築ガイド](https://hakobiya.hatenablog.com/entry/fsxn-system-manager-management-console)
 
 ## GitHub ソース参照
 

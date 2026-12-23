@@ -13,14 +13,14 @@ These articles describe the automated response module (`ontap_response.py`) from
 
 ### Topics Covered
 
-- End-to-end flow: ARP/AI detection → EMS event → observability monitor → SNS → Lambda → ONTAP REST API blocking (under 2 minutes)
+- End-to-end flow: ARP/AI detection → EMS event → observability monitor → SNS → Lambda → ONTAP REST API blocking. The end-to-end time is an observation from the time of publication (under 2 minutes) with no record kept; the recorded figure is the 1.8 s response Lambda (one run)
 - SMB user blocking via name-mapping deny + session disconnect
 - NFS IP blocking via export-policy deny + NACL deny (network-layer immediate cutoff)
 - Snapshot storm prevention (cooldown-based deduplication)
 - Verified-clean recovery point workflow (FlexClone + isolated S3 AP scan)
 - NIST CSF 2.0 positioning (Respond function — RS.MI + RS.AN)
 - Comparison with NetApp Data Infrastructure Insights (DII) Storage Workload Security (same ONTAP mechanisms, different detection source). DII here is the NetApp product, not Deep Instinct
-- 52 unit tests, CLI helper, multi-SVM fan-out
+- Unit tests (breakdown in "Unit test breakdown" in the Observability repository's automated response guide), CLI helper, multi-SVM fan-out
 
 ### Mapping to This Repo's Layers
 
@@ -42,6 +42,12 @@ The articles above are Part 18 (EN) / Part 6 (JA) of the "Serverless Observabili
 | Part 3 | Part 2 | ARP + FPolicy event-driven detection | `docs/ontap-native/` — ARP configuration patterns |
 | Part 17 | Part 5 | CloudWatch Log Alarm (no Metric Filter) | `templates/observability.yaml` — alarm patterns |
 | Part 18 | Part 6 | Automated access blocking | `solutions/event-driven-response/` — response orchestration |
+
+The other Japanese parts of the same series are not in the table above because they map only loosely to this repository's patterns. The English part numbers were not checked.
+
+- Part 1 (JA): [FSx for ONTAP 監査ログをサーバーレスで配信 — Lambda + S3 Access Points アーキテクチャ解説](https://hakobiya.hatenablog.com/entry/fsxn-serverless-observability-architecture)
+- Part 3 (JA): [9つのObservabilityベンダー比較 — OTel CollectorでFSx for ONTAPログのベンダーロックインを回避](https://hakobiya.hatenablog.com/entry/fsxn-9vendors-otel-lockin)
+- Part 4 (JA): [FSx for ONTAP GUI管理 — System Managerの実力とセルフホスト管理コンソール構築ガイド](https://hakobiya.hatenablog.com/entry/fsxn-system-manager-management-console)
 
 ## GitHub Source References
 
