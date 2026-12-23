@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-
 from supply_chain import bypass_check as bc
 
 CHECKED = datetime(2026, 12, 1, 0, 30, tzinfo=UTC)
