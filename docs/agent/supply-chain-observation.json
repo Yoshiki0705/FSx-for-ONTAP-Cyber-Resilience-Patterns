@@ -13,5 +13,8 @@
     "Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns#93",
     "Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns#94"
   ],
-  "test_issues": []
+  "test_issues": [
+    "Yoshiki0705/FSx-for-ONTAP-Cyber-Resilience-Patterns#178",
+    "Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook#575"
+  ]
 }
