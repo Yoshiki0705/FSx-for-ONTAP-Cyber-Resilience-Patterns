@@ -156,6 +156,22 @@ def test_sync_fast_forwards_only_clean_main(world, tmp_path):
     assert wa.sync(p) == "has uncommitted changes"
 
 
+def test_runner_tree_is_standing_and_survives_prune(world):
+    # The handoff launcher keeps a detached worktree of origin/main below .handoff-runner/. It
+    # always looks merged, and an earlier version removed it, which broke the weekly report.
+    root, primary, _ = world
+    runner = root / ".handoff-runner" / "cyber"
+    runner.parent.mkdir()
+    run(primary, "worktree", "add", "-q", "--detach", str(runner), "origin/main")
+    old(runner)
+    report = wa.audit(str(root), 12, no_pr)
+    (target,) = report.worktrees
+    assert target.cls == "STANDING"
+    assert wa.prune(target) is not None
+    assert wa.main(["--root", str(root), "--prune", "--no-fetch"]) == 0
+    assert runner.exists()
+
+
 def test_unregistered_directory_is_reported_as_orphan_not_removed(world):
     root, _primary, _ = world
     stray = root / ".handoff-worktrees" / "selftest" / "t0"

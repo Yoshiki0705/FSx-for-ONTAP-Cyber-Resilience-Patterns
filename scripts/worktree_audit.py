@@ -14,6 +14,8 @@ A linked worktree is classified in this order; the first matching row wins.
 
 | Class   | Condition                                                                              |
 |---------|----------------------------------------------------------------------------------------|
+| STANDING| Below ``.handoff-runner/``: the harness runner tree, detached at origin/main. Never   |
+|         | removed, although it always looks merged                                              |
 | DIRTY   | ``git status --porcelain`` lists a change, staged or untracked. Never removed          |
 | RECENT  | The directory changed less than ``--recent-hours`` ago (another session may use it)    |
 | REMOVE  | Its HEAD is contained in ``origin/main``, or the PR of its branch is merged with the   |
@@ -47,6 +49,12 @@ from dataclasses import dataclass, field
 
 #: Directories, directly below the root, whose children are worktrees created by tools.
 WORKTREE_PARENTS = (".kiro-worktrees", ".handoff-worktrees", ".handoff-runner")
+
+#: Directories, directly below the root, whose worktrees are tools' standing trees and never removed.
+#: ``~/.kiro/scripts/handoff`` keeps a detached worktree of origin/main there and runs the harness from
+#: it, so it always looks "contained in origin/main"; removing it breaks the weekly report, whose
+#: script path is inside it.
+STANDING_PARENTS = (".handoff-runner",)
 
 PrLookup = Callable[[str, str], "str | None"]
 
@@ -144,8 +152,17 @@ def linked_worktrees(primary: str) -> list[tuple[str, str, str]]:
     return rows
 
 
+def is_standing(path: str) -> bool:
+    """Whether a worktree lies below one of :data:`STANDING_PARENTS` of its projects directory."""
+    parts = os.path.realpath(path).split(os.sep)
+    return any(parent in parts for parent in STANDING_PARENTS)
+
+
 def classify(wt: Worktree, recent_hours: float, merged_head: PrLookup) -> None:
     """Fill ``cls`` and ``reason`` of one worktree."""
+    if is_standing(wt.path):
+        wt.cls, wt.reason = "STANDING", "a tool's standing tree (never removed)"
+        return
     if not os.path.isdir(wt.path):
         wt.cls, wt.reason = "KEEP", "registered but the directory is missing (run git worktree prune)"
         return
