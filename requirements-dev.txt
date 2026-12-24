@@ -19,3 +19,4 @@ boto3-stubs[essential]==1.44.18
 
 # Security
 checkov==3.4.14
+markdown2==2.3.10
