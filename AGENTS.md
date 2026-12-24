@@ -17,6 +17,7 @@
 11. The run records of the supply-chain aggregation job form a hash chain. If the watchdog reports a break because one month has two tips, or the job fails with `the month has 2 chain tips`, do not delete or edit a record: follow "Recovery when the record chain forks" in the adoption guide ([JA](docs/ja/supply-chain-adoption-guide.md#記録の連鎖が分岐したときの復旧) / [EN](docs/en/supply-chain-adoption-guide.md#recovery-when-the-record-chain-forks)). A person reads both tips and registers the abandoned one in `docs/agent/supply-chain-chain-ack.json` by pull request.
 12. Pillars 2 and 3: `docs/{ja,en}/{recovery-objectives-guide,recovery-measurement-results,forensics-evidence-guide,forensics-measurement-results}.md`. A number in a results document carries a `<!-- p5:... -->` or `<!-- p6:... -->` annotation and is checked against `benchmarks/{recovery,forensics}/results/` by `python3 -m benchmarks.{recovery,forensics}.summarize --check`.
 
+13. [`docs/agent/primary-sources.md`](docs/agent/primary-sources.md): before writing a spec, limit or performance figure for FSx for ONTAP, or reporting a condition as unconfirmed or undocumented, read the AWS [Quotas](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/limits.html) and [Performance](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/performance.html) pages in full. Hub notes and past records do not replace them.
 ## Project Overview
 
 FSx for ONTAP Cyber Resilience Patterns — multi-layered security reference architecture combining:
