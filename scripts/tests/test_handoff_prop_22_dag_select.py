@@ -16,8 +16,8 @@ The test functions:
   selection part against an oracle written here from the property's own terms, without
   ``dag.ready`` or the reasons that ``dag.select`` returns.
 - :func:`test_property_22_manifest_check_rejects_every_cycle` checks the last sentence.
-- :func:`test_property_22_inputs_reach_every_shape` runs the same check on 100 inputs drawn with
-  a fixed seed and counts the shapes that make the property bite (an item selected, a ready
+- :func:`test_property_22_inputs_reach_every_shape` runs the same check on :data:`SHAPE_EXAMPLES` inputs drawn
+  with a fixed seed and counts the shapes that make the property bite (an item selected, a ready
   item held back by the limit, by its repository, an item waiting for an unconfirmed ref, and
   so on). It fails when a shape stops appearing, so the property test cannot pass vacuously.
 
@@ -52,9 +52,17 @@ from hypothesis import strategies as st
 from strategies import handoff as handoff_strategies
 
 #: The seed of :func:`test_property_22_inputs_reach_every_shape`.
-SEED: Final = 20261112
 
-#: The shapes that :func:`check_property_22` reports, with the fewest of them that the 100
+SEED: Final = 20261112
+#: The examples that :func:`test_property_22_inputs_reach_every_shape` draws. The rarest shapes
+#: (an item held back by a running or a just-selected item of its repository, a partial wait for
+#: a dependency or a ref) appear in a few of 100 examples, so at 100 the check passed or failed on
+#: one particular draw: 14 of the seeds 1-20 fell below :data:`MIN_COUNTS`, and the same seed gave
+#: different counts in CI and locally. At 1000 every shape appeared at least 30 times for each of
+#: the seeds 1-10, about 8 seconds per seed.
+SHAPE_EXAMPLES: Final = 1000
+
+#: The shapes that :func:`check_property_22` reports, with the fewest of them that the
 #: inputs of :func:`test_property_22_inputs_reach_every_shape` must hold.
 SELECTED: Final = "at least one item selected"
 SELECTED_SEVERAL: Final = "two or more items selected"
@@ -458,7 +466,7 @@ def test_property_22_manifest_check_rejects_every_cycle(case: handoff_strategies
 def test_property_22_inputs_reach_every_shape() -> None:
     """The examples of the property test hold every shape that makes the property bite.
 
-    The check of Property 22 runs on 100 examples drawn with a fixed seed, as many as the
+    The check of Property 22 runs on :data:`SHAPE_EXAMPLES` examples drawn with a fixed seed, more than the
     property test draws, and each shape must appear in at least as many examples as
     :data:`MIN_COUNTS` says.
 
@@ -467,11 +475,13 @@ def test_property_22_inputs_reach_every_shape() -> None:
     counts: Counter[str] = Counter()
 
     @seed(SEED)
-    @settings(max_examples=100, deadline=None, database=None, phases=[Phase.generate, Phase.target])
+    @settings(max_examples=SHAPE_EXAMPLES, deadline=None, database=None, phases=[Phase.generate, Phase.target])
     @given(selection_cases())
     def run(cases: tuple[SelectionCase, ...]) -> None:
         counts.update(check_all(cases))
 
     run()
     short = {shape: counts[shape] for shape, least in MIN_COUNTS.items() if counts[shape] < least}
-    assert not short, f"shapes below their minimum count in 100 examples: {short}; all counts: {dict(counts)}"
+    assert not short, (
+        f"shapes below their minimum count in {SHAPE_EXAMPLES} examples: {short}; all counts: {dict(counts)}"
+    )
