@@ -544,6 +544,17 @@ Verify the setting in two ways: confirm that a `.vex/` PR created by the owner c
 
 A wrong `not_affected` keeps the Issue for that (repository, vulnerability, version) combination held back. The impact is limited to that combination, and when the component version changes the judgment stops applying. Once a month, compare the basis of each approved VEX document with the component version. If you find an error, a VEX approver approves and merges a PR that deletes that VEX document (or changes it to `affected`). Confirm by checking that the Issue for that finding is reopened or opened in the next aggregation job run. Also check through the GitHub REST API that `bypass_actors` of the ruleset is empty.
 
+### Daily check of ruleset enforcement
+The `bypass_actors` check alone cannot detect a ruleset that was switched off. A ruleset whose `enforcement` is `disabled` enforces nothing, even when its `bypass_actors` is empty. The `enforcement` of every ruleset in the target repositories is therefore read once a day (`python3 -m supply_chain.bypass_check --enforcement-check`). The target repositories are read from `target_repositories` in the policy file at run time, with one `GET repos/<repository>/rulesets` per repository. No allowlist is used, and there is no exception that permits `disabled`.
+- `healthy`: every ruleset is `active`.
+- `failed`: at least one ruleset is `disabled` or `evaluate` (which records violations without enforcing).
+- `error`: the list cannot be read (including a 403), the `enforcement` field is missing, or its value is not `active`, `evaluate` or `disabled`. An unreadable value is never read as `active`.
+- `not_applicable`: the repository has no rulesets.
+
+`failed` and `error` exit with code 1, and the result goes to a file separate from the monthly check (`enforcement-report.json`). Its `next_check_due` is 36 hours after the check, and `--enforcement-overdue-check` reads the saved report only and tells whether it is late or bad. The monthly check also reads each ruleset's `enforcement` and marks anything other than `active` as `failed`. The monthly report gains `enforcement_not_active_count`; its existing fields are unchanged.
+
+A break-glass procedure that temporarily disables a ruleset may exist. While it runs, this check reports `failed`. Record when the ruleset was disabled and when it was restored, and compare the record with the check results.
+
 ## Verifying provenance
 
 A provenance attestation lets whoever takes in a release artifact verify which commit and which workflow produced it. The target level is SLSA Build L2 [G7], where each repository uses `actions/attest` in its own workflow [G5]. The current state of this repository: `provenance.yml` runs `scripts/package-lambdas.sh` and attests the Lambda packages (`lambda-packages/*.zip` and `manifest.json`), and `sbom.yml` attests `sbom.spdx.json` from the artifact that the Hub's reusable workflow `sbom-generate` produces. Both use `actions/attest` pinned by SHA, on push to main and on manual dispatch only, and neither runs on pull requests. The attestation of the SBOM names this repository's `sbom.yml` as the signing workflow, not the Hub's. These workflows had not run on main when this section was written, so no attestation exists yet and none was verified.
