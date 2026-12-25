@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 
 LAUNCHD = Path(__file__).resolve().parents[1] / "scripts" / "launchd"
-# The worktree-audit template has "--" inside an XML comment: plutil accepts it, a strict XML parser does not.
-PLISTS = sorted(LAUNCHD.glob("local.supply-chain-*.plist"))
+PLISTS = sorted(LAUNCHD.glob("*.plist"))
+BYPASS_PLISTS = [p for p in PLISTS if p.name.startswith("local.supply-chain-bypass-")]
 WRAPPER = LAUNCHD / "bypass-monthly.sh"
 
 
@@ -26,6 +26,14 @@ def _wrapper_modes() -> set[str]:
 
 def test_templates_are_found() -> None:
     assert LAUNCHD / "local.supply-chain-bypass-enforcement-overdue.plist" in PLISTS
+    assert LAUNCHD / "local.worktree-audit-weekly.plist" in PLISTS
+
+
+@pytest.mark.parametrize("path", PLISTS, ids=lambda p: p.name)
+def test_template_is_readable_by_a_strict_xml_parser_after_home_substitution(path: Path) -> None:
+    """plutil accepts ``--`` inside an XML comment; plistlib (expat) does not."""
+    text = path.read_text(encoding="utf-8").replace("__HOME__", "/home-placeholder")
+    assert isinstance(plistlib.loads(text.encode("utf-8")), dict)
 
 
 @pytest.mark.parametrize("path", PLISTS, ids=lambda p: p.name)
@@ -36,7 +44,7 @@ def test_label_matches_file_name_and_no_personal_path(path: Path) -> None:
     assert "RunAtLoad" not in text
 
 
-@pytest.mark.parametrize("path", PLISTS, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", BYPASS_PLISTS, ids=lambda p: p.name)
 def test_wrapper_argument_is_a_known_mode(path: Path) -> None:
     args = _load(path)["ProgramArguments"]
     assert isinstance(args, list)
@@ -48,7 +56,7 @@ def test_wrapper_argument_is_a_known_mode(path: Path) -> None:
 
 
 def test_every_wrapper_mode_has_a_template() -> None:
-    labels = {_load(p)["Label"] for p in PLISTS}
+    labels = {_load(p)["Label"] for p in BYPASS_PLISTS}
     for mode in _wrapper_modes():
         assert f"local.supply-chain-bypass-{mode}" in labels
 
