@@ -25,10 +25,15 @@ def _runner(table: dict[str, tuple[int, str, str]]):
     return run
 
 
-def _one_ruleset(actors: object, name: str = "app-only-update") -> dict[str, tuple[int, str, str]]:
+def _one_ruleset(
+    actors: object, name: str = "app-only-update", enforcement: object = "active"
+) -> dict[str, tuple[int, str, str]]:
+    detail: dict[str, object] = {"id": 7, "name": name, "bypass_actors": actors}
+    if enforcement is not None:
+        detail["enforcement"] = enforcement
     return {
         f"repos/{REPO}/rulesets": (0, json.dumps([{"id": 7, "name": name}]), ""),
-        f"repos/{REPO}/rulesets/7": (0, json.dumps({"id": 7, "name": name, "bypass_actors": actors}), ""),
+        f"repos/{REPO}/rulesets/7": (0, json.dumps(detail), ""),
     }
 
 
@@ -127,7 +132,7 @@ def test_main_reads_policy_targets_and_exits_nonzero_on_finding(tmp_path: Path) 
     def run(args: Sequence[str]) -> tuple[int, str, str]:
         if args[0].endswith("/rulesets"):
             return 0, json.dumps([{"id": 1}]), ""
-        return 0, json.dumps({"name": "r", "bypass_actors": [APP]}), ""
+        return 0, json.dumps({"name": "r", "bypass_actors": [APP], "enforcement": "active"}), ""
 
     code = bc.main(["--allowlist", str(allow), "--report-file", str(report)], now=NOW, runner=run)
     data = json.loads(report.read_text())
@@ -140,3 +145,23 @@ def test_example_allowlist_parses() -> None:
     root = Path(__file__).resolve().parent.parent
     entries = bc.parse_allowlist((root / "docs/agent/ruleset-bypass-allowlist.example.json").read_text())
     assert {e.status for e in entries} == {"pending", "accepted"}
+
+
+def test_disabled_ruleset_with_empty_bypass_actors_fails() -> None:
+    result = bc.check_repository(REPO, [], _runner(_one_ruleset([], enforcement="disabled")))
+    assert result["state"] == bc.FAILED
+    assert result["findings"] == []
+    assert result["enforcement_findings"] == [{"ruleset_name": "app-only-update", "enforcement": "disabled"}]
+
+
+def test_monthly_report_counts_ruleset_that_is_not_active() -> None:
+    report = bc.run_check([REPO], [], _runner(_one_ruleset([], enforcement="evaluate")), NOW)
+    assert report["healthy"] is False
+    assert report["state"] == "failed"
+    assert report["enforcement_not_active_count"] == 1
+    assert set(report["counts"]) == {"healthy", "pending", "not_applicable", "failed", "error"}  # type: ignore[arg-type]
+
+
+def test_monthly_missing_or_unknown_enforcement_is_error() -> None:
+    assert bc.check_repository(REPO, [], _runner(_one_ruleset([], enforcement=None)))["state"] == bc.ERROR
+    assert bc.check_repository(REPO, [], _runner(_one_ruleset([], enforcement="paused")))["state"] == bc.ERROR

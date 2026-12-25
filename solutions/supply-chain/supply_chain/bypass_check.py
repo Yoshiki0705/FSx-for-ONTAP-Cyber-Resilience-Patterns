@@ -28,6 +28,15 @@ Exit code: 0 when ``healthy`` (no ``failed`` and no ``error``; ``pending`` still
 
 ``--overdue-check <report>`` reads a saved report only (no GitHub call) and exits 1 when the monthly
 check is late or its last result was bad; see ``report_problems``.
+
+Each ruleset's ``enforcement`` is read as well. Only ``active`` rules are enforced: ``disabled`` and
+``evaluate`` (report-only) are findings, and a missing or unknown value is an ``error``. The ``bypass_actors``
+comparison alone does not see a ruleset that was switched off, because a disabled ruleset can still have an
+empty ``bypass_actors``. The allowlist has no entry for a permitted ``disabled`` ruleset.
+
+``--enforcement-check`` is the daily, allowlist-free form of that read: one ``GET repos/<r>/rulesets`` per
+Target_Repository (the list response carries ``enforcement``), written to its own report. A saved daily
+report is read back with ``--enforcement-overdue-check <report>``. Both forms make GET requests only.
 """
 
 from __future__ import annotations
@@ -50,7 +59,13 @@ LOGGER = logging.getLogger("supply_chain.bypass_check")
 
 NEXT_CHECK_DAYS = 32  # a monthly check plus slack
 MAX_REPORT_AGE_DAYS = 40  # second guard: a report older than this is late even if next_check_due is wrong
+ENFORCEMENT_CHECK_HOURS = 36  # a daily check plus slack (a monthly report uses NEXT_CHECK_DAYS)
+ENFORCEMENT_MAX_REPORT_AGE_DAYS = 3  # second guard for the daily report
 ALLOWED_STATUSES = ("accepted", "pending")
+
+# ``enforcement`` values of a ruleset. Only ACTIVE is enforced.
+ENFORCEMENT_ACTIVE = "active"
+ENFORCEMENT_NOT_ENFORCED = ("disabled", "evaluate")
 
 # Per-repository result states.
 HEALTHY = "healthy"
@@ -153,6 +168,17 @@ def _get_json(runner: Runner, path: str) -> object:
         raise ValueError(f"gh api {path}: response is not JSON") from exc
 
 
+def _read_enforcement(item: object, label: str) -> str:
+    """Returns the ``enforcement`` of a ruleset response. Raises ``ValueError`` if it is absent or unknown.
+
+    A value that cannot be read is never taken as ``active``.
+    """
+    value = item.get("enforcement") if isinstance(item, dict) else None
+    if not isinstance(value, str) or value not in (ENFORCEMENT_ACTIVE, *ENFORCEMENT_NOT_ENFORCED):
+        raise ValueError(f"{label}: enforcement is missing or unknown")
+    return value
+
+
 def check_repository(repository: str, allowlist: Sequence[AllowEntry], runner: Runner) -> dict[str, object]:
     """Checks the rulesets of one repository.
 
@@ -165,7 +191,14 @@ def check_repository(repository: str, allowlist: Sequence[AllowEntry], runner: R
         ``{"repository", "state", "rulesets": [...], "findings": [...], "pending": [...]}``;
         ``reason`` is set for ``error``.
     """
-    result: dict[str, object] = {"repository": repository, "rulesets": [], "findings": [], "pending": []}
+    result: dict[str, object] = {
+        "repository": repository,
+        "rulesets": [],
+        "findings": [],
+        "pending": [],
+        "enforcement_findings": [],
+    }
+    enforcement_findings: list[dict[str, object]] = result["enforcement_findings"]  # type: ignore[assignment]
     findings: list[dict[str, object]] = result["findings"]  # type: ignore[assignment]
     pending: list[dict[str, object]] = result["pending"]  # type: ignore[assignment]
     rulesets_seen: list[dict[str, object]] = result["rulesets"]  # type: ignore[assignment]
@@ -186,7 +219,12 @@ def check_repository(repository: str, allowlist: Sequence[AllowEntry], runner: R
             if not isinstance(actors, list):
                 # Absent or null: the caller may lack the permission to see it. Not read as empty.
                 raise ValueError(f"ruleset {item['id']}: bypass_actors is not readable")
-            rulesets_seen.append({"name": detail["name"], "bypass_actor_count": len(actors)})
+            enforcement = _read_enforcement(detail, f"ruleset {item['id']}")
+            rulesets_seen.append(
+                {"name": detail["name"], "bypass_actor_count": len(actors), "enforcement": enforcement}
+            )
+            if enforcement != ENFORCEMENT_ACTIVE:
+                enforcement_findings.append({"ruleset_name": detail["name"], "enforcement": enforcement})
             for actor in actors:
                 if not isinstance(actor, dict):
                     raise ValueError(f"ruleset {item['id']}: a bypass actor is not an object")
@@ -205,7 +243,47 @@ def check_repository(repository: str, allowlist: Sequence[AllowEntry], runner: R
         result["state"] = ERROR
         result["reason"] = str(exc)
         return result
-    result["state"] = FAILED if findings else (PENDING if pending else HEALTHY)
+    result["state"] = FAILED if (findings or enforcement_findings) else (PENDING if pending else HEALTHY)
+    return result
+
+
+def check_repository_enforcement(repository: str, runner: Runner) -> dict[str, object]:
+    """Reads the ``enforcement`` of every ruleset of one repository from the list response (one GET).
+
+    Args:
+        repository: ``owner/name``.
+        runner: Executes ``gh api`` with the given arguments.
+
+    Returns:
+        ``{"repository", "state", "rulesets": [{"name", "enforcement"}], "enforcement_findings": [...]}``.
+        ``state`` is ``healthy`` (all ``active``), ``not_applicable`` (no rulesets), ``failed`` (a
+        ruleset is ``disabled`` or ``evaluate``) or ``error`` (unreadable, or a missing or unknown value;
+        ``reason`` is set).
+    """
+    result: dict[str, object] = {"repository": repository, "rulesets": [], "enforcement_findings": []}
+    rulesets_seen: list[dict[str, object]] = result["rulesets"]  # type: ignore[assignment]
+    findings: list[dict[str, object]] = result["enforcement_findings"]  # type: ignore[assignment]
+    try:
+        listing = _get_json(runner, f"repos/{repository}/rulesets")
+        if not isinstance(listing, list):
+            raise ValueError("ruleset list is not an array")
+        if not listing:
+            result["state"] = NOT_APPLICABLE
+            return result
+        for index, item in enumerate(listing):
+            if not isinstance(item, dict):
+                raise ValueError(f"ruleset list item {index} is not an object")
+            raw_name = item.get("name")
+            name = raw_name if isinstance(raw_name, str) else f"(item {index})"
+            enforcement = _read_enforcement(item, name)
+            rulesets_seen.append({"name": name, "enforcement": enforcement})
+            if enforcement != ENFORCEMENT_ACTIVE:
+                findings.append({"ruleset_name": name, "enforcement": enforcement})
+    except ValueError as exc:
+        result["state"] = ERROR
+        result["reason"] = str(exc)
+        return result
+    result["state"] = FAILED if findings else HEALTHY
     return result
 
 
@@ -224,18 +302,19 @@ def _parse_stamp(value: object) -> datetime | None:
         return None
 
 
-def report_problems(report: object, now: datetime) -> list[str]:
+def report_problems(report: object, now: datetime, max_age_days: float = MAX_REPORT_AGE_DAYS) -> list[str]:
     """Lists why a saved monthly report needs attention (empty list: nothing to report).
 
     A report is a problem when it is not a JSON object, ``next_check_due`` or ``checked_at`` is
     missing or not a UTC ``...Z`` time, ``now`` is after ``next_check_due`` (equal is on time),
-    ``now`` is more than ``MAX_REPORT_AGE_DAYS`` after ``checked_at`` (checked even when
+    ``now`` is more than ``max_age_days`` (default ``MAX_REPORT_AGE_DAYS``) after ``checked_at`` (checked even when
     ``next_check_due`` is broken; a ``checked_at`` in the future is not flagged, so clock skew does
     not raise an alarm), ``state`` is ``failed`` or ``error``, or ``healthy`` is not ``True``.
 
     Args:
         report: The parsed JSON of ``bypass-report.json``.
         now: Current time, timezone-aware.
+        max_age_days: Second guard on ``checked_at``; the daily enforcement report passes a shorter one.
 
     Returns:
         Human-readable reasons.
@@ -256,8 +335,8 @@ def report_problems(report: object, now: datetime) -> list[str]:
         problems.append("next_check_due has passed")
     if checked is None:
         problems.append("checked_at is missing or not a UTC time")
-    elif now - checked > timedelta(days=MAX_REPORT_AGE_DAYS):
-        problems.append(f"checked_at is older than {MAX_REPORT_AGE_DAYS} days")
+    elif now - checked > timedelta(days=max_age_days):
+        problems.append(f"checked_at is older than {max_age_days:g} days")
     if report.get("state") in ("failed", "error"):
         problems.append(f"the last check state is {report.get('state')}")
     if report.get("healthy") is not True:
@@ -265,22 +344,24 @@ def report_problems(report: object, now: datetime) -> list[str]:
     return problems
 
 
-def overdue_check(path: Path, now: datetime) -> int:
+def overdue_check(
+    path: Path, now: datetime, label: str = "monthly bypass", max_age_days: float = MAX_REPORT_AGE_DAYS
+) -> int:
     """Exit code of ``--overdue-check``: 0 when the report is on time and healthy, 1 otherwise."""
     try:
         report: object = json.loads(path.read_text(encoding="utf-8"))
     except OSError as exc:
-        LOGGER.error("no usable monthly bypass report at %s: %s", path, exc)
+        LOGGER.error("no usable %s report at %s: %s", label, path, exc)
         return 1
     except ValueError as exc:  # JSONDecodeError and UnicodeDecodeError
-        LOGGER.error("monthly bypass report is not readable at %s: %s", path, exc)
+        LOGGER.error("%s report is not readable at %s: %s", label, path, exc)
         return 1
-    problems = report_problems(report, now)
+    problems = report_problems(report, now, max_age_days)
     for problem in problems:
-        LOGGER.error("monthly bypass check: %s (%s)", problem, path)
+        LOGGER.error("%s check: %s (%s)", label, problem, path)
     if problems:
         return 1
-    LOGGER.info("the monthly bypass check is on time and healthy")
+    LOGGER.info("the %s check is on time and healthy", label)
     return 0
 
 
@@ -309,6 +390,35 @@ def run_check(
         "state": "failed" if not healthy else ("pending" if counts[PENDING] else "ok"),
         "counts": counts,
         "pending_count": sum(len(r["pending"]) for r in results),  # type: ignore[arg-type]
+        "enforcement_not_active_count": sum(len(r["enforcement_findings"]) for r in results),  # type: ignore[arg-type]
+        "repositories": results,
+    }
+
+
+def run_enforcement_check(repositories: Sequence[str], runner: Runner, clock: datetime) -> dict[str, object]:
+    """Reads ``enforcement`` in every repository and builds the daily report.
+
+    Args:
+        repositories: ``owner/name`` list, read from the Policy_File by the caller.
+        runner: Executes ``gh api`` (GET only).
+        clock: The time of this run.
+
+    Returns:
+        The report: ``check`` (``enforcement``), ``checked_at``, ``next_check_due`` (36 hours later),
+        ``healthy``, ``state`` (``ok`` or ``failed``), ``counts``, ``enforcement_not_active_count`` and
+        ``repositories``. Same keys as the monthly report where they overlap.
+    """
+    results = [check_repository_enforcement(r, runner) for r in repositories]
+    counts = {s: sum(1 for r in results if r["state"] == s) for s in (HEALTHY, NOT_APPLICABLE, FAILED, ERROR)}
+    healthy = counts[FAILED] == 0 and counts[ERROR] == 0
+    return {
+        "check": "enforcement",
+        "checked_at": _stamp(clock),
+        "next_check_due": _stamp(clock + timedelta(hours=ENFORCEMENT_CHECK_HOURS)),
+        "healthy": healthy,
+        "state": "ok" if healthy else "failed",
+        "counts": counts,
+        "enforcement_not_active_count": sum(len(r["enforcement_findings"]) for r in results),  # type: ignore[arg-type]
         "repositories": results,
     }
 
@@ -316,6 +426,40 @@ def run_check(
 def _write_report(path: Path | None, report: dict[str, object]) -> None:
     if path is not None:
         path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+def _main_enforcement(args: argparse.Namespace, clock: datetime, runner: Runner) -> int:
+    """Runs ``--enforcement-check``: reads the Policy_File, checks, writes the report, returns the exit code."""
+    try:
+        policy = policy_module.parse_policy(
+            watchdog_cli.resolve_policy_file(args.policy_file).read_text(encoding="utf-8")
+        )
+    except (OSError, policy_module.PolicyError) as exc:
+        LOGGER.error("input could not be used: %s", exc)
+        _write_report(
+            args.report_file,
+            {
+                "check": "enforcement",
+                "checked_at": _stamp(clock),
+                "next_check_due": _stamp(clock + timedelta(hours=ENFORCEMENT_CHECK_HOURS)),
+                "healthy": False,
+                "state": "error",
+                "input_error": str(exc),
+            },
+        )
+        return 1
+    repositories = [f"{r.owner}/{r.name}" for r in policy.target_repositories]
+    report = run_enforcement_check(repositories, runner, clock)
+    _write_report(args.report_file, report)
+    for item in report["repositories"]:  # type: ignore[attr-defined]
+        LOGGER.info("%s: %s %s", item["repository"], item["state"], item.get("reason", ""))
+    LOGGER.info(
+        "state=%s counts=%s enforcement_not_active_count=%s",
+        report["state"],
+        report["counts"],
+        report["enforcement_not_active_count"],
+    )
+    return 0 if report["healthy"] else 1
 
 
 def main(argv: Sequence[str] | None = None, now: datetime | None = None, runner: Runner = gh_runner) -> int:
@@ -336,13 +480,30 @@ def main(argv: Sequence[str] | None = None, now: datetime | None = None, runner:
     parser.add_argument(
         "--overdue-check", type=Path, metavar="REPORT", help="Read a saved report only; exit 1 if late or bad."
     )
+    parser.add_argument(
+        "--enforcement-check",
+        action="store_true",
+        help="Daily: read the enforcement of every ruleset (GET only, no allowlist); exit 1 unless all are active.",
+    )
+    parser.add_argument(
+        "--enforcement-overdue-check",
+        type=Path,
+        metavar="REPORT",
+        help="Read a saved daily enforcement report only; exit 1 if late or bad.",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
     clock = now or datetime.now(UTC)
     if args.overdue_check is not None:
         return overdue_check(args.overdue_check, clock)
+    if args.enforcement_overdue_check is not None:
+        return overdue_check(
+            args.enforcement_overdue_check, clock, "ruleset enforcement", ENFORCEMENT_MAX_REPORT_AGE_DAYS
+        )
+    if args.enforcement_check:
+        return _main_enforcement(args, clock, runner)
     if args.allowlist is None:
-        parser.error("--allowlist is required unless --overdue-check is given")
+        parser.error("--allowlist is required unless --overdue-check or --enforcement-check is given")
     try:
         policy = policy_module.parse_policy(
             watchdog_cli.resolve_policy_file(args.policy_file).read_text(encoding="utf-8")

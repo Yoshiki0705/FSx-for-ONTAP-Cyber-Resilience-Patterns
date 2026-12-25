@@ -544,6 +544,17 @@ VEX の承認は、リポジトリのルールセットで強制する。設定�
 
 誤った `not_affected` は、その (リポジトリ, 脆弱性, 版) の組の Issue を止めたままにする。影響は組に限られ、構成要素の版が変われば判断は効かなくなる。月に 1 回、承認済みの VEX 文書の根拠と構成要素の版を照合する。誤りが見つかったら、VEX の承認者が該当の VEX 文書を削除する（または `affected` に変える）PR を承認してマージする。次の集約ジョブの実行で、その所見の Issue が再オープンまたは起票されることで確かめる。あわせて、ルールセットの `bypass_actors` が空であることを GitHub の REST API で確かめる。
 
+### ルールセットの有効状態の毎日の確認
+`bypass_actors` の確認だけでは、ルールセットが無効にされたことを検知できない。`enforcement` が `disabled` のルールセットは、`bypass_actors` が空でも何も強制しない。そこで、対象リポジトリのルールセットの `enforcement` を、毎日 1 回読む（`python3 -m supply_chain.bypass_check --enforcement-check`）。対象リポジトリはポリシーファイルの `target_repositories` から実行時に読み、リポジトリごとに `GET repos/<リポジトリ>/rulesets` を 1 回だけ呼ぶ。許可リストは使わず、`disabled` を許す例外も持たない。
+- `healthy`: すべてのルールセットが `active`。
+- `failed`: `disabled` または `evaluate`（違反を記録するだけで強制しない）のルールセットが 1 件以上ある。
+- `error`: 一覧を読めない（403 を含む）、または `enforcement` の欄がない、`active`、`evaluate`、`disabled` 以外の値である。読めないものを `active` とは読まない。
+- `not_applicable`: ルールセットがない。
+
+`failed` と `error` は終了コード 1 で、結果は月次の確認とは別のファイル（`enforcement-report.json`）に書く。このファイルの `next_check_due` は確認の 36 時間後で、`--enforcement-overdue-check` で保存済みの報告だけを読み、期限切れか不良かを判定できる。月次の確認も各ルールセットの `enforcement` を読み、`active` 以外を `failed` にする。月次の報告には `enforcement_not_active_count` を追加した。既存の欄は変えていない。
+
+ルールセットを一時的に無効にする非常時の手順がありうる。その間、この確認は `failed` になる。無効にした期間と戻した時刻は記録し、確認の結果と突き合わせる。
+
 ## 来歴証明の検証
 
 来歴証明は、リリース成果物がどのコミットとどのワークフローから作られたかを、成果物を取り込む側が検証できるようにする。目標の段階は SLSA の Build L2 [G7] で、各リポジトリが自身のワークフローで `actions/attest` を使う [G5]。このリポジトリの現状は次のとおり。`provenance.yml` が `scripts/package-lambdas.sh` を実行して Lambda のパッケージ（`lambda-packages/*.zip` と `manifest.json`）の attestation を作る。`sbom.yml` は、Hub の再利用可能ワークフロー `sbom-generate` が作る artifact の `sbom.spdx.json` の attestation を作る。どちらも SHA 固定の `actions/attest` を使い、実行は main への push と手動実行だけで、プルリクエストでは動かない。SBOM の attestation で署名したワークフローとして記録されるのは、Hub のワークフローではなく、このリポジトリの `sbom.yml` である。この節を書いた時点で、これらのワークフローは main で実行されておらず、attestation はまだなく、検証もしていない。
