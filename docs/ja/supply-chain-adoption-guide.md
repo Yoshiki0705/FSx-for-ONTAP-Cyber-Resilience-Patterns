@@ -551,7 +551,7 @@ VEX の承認は、リポジトリのルールセットで強制する。設定�
 - `error`: 一覧を読めない（403 を含む）、または `enforcement` の欄がない、`active`、`evaluate`、`disabled` 以外の値である。読めないものを `active` とは読まない。
 - `not_applicable`: ルールセットがない。
 
-`failed` と `error` は終了コード 1 で、結果は月次の確認とは別のファイル（`enforcement-report.json`）に書く。このファイルの `next_check_due` は確認の 36 時間後で、`--enforcement-overdue-check` で保存済みの報告だけを読み、期限切れか不良かを判定できる。月次の確認も各ルールセットの `enforcement` を読み、`active` 以外を `failed` にする。月次の報告には `enforcement_not_active_count` を追加した。既存の欄は変えていない。
+`failed` と `error` は終了コード 1 で、結果は月次の確認とは別のファイル（`enforcement-report.json`）に書く。このファイルの `next_check_due` は確認の 36 時間後で、`--enforcement-overdue-check` で保存済みの報告だけを読み、期限切れか不良かを判定できる。月次の確認も各ルールセットの `enforcement` を読み、`active` 以外を `failed` にする。月次の報告には `enforcement_not_active_count` を追加した。既存の欄は変えていない。日次の確認のジョブ自体が止まったときのために、`--enforcement-overdue-check` を毎日 10:45 JST（日次の確認の後）に起動する launchd の雛形を `scripts/launchd/local.supply-chain-bypass-enforcement-overdue.plist` に置く。報告がない、古い、または `failed` のときは終了コード 1 になり、ラッパーが通知を出す。
 
 ルールセットを一時的に無効にする非常時の手順がありうる。その間、この確認は `failed` になる。無効にした期間と戻した時刻は記録し、確認の結果と突き合わせる。
 
