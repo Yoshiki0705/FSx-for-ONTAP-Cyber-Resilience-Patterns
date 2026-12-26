@@ -2,20 +2,20 @@
 -r requirements.txt
 
 # CloudFormation validation
-cfn-lint==1.61.0
+cfn-lint==1.64.0
 pydot>=2.0.0
 
 # Testing
 # pytest is held at 9.0.3: 9.2.0 needs packaging>=24, checkov 3.4.14 needs packaging<24.
 pytest==9.0.3
 pytest-cov==7.1.0
-hypothesis==6.170.28
-moto[all]==5.2.6
+hypothesis==6.177.3
+moto[all]==5.2.7
 
 # Code quality
-ruff==0.17.6
-mypy==2.4.1
-boto3-stubs[essential]==1.44.18
+ruff==0.17.8
+mypy==2.5.0
+boto3-stubs[essential]==1.45.7
 
 # Security
 checkov==3.4.14
