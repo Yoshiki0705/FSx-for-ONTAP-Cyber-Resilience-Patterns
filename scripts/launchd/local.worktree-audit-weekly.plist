@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Template. Replace __HOME__ with the home directory when installing to ~/Library/LaunchAgents.
      Report only: it lists worktrees and primary clones that fell behind, and changes nothing.
-     Removing is a person's call: run `python3 scripts/worktree_audit.py --prune --sync` after reading the log.
+     Removing is a person's call: run `python3 scripts/worktree_audit.py` with the prune option and the sync option after reading the log.
      The script path is the Handoff_Harness runner tree, which `~/.kiro/scripts/handoff` keeps at origin/main.
      Create the log directory first: mkdir -p ~/.local/share/worktree-audit/log -->
 <plist version="1.0"><dict>
