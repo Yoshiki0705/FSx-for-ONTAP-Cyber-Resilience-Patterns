@@ -23,6 +23,7 @@ observations file and an optional report file.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import logging
@@ -47,7 +48,7 @@ MAX_SNIPPETS_PER_PATTERN = 40
 MAX_SNIPPET_CHARS = 240
 HYBRID_GROUP = "X25519MLKEM768"
 CLASSICAL_GROUP = "X25519"
-VALID_KINDS = {"page", "feed"}
+VALID_KINDS = {"page", "feed", "file"}
 
 EXIT_CLEAN = 0
 EXIT_CHANGED = 1
@@ -105,6 +106,8 @@ def validate_watchlist(watchlist: dict[str, Any]) -> list[str]:
                 problems.append(f"{label}: a page needs at least one pattern")
             else:
                 regexes = {f"patterns.{k}": v for k, v in patterns.items()}
+        elif kind == "file":
+            pass
         elif kind == "feed":
             regexes = {"feed_filter": source.get("feed_filter", "")}
             if source.get("also_filter"):
@@ -127,14 +130,19 @@ def validate_watchlist(watchlist: dict[str, Any]) -> list[str]:
 # ---------------------------------------------------------------------------------------
 # Fetching and extraction
 # ---------------------------------------------------------------------------------------
-def fetch(url: str) -> str:
-    """GET ``url`` and return the body as text."""
+def fetch_bytes(url: str) -> bytes:
+    """GET ``url`` and return the raw body."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:  # noqa: S310
-            return response.read().decode("utf-8", "replace")
+            return bytes(response.read())
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         raise FetchError(f"{url}: {error}") from error
+
+
+def fetch(url: str) -> str:
+    """GET ``url`` and return the body as text."""
+    return fetch_bytes(url).decode("utf-8", "replace")
 
 
 def to_text(body: str) -> str:
@@ -192,8 +200,11 @@ def extract_feed(body: str, feed_filter: str, also_filter: str | None) -> dict[s
     return {"items": sorted(set(items))}
 
 
-def observe(source: dict[str, Any], body: str) -> dict[str, Any]:
+def observe(source: dict[str, Any], body: str | bytes) -> dict[str, Any]:
     """Reduce a fetched body to the observation stored for ``source``."""
+    if source["kind"] == "file":
+        raw = body.encode("latin-1", "replace") if isinstance(body, str) else body
+        return {"sha256": hashlib.sha256(raw).hexdigest(), "size": len(raw)}
     if source["kind"] == "feed":
         return extract_feed(body, source["feed_filter"], source.get("also_filter"))
     text = to_text(body)
@@ -208,6 +219,10 @@ def diff_observation(old: dict[str, Any] | None, new: dict[str, Any]) -> list[st
     if old is None:
         return ["not accepted yet: no baseline for this source"]
     lines: list[str] = []
+    if "sha256" in new:
+        if old.get("sha256") == new["sha256"]:
+            return []
+        return [f"file content changed (size {old.get('size')} -> {new['size']} bytes); read it again"]
     if "items" in new:
         before, after = set(old.get("items", [])), set(new["items"])
         # An item that scrolled out of the feed window is not a change, so only additions count.
@@ -315,7 +330,8 @@ def collect(watchlist: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
     errors: dict[str, str] = {}
     for source in watchlist["sources"]:
         try:
-            observed[source["id"]] = observe(source, fetch(source["url"]))
+            body: str | bytes = fetch_bytes(source["url"]) if source["kind"] == "file" else fetch(source["url"])
+            observed[source["id"]] = observe(source, body)
         except FetchError as error:
             errors[source["id"]] = str(error)
             LOGGER.warning("fetch failed: %s", error)

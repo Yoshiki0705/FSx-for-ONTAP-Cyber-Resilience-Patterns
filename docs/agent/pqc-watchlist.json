@@ -207,7 +207,35 @@
         "pqc-wording": "(?i)[^.]{0,120}(post-?quantum|ML-KEM|FIPS 20[345])[^.]{0,160}"
       },
       "context": 0,
-      "affects": "NetApp-side statements (the page returned HTTP 403 to a script on 2026-12-31; read it in a browser)"
+      "affects": "NetApp-side statements. The page has two sentences and a link to the blog; it returns HTTP 403 to a script and loads in a browser"
+    },
+    {
+      "id": "netapp-pqc-blog",
+      "title": "NetApp blog: PQC at the storage layer (2025-04-14)",
+      "kind": "page",
+      "url": "https://www.netapp.com/blog/post-quantum-cryptography-storage-layer/",
+      "optional": true,
+      "patterns": {
+        "pqc-wording": "(?i)[^.]{0,120}(NIST|ML-KEM|Kyber|Dilithium|in flight|at rest)[^.]{0,160}"
+      },
+      "context": 0,
+      "affects": "NetApp-side statements (HTTP 403 to a script; read it in a browser)"
+    },
+    {
+      "id": "netapp-sb-3952",
+      "title": "NetApp solution brief SB-3952 (Japanese PDF)",
+      "kind": "file",
+      "url": "https://assets.netapp.com/asset/c0e5aee1-9e25-444c-81fa-2a3d39e5bdbd/NetApp.pdf",
+      "optional": true,
+      "affects": "NetApp-side statements. A changed hash means the PDF was reissued; read it with pdftotext"
+    },
+    {
+      "id": "netapp-futurum-pqc-paper",
+      "title": "Futurum Group market brief distributed by NetApp (2025-04 PDF)",
+      "kind": "file",
+      "url": "https://assets.netapp.com/asset/b070cb34-1b7d-495e-a753-65d50a04d07c/Secure-Data-Infrastructure-in-a-Post-Quantum-Cryptographic-World.pdf",
+      "optional": true,
+      "affects": "background on storage-layer PQC; no product or release is named in it"
     },
     {
       "id": "ietf-ikev2-mlkem",

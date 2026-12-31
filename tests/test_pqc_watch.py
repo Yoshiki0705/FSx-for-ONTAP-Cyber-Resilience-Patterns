@@ -291,3 +291,14 @@ def test_the_probe_is_skipped_when_openssl_is_too_old(monkeypatch: pytest.Monkey
     watchlist = watchlist_with(page_source())
     watchlist["tls_endpoints"]["hosts"] = ["kms.{region}.amazonaws.com"]
     assert pw.probe_hosts(watchlist, "ap-northeast-1") == {}
+
+
+# ---------------------------------------------------------------------------------------
+# File sources (PDFs compared by hash)
+# ---------------------------------------------------------------------------------------
+def test_a_reissued_file_is_reported_and_an_identical_one_is_not() -> None:
+    source = {"id": "pdf", "title": "A PDF", "kind": "file", "url": "https://example.com/a.pdf", "affects": "x"}
+    assert pw.validate_watchlist(watchlist_with(source)) == []
+    first = pw.observe(source, b"%PDF-1.6 one")
+    assert pw.diff_observation(first, pw.observe(source, b"%PDF-1.6 one")) == []
+    assert "file content changed" in pw.diff_observation(first, pw.observe(source, b"%PDF-1.6 two"))[0]

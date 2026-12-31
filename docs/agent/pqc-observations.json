@@ -255,6 +255,14 @@
         }
       }
     },
+    "netapp-futurum-pqc-paper": {
+      "sha256": "2eb54c4748ac5019b5e8b95a858a02b61794d5f56b2ada8aa2875181be79d607",
+      "size": 1172879
+    },
+    "netapp-sb-3952": {
+      "sha256": "b792224fa2106bb2e6b19d7b8e91d260ef6c72495e628b9868f392d79ddff3ad",
+      "size": 357243
+    },
     "nist-pqc-project": {
       "patterns": {
         "fips-numbers": {

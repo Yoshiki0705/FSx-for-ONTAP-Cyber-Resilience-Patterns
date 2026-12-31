@@ -44,6 +44,23 @@ The deadlines AWS lists on its own page are below (read 2026-12-31; confirm the 
 | オーストラリア ASD / Australia ASD | 2030 年までに従来の公開鍵暗号の使用をやめる / No ongoing use of traditional asymmetric cryptography by 2030 |
 | カナダ / Canada | 政府機関向け。公開ネットワーク上の「収集して後で解読」に弱い優先システムは 2031 年末まで、残りは 2035 年末まで / For government departments: priority systems exposed to harvest-now-decrypt-later by end of 2031, the rest by end of 2035 |
 
+## NetApp の公開資料が述べる範囲 / What NetApp's Public Materials Cover
+
+NetApp の発表ページは本文が 2 文で、詳細はブログへのリンクにある。2026-12-31 にブラウザで次の 4 点を全文で読んだ（スクリプトからは www.netapp.com が HTTP 403 を返す。PDF は `assets.netapp.com` の実体の URL なら取得できる）。
+
+The NetApp announcement page has two sentences of body text and a link to a blog post. On 2026-12-31 four items were read in full in a browser (www.netapp.com returns HTTP 403 to scripts; the PDFs can be fetched from their `assets.netapp.com` URLs).
+
+| 資料 / Material | 述べていること / What it states | 述べていないこと / What it leaves out |
+|---|---|---|
+| 発表ページ / Announcement page | 保存データの PQC が NIST の PQC アルゴリズムに準拠した、という 2 文 / Two sentences: PQC for at-rest data complies with NIST PQC algorithms | 対象の製品、リリース、機能 / Product, release, feature |
+| ブログ（2025-04-14）/ Blog (2025-04-14) | 保存データと転送中データの両方で NIST 準拠の PQC アルゴリズムを「発表」。保存データは「量子耐性の鍵で再暗号化」、転送中は TLS 鍵交換の PQC 化と説明 / Announces NIST-compliant PQC algorithms for data at rest and in flight; describes at rest as re-encrypting with quantum-resistant keys, in flight as PQC key exchange in TLS | 実装した ONTAP のリリース、機能ごとのアルゴリズム、FSx for ONTAP への適用 / The ONTAP release, the algorithm per feature, applicability to FSx for ONTAP |
+| ソリューション概要 SB-3952（2025、日本語 PDF）/ Solution brief SB-3952 (2025, Japanese PDF) | ファイルとブロックの NetApp 組み込み暗号化が NIST 2024 の PQC 規格に準拠すると述べ、AES-256 の透過的ディスク暗号化と FIPS 140-2 レベル 2 の自己暗号化ドライブに言及。アルゴリズムは Crystals-Kyber、Crystals-Dilithium と書く（標準化前の名称）/ States that NetApp built-in encryption for file and block complies with the NIST 2024 PQC standards, mentions AES-256 transparent disk encryption and FIPS 140-2 level 2 self-encrypting drives, and names Crystals-Kyber and Crystals-Dilithium (pre-standard names) | 同上 / Same |
+| Futurum Group の市場概況（2025-04、NetApp が配布）/ Futurum Group market brief (2025-04, distributed by NetApp) | AES-256 は量子耐性があるとされ低リスク、リスクは公開鍵暗号と、外部鍵管理サーバーの認証鍵にあると述べる / Treats AES-256 as low risk and places the risk in public-key cryptography and the authentication keys of an external key manager | NetApp の製品の記述はない / No NetApp product is described |
+
+この表から言えるのは、NetApp が PQC への取り組みを公表していること、製品の範囲と実装の詳細は資料に書かれていないことである。実装の根拠には、リリースと機能を名指しする ONTAP のドキュメント（9.17.1 の IPsec PPK、9.18.1 の SSL の ML-KEM、ML-DSA、SLH-DSA）を使う。ブログの「保存データを再暗号化する」と、AWS が示す「AES-256 の保存データに変更は不要」は、説明の方針が異なる。FSx for ONTAP の保存時暗号化は AWS KMS の対称キーが担うので、AWS の文書を採用し、NetApp の資料との関係は NetApp に確認する（未確認事項の表）。
+
+What the table supports: NetApp has published its PQC work, and the materials do not give the product scope or implementation detail. For implementation evidence this page uses the ONTAP documents that name a release and a feature (IPsec PPK in 9.17.1, ML-KEM, ML-DSA and SLH-DSA for SSL in 9.18.1). The blog's "re-encrypt data at rest" and AWS's "no change needed for AES-256 data at rest" differ in approach. Encryption at rest on FSx for ONTAP rests on AWS KMS symmetric keys, so this page follows the AWS documents and puts the relation to NetApp's materials to NetApp (see the open items).
+
 ## 区間ごとの現状 / Status by Path
 
 読み方: 「公開鍵への依存」は、その区間で共有鍵を作る方式が公開鍵暗号かどうか。右の 2 列に現状と区分を書く。測定の条件は「測定」の節にある。
@@ -168,13 +185,13 @@ For SSH, forward `portNumber=22` and read the `kex: algorithm:` line of `ssh -vv
 
 - AWS の What's New のフィードは直近の約 100 件で、数週間分である。週次の実行が数週間止まると、その間の項目を取りこぼす。
 - 抽出は正規表現で、ページの構成が大きく変わると一致が 0 件になる。0 件になった場合も差分として報告される。
-- NetApp の発表ページは、スクリプトからの取得が HTTP 403 で拒否された（2026-12-31）。ブラウザで読む。このソースは任意扱いで、読めなくても失敗にしない。
+- NetApp の発表ページとブログは、スクリプトからの取得が HTTP 403 で拒否される（2026-12-31）。ブラウザで読む。この 2 つは任意扱いで、読めなくても失敗にしない。PDF 2 本は実体の URL のハッシュを比べ、変わったときだけ報告する。
 - TLS プローブは OpenSSL 3.5 以降が要る。ONTAP の REST と SSH は VPC 内からの手動測定で、自動化していない。
 - 差分の検出は、文書の更新を保証しない。Issue を閉じる前に、文書と基準の両方を更新する。
 
 - The AWS What's New feed holds about the latest 100 items, a few weeks. If the weekly run stops for several weeks, items from that gap are missed.
 - Extraction uses regular expressions. When a page is restructured, matches can drop to zero; that also appears as a difference.
-- The NetApp announcement page refused the script with HTTP 403 (2026-12-31). Read it in a browser. The source is optional, so a read failure does not fail the run.
+- The NetApp announcement page and blog refuse scripts with HTTP 403 (2026-12-31). Read them in a browser. Both are optional, so a read failure does not fail the run. The two PDFs are compared by hash of their real URLs and reported only when they change.
 - The TLS probe needs OpenSSL 3.5 or later. The ONTAP REST and SSH measurements are manual from inside the VPC and are not automated.
 - Detecting a difference does not update the document. Before closing an Issue, update both the document and the baseline.
 
@@ -187,7 +204,7 @@ For SSH, forward `portNumber=22` and read the `kex: algorithm:` line of `ssh -vv
 | Nitro ベース暗号化の鍵の確立方式 / Key-establishment method of Nitro-based encryption | EC2 のドキュメントを全文で読む。記載がなければ、AWS サポートへドキュメントの明確化を依頼する（承認を得てから）/ Read the EC2 documentation in full. If silent, ask AWS Support for a documentation clarification (after approval) |
 | SnapMirror のクラスター間通信と AWS Backup のコピーのポスト量子対応 / Post-quantum position of SnapMirror intercluster traffic and AWS Backup copies | ONTAP のクラスターピアリングの暗号化方式の文書を全文で読む。2 つのファイルシステム間で TLS の鍵交換を 1 回測る / Read the ONTAP cluster-peering encryption documents in full; measure the TLS key exchange once between two file systems |
 | このリポジトリが使う Lambda ランタイムの OpenSSL。ONTAP REST を呼ぶとき、ハイブリッドを提示できるか / OpenSSL in the Lambda runtimes this repository uses, and whether they can offer the hybrid exchange when calling the ONTAP REST API | ランタイム内で `python -c "import ssl; print(ssl.OPENSSL_VERSION)"` を実行する / Run `python -c "import ssl; print(ssl.OPENSSL_VERSION)"` inside the runtime |
-| NetApp の「at-rest データの PQC 準拠」の発表の内容と、FSx for ONTAP への適用 / Contents of NetApp's announcement on PQC compliance for at-rest data, and whether it applies to FSx for ONTAP | ブラウザで全文を読む（スクリプトからは 403）/ Read it in full in a browser (403 from a script) |
+| NetApp の PQC 発表が指す ONTAP のリリースと機能、FSx for ONTAP への適用、保存データの「再暗号化」の意味 / Which ONTAP release and feature NetApp's PQC announcement refers to, whether it applies to FSx for ONTAP, and what "re-encrypt data at rest" means | NetApp へ、対象のリリース・機能・アルゴリズムを問い合わせる（資料の範囲は上の節）/ Ask NetApp for the release, feature and algorithm (the scope of the materials is in the section above) |
 | FSx for ONTAP のデータ経路（NFS、SMB、iSCSI）に対応する行が、AWS の一覧にない / The AWS service table has no row for the FSx for ONTAP data paths | AWS サポートへ、機能改善要望またはドキュメントの明確化を依頼する（承認を得てから）/ Ask AWS Support for a feature request or documentation clarification (after approval) |
 
 ## 関連する記録 / Related Records
