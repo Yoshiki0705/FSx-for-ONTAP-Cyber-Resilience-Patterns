@@ -18,6 +18,7 @@
 12. Pillars 2 and 3: `docs/{ja,en}/{recovery-objectives-guide,recovery-measurement-results,forensics-evidence-guide,forensics-measurement-results}.md`. A number in a results document carries a `<!-- p5:... -->` or `<!-- p6:... -->` annotation and is checked against `benchmarks/{recovery,forensics}/results/` by `python3 -m benchmarks.{recovery,forensics}.summarize --check`.
 
 13. [`docs/agent/primary-sources.md`](docs/agent/primary-sources.md): before writing a spec, limit or performance figure for FSx for ONTAP, or reporting a condition as unconfirmed or undocumented, read the AWS [Quotas](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/limits.html) and [Performance](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/performance.html) pages in full. Hub notes and past records do not replace them.
+14. [`docs/data-protection/post-quantum-cryptography.md`](docs/data-protection/post-quantum-cryptography.md): the post-quantum position of each FSx for ONTAP path, with the label of each statement (documented, measured once, hypothesis, not checked). `scripts/pqc_watch.py check` compares the sources in `docs/agent/pqc-watchlist.json` with `docs/agent/pqc-observations.json`; a weekly workflow opens an Issue on a difference. Read the changed pages in full, update the document (JA and EN together), then run `python3 scripts/pqc_watch.py accept`. Do not run `accept` to silence a report you have not read.
 ## Project Overview
 
 FSx for ONTAP Cyber Resilience Patterns — multi-layered security reference architecture combining:

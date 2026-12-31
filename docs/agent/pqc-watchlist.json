@@ -1,0 +1,289 @@
+{
+  "$comment": "Watchlist read by scripts/pqc_watch.py. Each source names the page to fetch, the regular expressions that pull out the sentences worth noticing, and the part of docs/data-protection/post-quantum-cryptography.md that a change would touch. Add a source here; do not add a fetch to the script. Run `python3 scripts/pqc_watch.py check`; when the report lists a change, read the page, update the document, then run `python3 scripts/pqc_watch.py accept`.",
+  "schema_version": 1,
+  "document": "docs/data-protection/post-quantum-cryptography.md",
+  "sources": [
+    {
+      "id": "aws-pqc-home",
+      "title": "AWS Post-Quantum Cryptography (landing page)",
+      "kind": "page",
+      "url": "https://aws.amazon.com/security/post-quantum-cryptography/",
+      "patterns": {
+        "standards-status": "(?i)(RFC ?\\d{4,5}|draft-ietf-[a-z0-9-]+)",
+        "nist-algorithms": "(?i)(ML-KEM|ML-DSA|SLH-DSA|HQC|FN-DSA)"
+      },
+      "affects": "overview, standards table"
+    },
+    {
+      "id": "aws-pqc-migration-plan",
+      "title": "AWS post-quantum cryptography migration plan (Security Blog)",
+      "kind": "page",
+      "url": "https://aws.amazon.com/blogs/security/aws-post-quantum-cryptography-migration-plan/",
+      "patterns": {
+        "dated-notes": "(?i)(January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}, 20\\d\\d:"
+      },
+      "context": 200,
+      "affects": "AWS-side plan (workstreams), dated AWS statements"
+    },
+    {
+      "id": "aws-pqc-migrating-guidance",
+      "title": "AWS Migration to Post-Quantum Cryptography (regulatory dates)",
+      "kind": "page",
+      "url": "https://aws.amazon.com/security/post-quantum-cryptography/migrating-to-post-quantum-cryptography/",
+      "patterns": {
+        "deadline-years": "(?i)(by|until|after|beginning|starting)\\s+(in\\s+)?20[2-4]\\d",
+        "regulators": "(?i)(NIST IR 8547|CNSA 2\\.0|NCSC|ANSSI|BSI|TR-02102)"
+      },
+      "context": 100,
+      "affects": "timelines section"
+    },
+    {
+      "id": "aws-pq-readiness-confidentiality",
+      "title": "AWS service-by-service status of ML-KEM support (confidentiality)",
+      "kind": "page",
+      "url": "https://aws.amazon.com/security/post-quantum-cryptography/aws-pq-readiness-confidentiality/",
+      "patterns": {
+        "storage-and-network-rows": "(?:Amazon FSx|AWS Backup|AWS DataSync|AWS Storage Gateway|AWS Direct Connect|AWS Site-to-Site VPN \\(S2S VPN\\)|Amazon Simple Storage Service \\(S3\\)|AWS Key Management Service \\(KMS\\)|AWS Secrets Manager \\(ASM\\)|AWS Transfer Family \\(SFTP domains\\)|Amazon Elastic File System \\(EFS\\)) [^.]{0,240}\\."
+      },
+      "context": 0,
+      "affects": "AWS service coverage table (Amazon FSx row covers the control plane only)"
+    },
+    {
+      "id": "aws-whats-new-feed",
+      "title": "AWS What's New (items that mention post-quantum, ML-KEM, ML-DSA)",
+      "kind": "feed",
+      "url": "https://aws.amazon.com/about-aws/whats-new/recent/feed/",
+      "feed_filter": "(?i)(quantum|ML-KEM|ML-DSA|\\bPQC?\\b)",
+      "affects": "AWS service coverage table"
+    },
+    {
+      "id": "fsx-ontap-in-transit",
+      "title": "FSx for ONTAP User Guide: Encrypting data in transit",
+      "kind": "page",
+      "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/encryption-in-transit.html",
+      "patterns": {
+        "pqc-wording": "(?i)(quantum|ML-KEM|ML-DSA|PQC|PPK)",
+        "methods": "(?i)(Nitro-based encryption|Kerberos-based encryption|IPsec-based encryption)"
+      },
+      "affects": "file protocol rows (NFS, SMB, iSCSI), IPsec row"
+    },
+    {
+      "id": "fsx-ontap-at-rest",
+      "title": "FSx for ONTAP User Guide: Encryption of data at rest",
+      "kind": "page",
+      "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/encryption-at-rest.html",
+      "patterns": {
+        "pqc-wording": "(?i)(quantum|ML-KEM|ML-DSA|PQC)",
+        "key-types": "(?i)(only symmetric encryption KMS keys|asymmetric KMS keys|AES-256)"
+      },
+      "affects": "data at rest row"
+    },
+    {
+      "id": "fsx-ontap-data-protection",
+      "title": "FSx for ONTAP User Guide: Data protection",
+      "kind": "page",
+      "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/data-protection.html",
+      "patterns": {
+        "pqc-wording": "(?i)(quantum|ML-KEM|ML-DSA|PQC)"
+      },
+      "affects": "service-level statements"
+    },
+    {
+      "id": "fsx-ontap-infrastructure-security",
+      "title": "FSx for ONTAP User Guide: Infrastructure security (API TLS requirements)",
+      "kind": "page",
+      "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/infrastructure-security.html",
+      "patterns": {
+        "pqc-wording": "(?i)(quantum|ML-KEM|ML-DSA|PQC)",
+        "tls-requirement": "(?i)TLS 1\\.[23][^.]{0,80}"
+      },
+      "affects": "FSx API endpoint row"
+    },
+    {
+      "id": "fsx-ontap-ipsec-psk",
+      "title": "FSx for ONTAP User Guide: Configuring IPsec using PSK authentication",
+      "kind": "page",
+      "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/config-ipsec-psk-auth.html",
+      "patterns": {
+        "pqc-wording": "(?i)(quantum|ML-KEM|PPK)"
+      },
+      "affects": "IPsec row (PPK)"
+    },
+    {
+      "id": "s3-pqtls",
+      "title": "Amazon S3 User Guide: hybrid post-quantum TLS",
+      "kind": "page",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryptionInTransit.PQ-TLS.html",
+      "patterns": {
+        "exceptions": "(?i)except for [A-Za-z -]{3,60}",
+        "key-exchange-values": "(?i)(X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024)"
+      },
+      "affects": "S3 Access Points row"
+    },
+    {
+      "id": "sdk-pqtls",
+      "title": "AWS SDKs and Tools Reference Guide: enabling hybrid post-quantum TLS",
+      "kind": "page",
+      "url": "https://docs.aws.amazon.com/sdkref/latest/guide/pqtls-details.html",
+      "patterns": {
+        "sdk-versions": "(?i)(OpenSSL 3\\.5|v?2\\.35\\.\\d+|[A-Za-z. ]{3,30} (default|by default))"
+      },
+      "context": 100,
+      "affects": "client-side actions"
+    },
+    {
+      "id": "kms-pqtls",
+      "title": "AWS KMS Developer Guide: hybrid post-quantum TLS",
+      "kind": "page",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/pqtls.html",
+      "patterns": {
+        "pqc-wording": "(?i)(ML-KEM|ML-DSA|X25519)"
+      },
+      "affects": "KMS row"
+    },
+    {
+      "id": "ontap-whatsnew-9191",
+      "title": "ONTAP 9.19.1 What's new",
+      "kind": "page",
+      "url": "https://docs.netapp.com/us-en/ontap/release-notes/whats-new-9191.html",
+      "patterns": {
+        "pqc-wording": "(?i)(post-?quantum|ML-KEM|ML-DSA|SLH-DSA|PQC|PPK)"
+      },
+      "context": 150,
+      "affects": "ONTAP feature rows"
+    },
+    {
+      "id": "ontap-whatsnew-9181",
+      "title": "ONTAP 9.18.1 What's new",
+      "kind": "page",
+      "url": "https://docs.netapp.com/us-en/ontap/release-notes/whats-new-9181.html",
+      "patterns": {
+        "pqc-wording": "(?i)(post-?quantum|ML-KEM|ML-DSA|SLH-DSA|PQC|PPK)"
+      },
+      "context": 150,
+      "affects": "ONTAP management endpoint row"
+    },
+    {
+      "id": "ontap-whatsnew-9171",
+      "title": "ONTAP 9.17.1 What's new",
+      "kind": "page",
+      "url": "https://docs.netapp.com/us-en/ontap/release-notes/whats-new-9171.html",
+      "patterns": {
+        "pqc-wording": "(?i)(post-?quantum|ML-KEM|ML-DSA|SLH-DSA|PQC|PPK)"
+      },
+      "context": 150,
+      "affects": "IPsec row (PPK)"
+    },
+    {
+      "id": "ontap-fips-ssl",
+      "title": "ONTAP network security using FIPS (SSL post-quantum groups and FIPS mode)",
+      "kind": "page",
+      "url": "https://docs.netapp.com/us-en/ontap/networking/configure_network_security_using_federal_information_processing_standards_fips.html",
+      "patterns": {
+        "pqc-wording": "(?i)[^.]{0,120}(post-?quantum|ML-KEM|ML-DSA|SLH-DSA)[^.]{0,160}",
+        "fips-releases": "(?i)FIPS 140-[23]"
+      },
+      "context": 0,
+      "affects": "ONTAP management endpoint row, FIPS trade-off"
+    },
+    {
+      "id": "ontap-ipsec-configure",
+      "title": "ONTAP IPsec configuration (PPK identity)",
+      "kind": "page",
+      "url": "https://docs.netapp.com/us-en/ontap/networking/ipsec-configure.html",
+      "patterns": {
+        "pqc-wording": "(?i)[^.]{0,120}(post-?quantum|PPK|ML-KEM)[^.]{0,160}"
+      },
+      "context": 0,
+      "affects": "IPsec row (PPK)"
+    },
+    {
+      "id": "netapp-pqc-announcement",
+      "title": "NetApp announcement: PQC compliance for at-rest data",
+      "kind": "page",
+      "url": "https://www.netapp.com/product-updates/post-quantum-cryptography-compliance/",
+      "optional": true,
+      "patterns": {
+        "pqc-wording": "(?i)[^.]{0,120}(post-?quantum|ML-KEM|FIPS 20[345])[^.]{0,160}"
+      },
+      "context": 0,
+      "affects": "NetApp-side statements. The page has two sentences and a link to the blog; it returns HTTP 403 to a script and loads in a browser"
+    },
+    {
+      "id": "netapp-pqc-blog",
+      "title": "NetApp blog: PQC at the storage layer (2025-04-14)",
+      "kind": "page",
+      "url": "https://www.netapp.com/blog/post-quantum-cryptography-storage-layer/",
+      "optional": true,
+      "patterns": {
+        "pqc-wording": "(?i)[^.]{0,120}(NIST|ML-KEM|Kyber|Dilithium|in flight|at rest)[^.]{0,160}"
+      },
+      "context": 0,
+      "affects": "NetApp-side statements (HTTP 403 to a script; read it in a browser)"
+    },
+    {
+      "id": "netapp-sb-3952",
+      "title": "NetApp solution brief SB-3952 (Japanese PDF)",
+      "kind": "file",
+      "url": "https://assets.netapp.com/asset/c0e5aee1-9e25-444c-81fa-2a3d39e5bdbd/NetApp.pdf",
+      "optional": true,
+      "affects": "NetApp-side statements. A changed hash means the PDF was reissued; read it with pdftotext"
+    },
+    {
+      "id": "netapp-futurum-pqc-paper",
+      "title": "Futurum Group market brief distributed by NetApp (2025-04 PDF)",
+      "kind": "file",
+      "url": "https://assets.netapp.com/asset/b070cb34-1b7d-495e-a753-65d50a04d07c/Secure-Data-Infrastructure-in-a-Post-Quantum-Cryptographic-World.pdf",
+      "optional": true,
+      "affects": "background on storage-layer PQC; no product or release is named in it"
+    },
+    {
+      "id": "ietf-ikev2-mlkem",
+      "title": "IETF: ML-KEM post-quantum key agreement for IKEv2",
+      "kind": "page",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/",
+      "patterns": {
+        "became-rfc": "Became RFC \\d+",
+        "state-words": "(?i)(Active Internet-Draft|RFC Ed Queue|IESG Evaluation|Publication Requested|approved for publication)"
+      },
+      "context": 0,
+      "affects": "IPsec row (IKEv2 key exchange)"
+    },
+    {
+      "id": "ietf-tls-ecdhe-mlkem",
+      "title": "IETF: hybrid ECDHE-MLKEM key agreement for TLS 1.3",
+      "kind": "page",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/",
+      "patterns": {
+        "became-rfc": "Became RFC \\d+",
+        "state-words": "(?i)(Active Internet-Draft|RFC Ed Queue|IESG Evaluation|Publication Requested|approved for publication)"
+      },
+      "context": 0,
+      "affects": "TLS rows"
+    },
+    {
+      "id": "nist-pqc-project",
+      "title": "NIST Post-Quantum Cryptography project",
+      "kind": "page",
+      "url": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+      "patterns": {
+        "fips-numbers": "FIPS 20[3-9]|FIPS 206|SP 800-227|IR 8547"
+      },
+      "context": 60,
+      "affects": "standards table"
+    }
+  ],
+  "tls_endpoints": {
+    "$comment": "Hostnames are formatted with the Region. The probe offers only the hybrid group X25519MLKEM768 over TLS 1.3, so a successful hybrid handshake means the endpoint accepts it. It needs OpenSSL 3.5 or later (OpenSSL 4 on the maintainer's Mac). GitHub's ubuntu-latest runner ships an older OpenSSL, so the weekly workflow skips this step.",
+    "default_region": "ap-northeast-1",
+    "hosts": [
+      "fsx.{region}.amazonaws.com",
+      "s3.{region}.amazonaws.com",
+      "kms.{region}.amazonaws.com",
+      "secretsmanager.{region}.amazonaws.com",
+      "sts.{region}.amazonaws.com",
+      "backup.{region}.amazonaws.com",
+      "cloudtrail.{region}.amazonaws.com"
+    ]
+  }
+}

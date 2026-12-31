@@ -4,7 +4,7 @@ VENV   := .venv/bin
 PYTHON := $(VENV)/python3
 PYTEST := $(VENV)/pytest
 
-.PHONY: help lint guard test security validate deploy clean setup check-evidence ai-style check-ja-headings check-sensitive check-supply-chain check-pinned-sha-exist check-recovery-results check-forensics-results check-deploy-existing-inputs
+.PHONY: help lint guard test security validate deploy clean setup pqc-watch pqc-probe check-evidence ai-style check-ja-headings check-sensitive check-supply-chain check-pinned-sha-exist check-recovery-results check-forensics-results check-deploy-existing-inputs
 
 # Default target
 help: ## Show this help
@@ -93,6 +93,12 @@ check-recovery-results: ## Fail when a number in the recovery results documents 
 # aggregate and no document yet it is clean. The matching pytest cases are in tests/test_forensics_summarize.py.
 check-forensics-results: ## Fail when a number in the forensics results documents differs from the tracked aggregate
 	$(PYTHON) -m benchmarks.forensics.summarize --check
+# Post-quantum watch (docs/data-protection/post-quantum-cryptography.md). Both read public pages over the network, so
+# they are not part of `make test`; the offline checks of the watchlist run as pytest cases (tests/test_pqc_watch.py).
+pqc-watch: ## Compare the watched PQC sources with the accepted state (network; exit 1 = changed, 2 = unreadable)
+	$(PYTHON) scripts/pqc_watch.py check
+pqc-probe: ## Offer only the hybrid TLS group to the AWS endpoints (needs OpenSSL 3.5 or later)
+	$(PYTHON) scripts/pqc_watch.py probe
 
 # Supply-chain gates: one subcommand per module in scripts/supply_chain_checks/. The selftest
 # runs first and must see each subcommand fail on its fixtures in scripts/tests/fixtures/

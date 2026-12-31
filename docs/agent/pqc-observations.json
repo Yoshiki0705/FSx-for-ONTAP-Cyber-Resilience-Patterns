@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "recorded": "2026-12-31",
+  "note": "Written by `python3 scripts/pqc_watch.py accept`. Do not edit by hand.",
+  "sources": {
+    "aws-pq-readiness-confidentiality": {
+      "patterns": {
+        "storage-and-network-rows": {
+          "count": 9,
+          "snippets": [
+            "AWS Backup On the control plane, hybrid PQ key exchange launched in endpoints in commercial and US GovCloud regions with FIPS as applicable .",
+            "AWS Direct Connect Hybrid PQ key exchange launched in API endpoints.",
+            "AWS Key Management Service (KMS) Hybrid PQ key exchange launched in FIPS & non-FIPS endpoints, in commercial and US GovCloud regions Transparent.",
+            "AWS Secrets Manager (ASM) Hybrid PQ key exchange launched in FIPS & non-FIPS endpoints, in commercial and US GovCloud regions Transparent.",
+            "AWS Site-to-Site VPN (S2S VPN) Tunnel encryption options include post-quantum algorithms.",
+            "AWS Transfer Family (SFTP domains) SFTP configurations that prefer ML-KEM are available for customers to apply.",
+            "Amazon Elastic File System (EFS) On the control plane, hybrid PQ key exchange launched in endpoints in commercial and US GovCloud regions with FIPS as applicable .",
+            "Amazon FSx On the control plane, hybrid PQ key exchange launched in endpoints in all available regions Transparent.",
+            "Amazon Simple Storage Service (S3) Hybrid PQ key exchange launched in FIPS & non-FIPS endpoints, in commercial and US GovCloud regions, for all bucket types."
+          ]
+        }
+      }
+    },
+    "aws-pqc-home": {
+      "patterns": {
+        "standards-status": {
+          "count": 3,
+          "snippets": [
+            "c keys, and private key are also described. ML-DSA in X.509 was standardized in RFC9881 . ML-KEM in X.509 is being standardized in draft-ietf-lamps-kyber-certificates",
+            "in X.509 was standardized in RFC9881 . ML-KEM in X.509 is being standardized in draft-ietf-lamps-kyber-certificates . The standardization of the SLH-DSA in the Cryptographic Message Syntax (CMS).",
+            "nticate or encrypt any form of digital data. SLH-DSA in CMS was standardized in RFC9814 . The standardization of Post-Quantum Hybrid Key Exchange in Secure Shell that"
+          ]
+        },
+        "nist-algorithms": {
+          "count": 40,
+          "snippets": [
+            "(TLS), QUIC, and Secure Shell (SSH). Read AWS Security Blog posts Post-quantum (ML-DSA) code signing with AWS Private CA & AWS KMS November 17, 2025 Following our rec",
+            ". These are two IETF documents to describe the conventions for using ML-DSA and ML-KEM quantum-resistant signature and KEM respectively in Internet X.509 certificates",
+            "AWS Private CA & AWS KMS November 17, 2025 Following our recent announcement of ML-DSA support in AWS Key Management Service (AWS KMS), we just introduced post-quantu",
+            "Layer Security (TLS) protocol version 1.3. The standardization of ML-DSA in and ML-KEM in X.509 certificates. These are two IETF documents to describe the conventions",
+            "Manager endpoints now support Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM) for hybrid post-quantum key agreement in non-FIPS endpoints in all AWS Regions",
+            "PKI. Read the blog post How to create post-quantum signatures using AWS KMS and ML-DSA June 13, 2025 As the capabilities of quantum computing evolve, AWS is committed",
+            "Publication 800-56A. NIST has already standardized key encapsulation mechanism ML-KEM, and signature algorithms ML-DSA and SLH-DSA and is in the process of standardi",
+            "SA) into AWS Key Management Service (AWS KMS). Customers can now create and use ML-DSA keys through the same familiar AWS KMS APIs they use today for digital signatur",
+            "Verify operations. This new feature is generally available. Read the blog post ML-KEM post-quantum TLS supported in KMS, ACM, & Secrets Manager April 7, 2025 In this",
+            "ablishment combining Elliptic Curve Diffie-Hellman (ECDH) with ML-KEM ( explore ML-KEM support in-depth ). Additionally, services like AWS KMS and AWS Private CA supp",
+            "and AWS Private CA support quantum-resistant signatures and roots of trust with ML-DSA. At the foundation of these implementations is AWS-LC, our FIPS-140-3-validated",
+            "aphic library , which was the first open-source cryptographic module to include ML-KEM in its FIPS validation. AWS Migration to Quantum-Resistant Cryptography Through",
+            "ardized key encapsulation mechanism ML-KEM, and signature algorithms ML-DSA and SLH-DSA and is in the process of standardizing one more KEM and two or more signature s",
+            "d OpenSSL project. AWS-LC contains the post-quantum Key Encapsulation Mechanism ML-KEM, and the post-quantum Digital Signature Algorithm ML-DSA. Read more here . Lear",
+            "d mldsa-native, two secure, fast, and portable C90 implementation of ML-KEM and ML-DSA respectively. s2n-tls, s2n-quic s2n-tls is a C99 implementation of the TLS/SSL",
+            "d private key are also described. ML-DSA in X.509 was standardized in RFC9881 . ML-KEM in X.509 is being standardized in draft-ietf-lamps-kyber-certificates . The sta",
+            "e schemes. Of the standardized algorithms, AWS team members have contributed to ML-KEM, ML-DSA and SLH-DSA. IETF The standardization of hybrid key exchange in TLS 1.3",
+            "e standardization of Post-Quantum Hybrid Key Exchange in IKEv2 which introduces ML-KEM key exchange in the Internet Key Exchange Protocol Version 2 (IKEv2). ETSI The",
+            "ead and memory-safe Rust implementation of the QUIC protocol. s2n-quic supports ML-KEM and ML-DSA through s2n-tls. AWS Open Source Security Learn more about AWS open",
+            "ed to digitally sign, digest, authenticate or encrypt any form of digital data. SLH-DSA in CMS was standardized in RFC9814 . The standardization of Post-Quantum Hybrid",
+            "er tools ( current status ). Roots of trust for digital signatures: Integrating ML-DSA into services that issue or use digital certificates and post-quantum signature",
+            "ertificates. These are two IETF documents to describe the conventions for using ML-DSA and ML-KEM quantum-resistant signature and KEM respectively in Internet X.509 c",
+            "ese algorithms, including the Module-Lattice-based Key-Encapsulation Mechanism (ML-KEM) and Module-Lattice-based Digital Signature Algorithm (ML-DSA), are based on di",
+            "g the integration of FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA) into AWS Key Management Service (AWS KMS). Customers can now create and use ML",
+            "itical for systems that need to maintain security for extended periods of time. ML-DSA, a signature scheme standardized in FIPS 204, provides quantum resistance while",
+            "lation Mechanism (ML-KEM) and Module-Lattice-based Digital Signature Algorithm (ML-DSA), are based on different mathematical foundations that are believed to be resis",
+            "m-native and mldsa-native, two secure, fast, and portable C90 implementation of ML-KEM and ML-DSA respectively. s2n-tls, s2n-quic s2n-tls is a C99 implementation of t",
+            "ncapsulation Mechanism ML-KEM, and the post-quantum Digital Signature Algorithm ML-DSA. Read more here . Learn more about AWS Lib PQ Code Package The PQ Code Package",
+            "ned network resources such as load balancers: Updated TLS policies that support ML-KEM for hybrid post-quantum key exchange are available for customer use. Updating r",
+            "o post-quantum cryptography. For AWS service endpoints: We have begun deploying ML-KEM for hybrid post-quantum key exchange support to public service endpoints. Updat",
+            "ory-safe Rust implementation of the QUIC protocol. s2n-quic supports ML-KEM and ML-DSA through s2n-tls. AWS Open Source Security Learn more about AWS open source secu",
+            "p you as a template for your own PQC planning. Public Endpoint Confidentiality: ML-KEM deployment is underway across all customer-facing service endpoints, and relate",
+            "ready standardized key encapsulation mechanism ML-KEM, and signature algorithms ML-DSA and SLH-DSA and is in the process of standardizing one more KEM and two or more",
+            "s. Of the standardized algorithms, AWS team members have contributed to ML-KEM, ML-DSA and SLH-DSA. IETF The standardization of hybrid key exchange in TLS 1.3 . This",
+            "st-quantum signatures, subject public keys, and private key are also described. ML-DSA in X.509 was standardized in RFC9881 . ML-KEM in X.509 is being standardized in",
+            "tandardized algorithms, AWS team members have contributed to ML-KEM, ML-DSA and SLH-DSA. IETF The standardization of hybrid key exchange in TLS 1.3 . This IETF draft i",
+            "tandardized in draft-ietf-lamps-kyber-certificates . The standardization of the SLH-DSA in the Cryptographic Message Syntax (CMS). CMS is the IETF's standard for crypt",
+            "the Transport Layer Security (TLS) protocol version 1.3. The standardization of ML-DSA in and ML-KEM in X.509 certificates. These are two IETF documents to describe t",
+            "um hybrid key establishment combining Elliptic Curve Diffie-Hellman (ECDH) with ML-KEM ( explore ML-KEM support in-depth ). Additionally, services like AWS KMS and AW",
+            "upport in AWS Key Management Service (AWS KMS), we just introduced post-quantum ML-DSA signature support in AWS Private Certificate Authority (AWS Private CA). Custom"
+          ]
+        }
+      }
+    },
+    "aws-pqc-migrating-guidance": {
+      "patterns": {
+        "deadline-years": {
+          "count": 14,
+          "snippets": [
+            "EU guidelines, with high risk systems being migrated by 2030 and no traditional cryptography in use after 2031. France – ANSSI published a position paper on post-quantum cryptography recommending hybrid PQC app",
+            "PD) provides a transition roadmap draft, targeting deprecation of traditional asymmetric algorithms by 2030 and disallowing them after 2035. European Union – The European Commission published a Recommendatio",
+            "dmap draft, targeting deprecation of traditional asymmetric algorithms by 2030 and disallowing them after 2035. European Union – The European Commission published a Recommendation on a Coordinated Implementatio",
+            "er on quantum-safe cryptography outlining a three-phase migration: complete cryptographic discovery by 2028, transition of high-priority systems by 2031, and migration complete by 2035. Germany – The BSI's T",
+            "es that high risk systems (those where data needs to remain private for 10 years), must be migrated by 2030. Everything else should be migrated by 2035. United Kingdom – The NCSC published a whitepaper on qu",
+            "esistant algorithms by 2027, and all products on the market should use quantum-resistant algorithms starting 2030. Australia – The ASD published guidance on Planning for Post-Quantum Cryptography , recommends that",
+            "g a phased migration approach and encouraging critical financial systems to complete the transition by 2034. Additionally, the Accredited Standards Committee X9 ( ASC X9 ), an ANSI-accredited body that devel",
+            "he transition period. Timelines align with the EU guidelines, with high risk systems being migrated by 2030 and no traditional cryptography in use after 2031. France – ANSSI published a position paper on pos",
+            "hree-phase migration: complete cryptographic discovery by 2028, transition of high-priority systems by 2031, and migration complete by 2035. Germany – The BSI's Technical Guideline TR-02102 recommends hybrid",
+            "needs to remain private for 10 years), must be migrated by 2030. Everything else should be migrated by 2035. United Kingdom – The NCSC published a whitepaper on quantum-safe cryptography outlining a three-ph",
+            "proaches. Guidance is that products handling sensitive data should use quantum-resistant algorithms by 2027, and all products on the market should use quantum-resistant algorithms starting 2030. Australia –",
+            "ryptographic discovery by 2028, transition of high-priority systems by 2031, and migration complete by 2035. Germany – The BSI's Technical Guideline TR-02102 recommends hybrid post-quantum cryptography for a",
+            "thresholds compared to other jurisdictions, recommending stronger parameters (such as ML-KEM 1024) after 2030. Canada – The Canadian Centre for Cyber Security published ITSM.40.001: Roadmap for the migration t",
+            "tion to quantum-resistant cryptography, with no ongoing use of traditional asymmetric cryptography, by 2030. The ASD has higher thresholds compared to other jurisdictions, recommending stronger parameters (s"
+          ]
+        },
+        "regulators": {
+          "count": 5,
+          "snippets": [
+            "ating to PQC and helping our customers do the same ahead of timelines specified by regulations like CNSA 2.0. We are delivering ML-KEM for PQ confidentiality ( service-wise status ) and ML-DSA for digital sig",
+            "by 2028, transition of high-priority systems by 2031, and migration complete by 2035. Germany – The BSI's Technical Guideline TR-02102 recommends hybrid post-quantum cryptography for all deployments, com",
+            "h-priority systems by 2031, and migration complete by 2035. Germany – The BSI's Technical Guideline TR-02102 recommends hybrid post-quantum cryptography for all deployments, combining traditional and quantum-",
+            "igh risk systems being migrated by 2030 and no traditional cryptography in use after 2031. France – ANSSI published a position paper on post-quantum cryptography recommending hybrid PQC approaches. Guidanc",
+            "years), must be migrated by 2030. Everything else should be migrated by 2035. United Kingdom – The NCSC published a whitepaper on quantum-safe cryptography outlining a three-phase migration: complete cry"
+          ]
+        }
+      }
+    },
+    "aws-pqc-migration-plan": {
+      "patterns": {
+        "dated-notes": {
+          "count": 2,
+          "snippets": [
+            "n unchanged . AWS will continue to collaborate with the global research community, industry partners, and government agencies to evaluate this work and advance the field of post-quantum cryptography. April 23, 2026: We updated this post to ",
+            "raphy migration plan by Matthew Campagna , Melanie Goldsborough , and Peter O'Donnell on 05 DEC 2024 in Advanced (300) , Security, Identity, & Compliance , Thought Leadership Permalink Comments Share December 2, 2026: We are aware of a rece"
+          ]
+        }
+      }
+    },
+    "aws-whats-new-feed": {
+      "items": [
+        "AWS Continuum for penetration testing now includes post-quantum TLS checks (Wed, 16 Dec 2026 22:37:00 GMT)",
+        "Amazon SES now supports hybrid post-quantum TLS key exchange (Tue, 22 Dec 2026 08:00:00 GMT)"
+      ]
+    },
+    "fsx-ontap-at-rest": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 0,
+          "snippets": []
+        },
+        "key-types": {
+          "count": 3,
+          "snippets": [
+            "Important Amazon FSx accepts only symmetric encryption KMS keys. You can't use asymmetric KMS keys with Amazon FSx. If you use a customer-managed KMS key as your KMS key for file",
+            "n the AWS Key Management Service Developer Guide . Important Amazon FSx accepts only symmetric encryption KMS keys. You can't use asymmetric KMS keys with Amazon FSx. If you use a customer-manag",
+            "ou don't have to modify your applications. Amazon FSx uses an industry-standard AES-256 encryption algorithm to encrypt Amazon FSx data and metadata at rest. For more"
+          ]
+        }
+      }
+    },
+    "fsx-ontap-data-protection": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 0,
+          "snippets": []
+        }
+      }
+    },
+    "fsx-ontap-in-transit": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 0,
+          "snippets": []
+        },
+        "methods": {
+          "count": 25,
+          "snippets": [
+            ", and iSCSI protocols when accessing your data from clients that do not support Nitro-based encryption , and if your client and SVMs are not joined to an Active Directory, which is r",
+            "Active Directory domain. Encrypting data in transit with AWS Nitro System With Nitro-based encryption, data in-transit is encrypted automatically when clients accessing your file sy",
+            "Impact of throughput capacity on performance . Encrypting data in-transit with Kerberos-based encryption If you are using Microsoft Active Directory, you can use Kerberos-based encrypt",
+            "Nitro-based encryption to be automatically enabled. For more information about Nitro-based encryption, see the Encryption in transit section of the Amazon EC2 User Guide for Linux o",
+            "System hardware to automatically encrypt in-transit traffic between instances. Nitro-based encryption is enabled automatically when the supported client instance types are located i",
+            "beros-based encryption If you are using Microsoft Active Directory, you can use Kerberos-based encryption over the NFS and SMB protocols to encrypt data in-transit for child volumes of",
+            "ces to encrypt and decrypt in-transit traffic. Data protocol You can use Amazon Nitro-based encryption and IPsec encryption with all of the supported protocols – NFS, SMB, and iSCSI.",
+            "d Windows instance types. Kerberos-based encryption over NFS and SMB protocols. IPsec-based encryption over NFS, iSCSI, and SMB protocols All of the supported methods for encrypting",
+            "data in transit with AWS Nitro System . Client instance type You can use Amazon Nitro-based encryption if the client accessing your file system is running on any of the supported Ama",
+            "eland), Mexico (Central) Second-generation file systems Single-AZ 2, Multi-AZ 2 Nitro-based encryption is available in all AWS Regions where second-generation file systems are availa",
+            "etails the AWS Regions that Nitro-based encryption is available in. Support for Nitro-based encryption Generation Deployment types AWS Region First-generation file systems 1 Single-A",
+            "hat your file system is running in determines whether or not you can use Amazon Nitro-based encryption. For more information, see Encrypting data in transit with AWS Nitro System . C",
+            "ilability by AWS Region . Third-generation file systems Single-AZ 3, Multi-AZ 3 Nitro-based encryption is available in all AWS Regions where third-generation file systems are availab",
+            "in transit between FSx for ONTAP file systems and connected clients: Automatic Nitro-based encryption over all supported protocols and clients running on supported Amazon EC2 Linux",
+            "indows instance types, and your workflow meets all other requirements for using Nitro-based encryption . There aren't any client instance type requirements for using Kerberos or IPse",
+            "ncrypting data in transit with AWS Nitro System Encrypting data in-transit with Kerberos-based encryption Encrypting data in transit with IPsec encryption Enabling SMB encryption of dat",
+            "ng the NFS, SMB, or iSCSI protocol. Your workflow does not support using Amazon Nitro-based encryption. You are not using a Microsoft Active Directory domain. Encrypting data in tran",
+            "nux or Windows instance types. The following table details the AWS Regions that Nitro-based encryption is available in. Support for Nitro-based encryption Generation Deployment types",
+            "on Amazon FSx ONTAP User Guide Choosing a method for encrypting data in transit Nitro-based encryption Encrypting data in-transit with Kerberos IPsec encryption Encrypting data in tr",
+            "ot pass through a virtual network device or service, such as a transit gateway. Nitro-based encryption is not an available option if the client is not in the same or peered VPC, or i",
+            "s and clients running on supported Amazon EC2 Linux and Windows instance types. Kerberos-based encryption over NFS and SMB protocols. IPsec-based encryption over NFS, iSCSI, and SMB pro",
+            "se a virtual network device or service (such as a transit gateway) in order for Nitro-based encryption to be automatically enabled. For more information about Nitro-based encryption,",
+            "stance types in AWS Regions where it's available on FSx for ONTAP. Using Amazon Nitro-based encryption has no impact on network performance. This is because the supported Amazon EC2",
+            "ur client and SVMs are not joined to an Active Directory, which is required for Kerberos-based encryption. IPsec encryption is the only option available for encrypting data in-transit f",
+            "ypting data in-transit for iSCSI traffic when your iSCSI client doesn't support Nitro-based encryption. For IPsec authentication, you can use either pre-shared keys (PSKs) or certifi"
+          ]
+        }
+      }
+    },
+    "fsx-ontap-infrastructure-security": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 0,
+          "snippets": []
+        },
+        "tls-requirement": {
+          "count": 1,
+          "snippets": [
+            "Clients must support the following: Transport Layer Security (TLS). We require TLS 1.2 and recommend TLS 1.3. Cipher suites with perfect forward secrecy (PFS) such as DHE (Ephemeral Diff"
+          ]
+        }
+      }
+    },
+    "fsx-ontap-ipsec-psk": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 0,
+          "snippets": []
+        }
+      }
+    },
+    "ietf-ikev2-mlkem": {
+      "patterns": {
+        "became-rfc": {
+          "count": 0,
+          "snippets": []
+        },
+        "state-words": {
+          "count": 3,
+          "snippets": [
+            "Active Internet-Draft",
+            "IESG evaluation",
+            "RFC Ed Queue"
+          ]
+        }
+      }
+    },
+    "ietf-tls-ecdhe-mlkem": {
+      "patterns": {
+        "became-rfc": {
+          "count": 0,
+          "snippets": []
+        },
+        "state-words": {
+          "count": 1,
+          "snippets": [
+            "approved for publication"
+          ]
+        }
+      }
+    },
+    "kms-pqtls": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 4,
+          "snippets": [
+            "aphy standards. These include Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM) specified in FIPS 203 on the NIST website. AWS KMS now supports a hybrid post-",
+            "esilience against future quantum-capable adversaries. For more information, see ML-KEM post-quantum TLS now supported in AWS KMS, ACM, and Secrets Manager in the AWS",
+            "r a hybrid post-quantum connection, this field shows a hybrid algorithm such as X25519MLKEM768 . For an example log entry, see Decrypt with a standard symmetric encry",
+            "xchange option for TLS which combines Elliptic Curve Diffie-Hellman (ECDH) with ML-KEM. This hybrid key exchange retains the strength of today's classic cipher suites"
+          ]
+        }
+      }
+    },
+    "netapp-futurum-pqc-paper": {
+      "sha256": "2eb54c4748ac5019b5e8b95a858a02b61794d5f56b2ada8aa2875181be79d607",
+      "size": 1172879
+    },
+    "netapp-sb-3952": {
+      "sha256": "b792224fa2106bb2e6b19d7b8e91d260ef6c72495e628b9868f392d79ddff3ad",
+      "size": 357243
+    },
+    "nist-pqc-project": {
+      "patterns": {
+        "fips-numbers": {
+          "count": 13,
+          "snippets": [
+            ", Module-Lattice-Based Key-Encapsulation Mechanism Standard FIPS 204, Module-Lattice-Based Digital Signature Standard FIPS 205,",
+            "04 Module-Lattice-Based Digital Signature Standard (ML-DSA) FIPS 205 Stateless Hash-Based Digital Signature Standard (SLH-DSA) M",
+            "204, Module-Lattice-Based Digital Signature Standard Draft FIPS 205, Stateless Hash-Based Digital Signature Standard December 2",
+            "Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM) FIPS 204 Module-Lattice-Based Digital Signature Standard (ML-DSA) FI",
+            "Processing Standards (FIPS) for post-quantum cryptography: FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+            "ardization Process is now available. FIPS 203, FIPS 204 and FIPS 205 , which specify algorithms derived from CRYSTALS-Dilithium,",
+            "d FIPS 204, Module-Lattice-Based Digital Signature Standard FIPS 205, Stateless Hash-Based Digital Signature Standard August 24,",
+            "le-Lattice-Based Key-Encapsulation Mechanism Standard Draft FIPS 204, Module-Lattice-Based Digital Signature Standard Draft FIPS",
+            "ntum Cryptography Standardization Process is now available. FIPS 203, FIPS 204 and FIPS 205 , which specify algorithms derived f",
+            "ography Standardization Process is now available. FIPS 203, FIPS 204 and FIPS 205 , which specify algorithms derived from CRYSTA",
+            "place or update them. Under the transition timeline in NIST IR 8547 , NIST will deprecate and ultimately remove quantum-vulnera",
+            "ted on Three Draft FIPS for Post-Quantum Cryptography Draft FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+            "tes evaluated and selected through this multi-year process. FIPS 203 Module-Lattice-Based Key-Encapsulation Mechanism Standard ("
+          ]
+        }
+      }
+    },
+    "ontap-fips-ssl": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 4,
+          "snippets": [
+            "1 introduces support for the ML-KEM, ML-DSA, and SLH-DSA post-quantum computing cryptographic algorithms for SSL, providing an additional layer of security against potential future quantum computer attacks",
+            "1, SSL in ONTAP supports the ML-KEM, ML-DSA, and SLH-DSA post-quantum computing cryptographic algorithms",
+            "Post-quantum cryptographic algorithms are negotiated when FIPS is disabled and the peer supports them",
+            "Related information FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM) FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA) FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA) Configur"
+          ]
+        },
+        "fips-releases": {
+          "count": 2,
+          "snippets": [
+            "FIPS 140-2",
+            "FIPS 140-3"
+          ]
+        }
+      }
+    },
+    "ontap-ipsec-configure": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 4,
+          "snippets": [
+            "1, optionally enter a postquantum pre-shared key (PPK) identity with the ppk-identity parameter",
+            "PPKs are only supported for PSK authentication",
+            "PPKs offer an additional layer of security against potential future quantum computer attacks",
+            "When you enter a PPK identity, you will be prompted to enter the PPK secret"
+          ]
+        }
+      }
+    },
+    "ontap-whatsnew-9171": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 2,
+          "snippets": [
+            "oad for link aggregation groups, extending the hardware offload support introduced in 9.16.1. IPsec postquantum pre-shared key support ONTAP supports postquantum pre-shared keys for IPsec to protect against potential future quantum computer",
+            "regation groups ONTAP supports IPsec hardware offload for link aggregation groups, extending the hardware offload support introduced in 9.16.1. IPsec postquantum pre-shared key support ONTAP supports postquantum pre-shared keys for IPsec to"
+          ]
+        }
+      }
+    },
+    "ontap-whatsnew-9181": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 2,
+          "snippets": [
+            "Cluster configurations. Networking Update Description IPsec hardware offload IPv6 support IPsec hardware offload support is extended to IPv6. OpenSSL PQC algorithms ONTAP supports postquantum computing cryptographic algorithms for SSL. Thes",
+            "king Update Description IPsec hardware offload IPv6 support IPsec hardware offload support is extended to IPv6. OpenSSL PQC algorithms ONTAP supports postquantum computing cryptographic algorithms for SSL. These algorithms provide additiona"
+          ]
+        }
+      }
+    },
+    "ontap-whatsnew-9191": {
+      "patterns": {
+        "pqc-wording": {
+          "count": 0,
+          "snippets": []
+        }
+      }
+    },
+    "s3-pqtls": {
+      "patterns": {
+        "exceptions": {
+          "count": 1,
+          "snippets": [
+            "eral Reference . Note Hybrid post-quantum TLS is supported for all S3 endpoints except for Multi-Region Access Points. Using hybrid post-quantum TLS with Amazon S3 You must configure the client tha"
+          ]
+        },
+        "key-exchange-values": {
+          "count": 3,
+          "snippets": [
+            "256\", \"clientProvidedHostHeader\": \"s3.us-east-2.amazonaws.com\", \"keyExchange\": \"X25519MLKEM768\" }, ... } Note Amazon S3 server access logs record the TLS version and cipher s",
+            "5519MLKEM768 Hybrid post-quantum key exchange (X25519 with ML-KEM-768), TLS 1.3 SecP256r1MLKEM768 Hybrid post-quantum key exchange (P-256 with ML-KEM-768), TLS 1.3 x25519 Classi",
+            "ide . The keyExchange field contains one of the following values: Value Meaning X25519MLKEM768 Hybrid post-quantum key exchange (X25519 with ML-KEM-768), TLS 1.3 SecP256r1MLK"
+          ]
+        }
+      }
+    },
+    "sdk-pqtls": {
+      "patterns": {
+        "sdk-versions": {
+          "count": 28,
+          "snippets": [
+            "Opt-in PQ TLS support SDKs that rely on System OpenSSL AWS SDKs and tools not planning to support PQ TLS SDKs with PQ TLS enabled by default Note As of 6-Nov-2025, AWS SDK and its underlying CRT libraries for MacOS and Windows uses system l",
+            "Windows (.exe) and macOS (.pkg) bundle their own OpenSSL library. As of Python 3.14.6, the bundled OpenSSL 3.5.7 supports and prefers PQ TLS by default. No additional configuration is needed. macOS (Homebrew) S",
+            "You can override this default in C++ SDK v1.11.673 or later, and opt-in to the AwsCrtHttpClient which supports and enables PQ TLS by default. Notes on Building for Opt-In PQ TLS You can fetch the SDK’s CRT dependencies with this script . Bu",
+            "d. AWS SDK for Node.js As of Node.js v22.20 (LTS) and v24.9.0, Node.js statically links and bundles OpenSSL 3.5. This means that PQ TLS is enabled and preferred by default for those and subsequent versions. AWS",
+            "e) and macOS (.pkg) bundle their own OpenSSL library. As of Python 3.14.6, the bundled OpenSSL 3.5.7 supports and prefers PQ TLS by default. No additional configuration is needed. macOS (Homebrew) Since Homebrew's python@3.14 links against",
+            "ew's python@3.14 links against Homebrew's openssl@3 shared library, as of Homebrew OpenSSL 3.5+, PQ TLS is supported and preferred by default. You can validate your OpenSSL version with: python3.14 -c \"import ssl; print(ssl.OPENSSL_VERSION)",
+            "guage and runtime. There are three ways that an AWS SDK or tool currently provides PQ TLS support: Topics SDKs with PQ TLS enabled by default Opt-in PQ TLS support SDKs that rely on System OpenSSL AWS SDKs and tools not planning to support ",
+            "ion. For Amazon Linux 2023 (AL2023.12 or higher), enable PQ TLS with: sudo update-crypto-policies --set DEFAULT:PQ For more information, see Enable Post-Quantum Cryptography (PQC) on AL2023 . For other Linux dis",
+            "latform-native clients like libcurl and WinHttp. Libcurl generally relies on system OpenSSL for TLS, so PQ TLS is only enabled by default if system OpenSSL is ≥ v3.5. You can override this default in C++ SDK v1.11.673 or later, and opt-i",
+            "libssl/libcrypto. To use PQ TLS, use this SDK on an operating system distribution that has at least OpenSSL 3.5 installed. AWS SDK for .NET On Linux, AWS SDK for .NET relies on system libssl/libcrypto. To use PQ",
+            "libssl/libcrypto. To use PQ TLS, use this SDK on an operating system distribution that has at least OpenSSL 3.5 installed. AWS SDK for Python (Boto3) The AWS SDK for Python (Boto3) relies on the OpenSSL library",
+            "libssl/libcrypto. To use PQ TLS, use this SDK on an operating system distribution that has at least OpenSSL 3.5 installed. On Windows and MacOS, PQ TLS is available starting in .NET 10 and Windows 11 . On MacOS,",
+            "me (AWS CRT) HTTP Client that can be configured to perform PQ TLS. As of v2.35.11, the AwsCrtHttpClient enables and prefers PQ TLS by default wherever it’s used. JDK27 supports and prefers PQ TLS, so AWS SDK for Java V1 or V2 default client",
+            "mple of setting this up for Python. AWS CLI As of v2.34.54, the AWS CLI installer for Linux bundles OpenSSL 3.5.6, so PQ TLS is enabled and preferred by default for that and subsequent versions on Linux. AWS CLI",
+            "ode.js v22.20 (LTS) and v24.9.0, Node.js statically links and bundles OpenSSL 3.5. This means that PQ TLS is enabled and preferred by default for those and subsequent versions. AWS SDK for Kotlin The Kotlin SDK supports and prefers PQ TLS o",
+            "ost-Quantum Cryptography (PQC) on AL2023 . For other Linux distributions, consult your distribution's documentation on configuring default TLS groups. You can verify that PQ TLS is working by checking for the X25519MLKEM768 key exchange i",
+            "r 29-Aug-25 will have PQ TLS enabled and preferred by default. Opt-in PQ TLS support AWS SDK for C++ By default, the C++ SDK uses platform-native clients like libcurl and WinHttp. Libcurl generally relies on sys",
+            "rade openssl@3. Linux On Linux, Python dynamically links against the system's shared libssl. Having OpenSSL 3.5+ installed is necessary but not sufficient, as the system's cryptographic policy must also include",
+            "rew) Since Homebrew's python@3.14 links against Homebrew's openssl@3 shared library, as of Homebrew OpenSSL 3.5+, PQ TLS is supported and preferred by default. You can validate your OpenSSL version with: python3",
+            "rovides an AWS Common Runtime (AWS CRT) HTTP Client that can be configured to perform PQ TLS. As of v2.35.11, the AwsCrtHttpClient enables and prefers PQ TLS by default wherever it’s used. JDK27 supports and",
+            "rst version published after 29-Aug-25. Any service client version published after 29-Aug-25 will have PQ TLS enabled and preferred by default. Opt-in PQ TLS support AWS SDK for C++ By default, the C++ SDK uses platform-native clients like l",
+            "s up for Python. AWS CLI As of v2.34.54, the AWS CLI installer for Linux bundles OpenSSL 3.5.6, so PQ TLS is enabled and preferred by default for that and subsequent versions on Linux. AWS CLI users on Linux can enable PQ TLS by upgrading t",
+            "sed PQ TLS preference on 8/29/25, so any individual service client version released after that date will support and prefer PQ TLS by default. You can determine the minimum version supporting PQ TLS for a particular service client by naviga",
+            "talled is necessary but not sufficient, as the system's cryptographic policy must also include post-quantum groups in its default TLS configuration. For Amazon Linux 2023 (AL2023.12 or higher), enable PQ TLS with: sudo update-cry",
+            "these SDKs and tools for PQ TLS is to use it on an operating system distribution that has at least OpenSSL 3.5 installed. You can also configure a Docker container to use OpenSSL 3.5 to enable PQ TLS on any sys",
+            "tribution that has at least OpenSSL 3.5 installed. You can also configure a Docker container to use OpenSSL 3.5 to enable PQ TLS on any system that supports Docker. See Post-quantum TLS in Python for an example",
+            "version of this page Enabling hybrid post-quantum TLS - AWS SDKs and Tools Documentation Reference Guide SDKs with PQ TLS enabled by default Opt-in PQ TLS support SDKs that rely on System OpenSSL AWS SDKs and tools not planning to support P",
+            "y relies on system OpenSSL for TLS, so PQ TLS is only enabled by default if system OpenSSL is ≥ v3.5. You can override this default in C++ SDK v1.11.673 or later, and opt-in to the AwsCrtHttpClient which supports and enables PQ TLS"
+          ]
+        }
+      }
+    }
+  },
+  "tls_probe": {
+    "region": "ap-northeast-1",
+    "client": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+    "results": {
+      "fsx.ap-northeast-1.amazonaws.com": "hybrid",
+      "s3.ap-northeast-1.amazonaws.com": "hybrid",
+      "kms.ap-northeast-1.amazonaws.com": "hybrid",
+      "secretsmanager.ap-northeast-1.amazonaws.com": "hybrid",
+      "sts.ap-northeast-1.amazonaws.com": "hybrid",
+      "backup.ap-northeast-1.amazonaws.com": "hybrid",
+      "cloudtrail.ap-northeast-1.amazonaws.com": "hybrid"
+    }
+  }
+}
