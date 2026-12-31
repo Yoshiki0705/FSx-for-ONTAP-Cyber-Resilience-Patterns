@@ -1,0 +1,47 @@
+name: PQC watch
+# Weekly read of the pages that decide the post-quantum position of FSx for ONTAP.
+# What it watches: docs/agent/pqc-watchlist.json. What it compares with: docs/agent/pqc-observations.json.
+# A difference or an unreadable source opens (or comments on) one Issue. The TLS probe is not run here:
+# the runner's OpenSSL is older than 3.5 and cannot offer the hybrid group. See
+# docs/data-protection/post-quantum-cryptography.md for the probe and the review steps.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the watchlist offline
+        run: python3 scripts/pqc_watch.py validate
+      - name: Compare the sources with the accepted state
+        id: compare
+        run: |
+          set +e
+          python3 scripts/pqc_watch.py check --report "$RUNNER_TEMP/pqc-report.md"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 0 = no change, 1 = changed, 2 = a source could not be read. Anything else is a crash.
+          if [ "$code" -gt 2 ]; then exit "$code"; fi
+      - name: Open or update the Issue
+        if: steps.compare.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/pqc-report.md
+        run: |
+          title="PQC watch: changes to review"
+          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file "$REPORT"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$REPORT"
+          fi
