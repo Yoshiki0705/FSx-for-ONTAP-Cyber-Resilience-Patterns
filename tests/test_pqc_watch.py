@@ -8,17 +8,24 @@ that the change is reported, and feed it an unchanged page and assert that nothi
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
-import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
-sys.path.insert(0, str(SCRIPTS))
-
-import pqc_watch as pw  # noqa: E402
+# Load the script by path and do not register it in sys.modules. Hypothesis (6.170) collects
+# literal constants from every local, non-test module in sys.modules and uses them to bias
+# generation, even with derandomize=True. Registering this module shifted the fixed sequences of
+# two supply-chain coverage tests (test_supply_chain_planner, test_supply_chain_prop_16) until they
+# no longer reached a case. Putting scripts/ on sys.path is avoided for the same reason.
+_SPEC = importlib.util.spec_from_file_location(
+    "pqc_watch", Path(__file__).resolve().parent.parent / "scripts" / "pqc_watch.py"
+)
+assert _SPEC is not None and _SPEC.loader is not None
+pw = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(pw)
 
 WATCHLIST_PATH = pw.DEFAULT_WATCHLIST
 OBSERVATIONS_PATH = pw.DEFAULT_OBSERVATIONS
