@@ -59,6 +59,25 @@ AWS の [Snapshot のページ](https://docs.aws.amazon.com/fsx/latest/ONTAPGuid
 
 AWS's [Snapshot page](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/snapshots-ontap.html) states that Snapshot copies live in the `.snapshot` directory at the volume root and that users can restore files from there. The [S3 Access Points compatibility page](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/access-points-for-fsxn-object-api-support.html) does not mention Snapshot copies, so the documents read do not say whether reading `.snapshot` through an access point is intended. NTFS-style volumes, file system users other than root, FlexGroup volumes and other ONTAP versions were not tested.
 
+### 2 回目の測定（2027-01-01）/ Second Measurement (2027-01-01)
+
+2027-01-01（UTC）に、同じファイルシステム（第 1 世代 SINGLE_AZ_1、ap-northeast-1）で、使い捨ての 1 GiB の UNIX スタイルのボリューム 2 本と、root のアクセスポイントを使って測った。ONTAP の版は読み取っていない。各 1 回である。
+
+The second measurement was taken on 2027-01-01 (UTC) on the same file system (first generation SINGLE_AZ_1, ap-northeast-1) with two throwaway 1 GiB UNIX-style volumes and root access points. I did not read the ONTAP version. Each step was done once.
+
+| 手順 / Step | 結果 / Result |
+|---|---|
+| 同じファイルを 2 つの Snapshot が持つ状態で削除し、両方のキーを `GetObject` / Delete a file held by two Snapshot copies and `GetObject` both keys | 両方とも読め、SHA-256 が元と一致 / Both returned the file; SHA-256 matched the original |
+| 1 つ目の Snapshot を削除してから読む / Read after deleting the first Snapshot copy | 1 つ目のキーは `NoSuchKey`、2 つ目のキーは読めた / The first key returned `NoSuchKey`; the second still returned the file |
+| 2 つ目も削除してから読む / Read after deleting the second as well | `NoSuchKey` |
+| `ListObjectsV2`（通常のオブジェクトが 1 つある状態）/ `ListObjectsV2` with one live object present | 通常のオブジェクトは出て、`.snapshot/` のキーは出なかった / The live object was listed; no `.snapshot/` key |
+| `aws s3control put-access-point-policy` で `.snapshot/*` への `s3:GetObject` を Deny / Deny `s3:GetObject` on `.snapshot/*` with `put-access-point-policy` | 設定に成功。`.snapshot` のキーは `AccessDenied`（リソースベースのポリシーの明示的な拒否）、対照のオブジェクトは読めた / The call succeeded; the `.snapshot` key returned `AccessDenied` (explicit deny in a resource-based policy); a control object stayed readable |
+| CloudTrail のデータイベント（`resources.type` が `AWS::S3::AccessPoint` の trail）/ CloudTrail data events (trail with `resources.type` `AWS::S3::AccessPoint`) | `.snapshot/<名前>/<キー>` の `GetObject` が、要求者の ARN、送信元 IP、`resources` の `AWS::FSx::Volume` つきで記録された。`NoSuchKey` と `AccessDenied` の読み取りも `errorCode` つきで記録された。`DeleteObject` も記録された / The `GetObject` on `.snapshot/<name>/<key>` was recorded with the requester's ARN, source IP and an `AWS::FSx::Volume` entry in `resources`; reads that failed with `NoSuchKey` or `AccessDenied` were recorded with an `errorCode`; `DeleteObject` was recorded too |
+
+このため、同じファイルを複数の Snapshot が持つときは、すべてを削除するまで読める。NFS と SMB から見た `.snapshot` は測っていない。`AWS::S3::Object` を選んだ trail との比較もしていない。
+
+So when several Snapshot copies hold the same file, it stays readable until all of them are deleted. `.snapshot` as seen from NFS and SMB was not measured, and I did not compare with a trail that selects `AWS::S3::Object`.
+
 ### 閉じ方の選び方 / Choosing How to Close the Path
 
 | 方法 / Method | 閉じる範囲 / What it closes | トレードオフ / Trade-off |
