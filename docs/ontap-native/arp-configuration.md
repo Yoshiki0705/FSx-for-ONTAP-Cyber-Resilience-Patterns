@@ -156,7 +156,9 @@ curl -X GET "https://<management-ip>/api/security/anti-ransomware/volumes?fields
    別のサブネットやインターネット上の受信先へは、同じサブネットにリレーかプロキシを置く（Adoption Playbook の実測:
    [検知のイベント](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/notes/arp-detection-is-notified-by-callhome-arw-activity-seen.md)、
    [通知の到達範囲と構成図](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/observability/notes/ems-notifications-stay-in-the-preferred-subnet.md)。どちらも日本語）
+   受け手を優先サブネットに置けない場合は、EMS を ONTAP REST API（`GET /api/support/ems/events`）で読みに行く形で通知できる（Adoption Playbook の実測: [EMS を読みに行く Lambda による ARP/AI の検知の通知](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/observability/notes/arp-detection-can-be-polled-from-any-subnet.md)。日本語）。
 4. 管理者がアラートを確認し、true positive / false positive を判定して `clear-suspect` する
+   ONTAP 9.19.1P4D3 の実測では、REST の `DELETE /api/security/anti-ransomware/suspects/{volume.uuid}` は `false_positive` を受け付けず（HTTP 400）、CLI パススルーの `clear-suspect`（`false_positive: true`）は通った。判定の数分後も攻撃時のスナップショットは残ったが、ボリュームは Amazon FSx の API の `DeleteVolume` で削除できた（同じノート）。
 
 > **応答の語彙に書き込みの拒否は含まれない。** ベンダー文書の応答手順は警告の発行、
 > スナップショットの作成、管理者による分類、監視の再開で構成されている [E-001]。
