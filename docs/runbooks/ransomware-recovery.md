@@ -730,6 +730,8 @@ aws fsx describe-snapshots --snapshot-ids <fsvolsnap-id>   # SnapshotNotFound �
 2026-12-08 に、東京リージョンの FSx for ONTAP（ONTAP 9.19.1P4）で、この順を 1 回確かめた。クローンがある間とリカバリーキューにある間の `DeleteSnapshot` は、どちらも `AVAILABLE` に戻った。キューから消すと `owners` が空になり、`DeleteSnapshot` の 46 秒後に `SnapshotNotFound` になった。対照として、クローンのないスナップショットは 1 回目の `DeleteSnapshot` で消えた。
 Checked once on 2026-12-08 against FSx for ONTAP in the Tokyo Region (ONTAP 9.19.1P4). `DeleteSnapshot` went back to `AVAILABLE` both while the clone existed and while it sat in the recovery queue. After the purge, `owners` was empty and the snapshot was `SnapshotNotFound` 46 seconds after `DeleteSnapshot`. As a control, a snapshot without a clone was deleted by the first `DeleteSnapshot`.
 
+> Sources and steps: the Hub section [The period when deleting a clone does not yet let you delete the parent](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/432cbd5382c5418e7cf18a1ad27b0716b77518c8/docs/en/domains/data-protection/notes/flexclone-creation-routes-and-workloads.md#the-period-when-deleting-a-clone-does-not-yet-let-you-delete-the-parent) has the AWS and NetApp documentation (the recovery queue keeps a deleted volume for at least 12 hours; `volume recovery-queue purge`) and the steps to check and clear it on FSx for ONTAP.
+
 ### タイムアウト (24 時間経過)
 
 承認・拒否がない場合、24 時間後に自動エスカレーション:

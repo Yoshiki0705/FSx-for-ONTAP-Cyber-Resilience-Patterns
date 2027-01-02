@@ -62,6 +62,8 @@ SnapMirror の関係の解除（break）と再同期は、FSx の API の `Updat
    aws cloudformation delete-stack --stack-name fsxn-cr-drill-dev
    ```
    スタックを削除した直後は、残ったスナップショットも親ボリュームも消せません。`delete-snapshot` は ONTAP が `has not expired or is locked`（コード 1638555）で拒否し（2 回観測）、`delete-volume` は `Failed to delete volume because it has one or more clones` で取り消され、ボリュームは `CREATED` に戻りました（1 回観測）。スタックが削除したクローンは、ONTAP のボリューム回復キューに残っていました（ONTAP REST の `GET /api/private/cli/volume/recovery-queue` で確認）。回復キューの該当する項目を名前で指定して消す（`volume recovery-queue purge`）と、スナップショットとボリュームを削除できました。回復キューを使わない場合は、時間をおいて `delete-snapshot` と `delete-volume` を再実行し、`describe-snapshots` と `describe-volumes --volume-ids` で消えたことを読み戻します。`delete-volume` が成功を返しても、それだけでは消えた証拠になりません。
+
+   > 出典と手順: Hub の[クローンを消しても親を消せない期間](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/432cbd5382c5418e7cf18a1ad27b0716b77518c8/docs/ja/domains/data-protection/notes/flexclone-creation-routes-and-workloads.md#クローンを消しても親を消せない期間)に、AWS と NetApp のドキュメントの該当箇所（回復キューに 12 時間以上残ること、`volume recovery-queue purge`）と、FSx for ONTAP での確認と解消の手順があります。
 2. 複製のスタックを削除する。関係とピア類が消え、DP ボリュームは残る。
    ```
    aws cloudformation delete-stack --stack-name fsxn-cr-replication-dev
@@ -164,6 +166,8 @@ Breaking and resyncing a SnapMirror relationship can be done with the FSx API `U
    aws cloudformation delete-stack --stack-name fsxn-cr-drill-dev
    ```
    Right after the stack deletion, neither the remaining snapshot nor the parent volume can be deleted. ONTAP refused `delete-snapshot` with `has not expired or is locked` (code 1638555; observed twice), and `delete-volume` was cancelled with `Failed to delete volume because it has one or more clones`, the volume going back to `CREATED` (observed once). The clone deleted by the stack was still in ONTAP's volume recovery queue (seen with ONTAP REST `GET /api/private/cli/volume/recovery-queue`). Purging that entry by its exact name (`volume recovery-queue purge`) let the snapshot and the volume be deleted. Without using the recovery queue, retry `delete-snapshot` and `delete-volume` later and read back with `describe-snapshots` and `describe-volumes --volume-ids` that they are gone. A success response from `delete-volume` is not by itself evidence that the volume is gone.
+
+   > Sources and steps: the Hub section [The period when deleting a clone does not yet let you delete the parent](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/432cbd5382c5418e7cf18a1ad27b0716b77518c8/docs/en/domains/data-protection/notes/flexclone-creation-routes-and-workloads.md#the-period-when-deleting-a-clone-does-not-yet-let-you-delete-the-parent) has the AWS and NetApp documentation (the recovery queue keeps a deleted volume for at least 12 hours; `volume recovery-queue purge`) and the steps to check and clear it on FSx for ONTAP.
 2. Delete the replication stack. The relationship and the peers are removed; the DP volume stays.
    ```
    aws cloudformation delete-stack --stack-name fsxn-cr-replication-dev
