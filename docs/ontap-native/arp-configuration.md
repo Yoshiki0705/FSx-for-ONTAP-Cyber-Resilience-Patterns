@@ -157,8 +157,11 @@ curl -X GET "https://<management-ip>/api/security/anti-ransomware/volumes?fields
    [検知のイベント](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/data-protection/notes/arp-detection-is-notified-by-callhome-arw-activity-seen.md)、
    [通知の到達範囲と構成図](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/observability/notes/ems-notifications-stay-in-the-preferred-subnet.md)。どちらも日本語）
    受け手を優先サブネットに置けない場合は、EMS を ONTAP REST API（`GET /api/support/ems/events`）で読みに行く形で通知できる（Adoption Playbook の実測: [EMS を読みに行く Lambda による ARP/AI の検知の通知](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/observability/notes/arp-detection-can-be-polled-from-any-subnet.md)。日本語）。
+   Adoption Playbook の実測（2027-01-02、第 1 世代、ONTAP 9.19.1P4D3、各 1 回）では、この Lambda を Multi-AZ のファイルシステムでも試し、管理 LIF のフェイルオーバーとフェイルバックをまたいで 2 分ごとの読み取りが続いた（移動の 4 秒後の 1 回がタイムアウトし、次の回で回復）。約 10 分止めた間の 6 件は、再開後の最初の読み取りで 1 回ずつ通知された。誤ったパスワードでは HTTP 401 を受けて読み取りを止め、ファイルシステムの管理ユーザーはロックされなかった（同じノート）。
+   AWS Ops Agent への Webhook では、作成から 20 分以内の調査に新しい通知がリンクされ、リンクのたびに調査が作業を再開した。20 分の間に 10 件を時間をあけて送ると約 950 エージェント秒、Webhook を呼ぶ間隔を空ける設定を足すと 8 件が 1 回の調査（319 秒）で済んだ。読み取りに使う ONTAP ユーザーは fsxadmin で、読み取り専用のロールは fsxadmin では REST、CLI パススルー、SSH のどれでも作れなかった（同じノート）。
 4. 管理者がアラートを確認し、true positive / false positive を判定して `clear-suspect` する
    ONTAP 9.19.1P4D3 の実測では、REST の `DELETE /api/security/anti-ransomware/suspects/{volume.uuid}` は `false_positive` を受け付けず（HTTP 400）、CLI パススルーの `clear-suspect`（`false_positive: true`）は通った。判定の数分後も攻撃時のスナップショットは残ったが、ボリュームは Amazon FSx の API の `DeleteVolume` で削除できた（同じノート）。
+   別の実測（2027-01-02、各 1 回）では、攻撃時のスナップショットを ONTAP REST の `DELETE` で削除しようとすると、HTTP 202 のあとジョブがエラー 1638483（ARP のジョブの参照スナップショットとして使われている）で失敗した。`clear-suspect`（`false_positive`）の前後とも同じ結果だった。`clear-suspect` のあと、スナップショットの `expiry_time` は検知の 20 日後から、判定の約 24 時間後に縮んだ。`clear-suspect` をしないまま `DeleteVolume` を呼ぶと、約 1 分でボリュームが削除された（[詳細は「検知の後の後片付け」](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/main/docs/ja/domains/observability/notes/arp-detection-can-be-polled-from-any-subnet.md)。日本語）。
 
 > **応答の語彙に書き込みの拒否は含まれない。** ベンダー文書の応答手順は警告の発行、
 > スナップショットの作成、管理者による分類、監視の再開で構成されている [E-001]。
