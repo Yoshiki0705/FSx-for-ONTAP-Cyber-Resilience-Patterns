@@ -2342,6 +2342,93 @@
         "docs/runbooks/native-replication-drill.md"
       ],
       "note": "A documentation note on the CloudFormation property page would prevent the trial-and-error; not filed."
+    },
+    {
+      "id": "E-077",
+      "subject": "ONTAP volume recovery-queue purge through the REST private CLI on FSx for ONTAP",
+      "claim": "POST /api/private/cli/volume/recovery-queue/purge with fsxadmin does not purge the entry unless privilege_level=advanced is passed: the reply was an empty {} and the entry stayed in the queue, while the ONTAP management audit log recorded the call as error. With ?privilege_level=advanced the reply was HTTP 202 with a job and the entry left the queue within 3.4 seconds.",
+      "tier": "verified",
+      "premise": false,
+      "observation": "2027-01-02 (UTC), ap-northeast-1, first-generation Single-AZ file system, fsxadmin over the ONTAP REST API: without the parameter, once (empty {} reply, entry remained, audit log result error); with it, twice (HTTP 202, entry gone within 3.4 s). A purge sent 5 seconds after DeleteVolume returned HTTP 400 once and was accepted on a later retry.",
+      "sources": [
+        {
+          "url": "https://docs.netapp.com/us-en/ontap-cli-9141/volume-recovery-queue-purge.html",
+          "read": "full",
+          "retrieved": "2027-01-02",
+          "note": "The command is available at the advanced privilege level."
+        }
+      ],
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "The CLI reference states the privilege level; the silent empty reply was observed directly."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "note": "Read the queue back after every purge; the empty reply is not a success signal.",
+      "appears_in": [
+        "docs/data-protection/deletion-records.md"
+      ]
+    },
+    {
+      "id": "E-078",
+      "subject": "FSx DeleteSnapshot on the source snapshot of a deleted clone that is still in the ONTAP recovery queue",
+      "claim": "While a deleted FlexClone volume is still in the ONTAP volume recovery queue, DeleteSnapshot on the parent snapshot the clone was made from returns DELETING and the snapshot returns to AVAILABLE about 30 seconds later with no LifecycleTransitionReason. CloudTrail records that request and a later successful one in the same form (no errorCode, lifecycle DELETING), so CloudTrail alone does not tell them apart.",
+      "tier": "verified",
+      "premise": false,
+      "observation": "2027-01-02 (UTC), ap-northeast-1, first-generation Single-AZ file system, fsxadmin over the ONTAP REST API: once before the purge (DELETING, AVAILABLE again after 30 s); after purging the clone from the queue, the same call led to SnapshotNotFound within 20 s and the .snapshot key returned NoSuchKey through the parent's access point. CloudTrail lookup-events showed two DeleteSnapshot events, both without errorCode.",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/managing-volumes.html",
+          "read": "full",
+          "retrieved": "2027-01-03",
+          "note": "While a clone exists, you can't delete its parent volume or the snapshot that the clone was created from. The recovery queue is not mentioned."
+        },
+        {
+          "url": "https://docs.netapp.com/us-en/ontap/volumes/protection-accidental-volume-deletion-concept.html",
+          "read": "full",
+          "retrieved": "2027-01-02",
+          "note": "Deleted volumes are kept in the recovery queue for at least 12 hours by default."
+        }
+      ],
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Observed directly; the user guide states the rule for existing clones. A documentation note on the recovery queue could be requested later."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "note": "Confirm snapshot deletion by describe-snapshots after at least 30 seconds, not from the API reply or CloudTrail.",
+      "appears_in": [
+        "docs/data-protection/deletion-records.md"
+      ]
+    },
+    {
+      "id": "E-079",
+      "subject": "FlexClone source snapshot visible through the clone's S3 Access Point",
+      "claim": "Through an S3 Access Point attached to a FlexClone volume created with the FSx CreateVolume CloneConfiguration, GetObject on .snapshot/<source snapshot name>/<path> returns the parent's file as it was in the snapshot the clone was made from; ListObjectsV2 with the prefix .snapshot/ returns no keys. The clone inherited the parent's snapshot policy (default) in the create response.",
+      "tier": "verified",
+      "premise": false,
+      "observation": "2027-01-02 (UTC), ap-northeast-1, first-generation Single-AZ file system, UNIX-style 2 GiB parent, access point with the UNIX root file system user: once (SHA-256 matched the parent's file).",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/access-points-for-fsxn-object-api-support.html",
+          "read": "full",
+          "retrieved": "2027-01-01",
+          "note": "The page does not mention snapshots."
+        }
+      ],
+      "support_inquiry": {
+        "status": "not-needed",
+        "topic": "Observed directly; same read path as E-061."
+      },
+      "feature_request": {
+        "status": "not-applicable"
+      },
+      "note": "Masking data inside a clone does not hide the original contents held by the source snapshot.",
+      "appears_in": [
+        "docs/data-protection/deletion-records.md"
+      ]
     }
   ]
 }
